@@ -1,0 +1,206 @@
+"""Runs one command and makes sure that nothing it started outlives it.
+
+A mutant can hang, fork servers or eat memory. On Windows every command gets a job object, which the
+kernel tears down even when testbite itself is killed. Elsewhere it gets a process group of its own.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import os
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+_POLL = 0.1
+_KEPT_OUTPUT = 200_000
+
+
+def detached_environment() -> dict[str, str]:
+    """Our environment without the variables that would lead git back to the user's repository.
+
+    Git sets them for hooks. A test that runs `git commit` in its own temporary directory would
+    otherwise commit to the repository that testbite was started from.
+    """
+    pinned = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_PREFIX")
+    return {k: v for k, v in os.environ.items() if k.upper() not in pinned}
+
+
+class Cancelled(Exception):
+    """The run was stopped by the user or by the budget."""
+
+
+@dataclass(frozen=True)
+class Finished:
+    code: int | None
+    """None when the command was killed for taking too long."""
+    output: str
+    """The end of stdout and stderr, interleaved."""
+    seconds: float
+    peak_memory: int = 0
+    """Bytes used by the whole tree, or 0 where the platform does not tell."""
+
+    @property
+    def timed_out(self) -> bool:
+        return self.code is None
+
+
+def run(
+    command: Sequence[str | Path],
+    *,
+    cwd: Path,
+    env: Mapping[str, str],
+    timeout: float,
+    scratch: Path,
+    memory: int = 0,
+    cancelled: Callable[[], bool] = lambda: False,
+) -> Finished:
+    """Run to the end, to the timeout or to cancellation, then kill whatever is left of the tree."""
+    # A file instead of a pipe: a grandchild that survives would keep a pipe open and block us.
+    with tempfile.TemporaryFile(dir=scratch) as sink:
+        started = time.monotonic()
+        tree = _Tree([str(part) for part in command], cwd, dict(env), sink, memory)
+        try:
+            code: int | None = None
+            while True:
+                if cancelled():
+                    raise Cancelled
+                left = started + timeout - time.monotonic()
+                if left <= 0:
+                    break
+                try:
+                    code = tree.process.wait(min(_POLL, left))
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
+        finally:
+            tree.kill()
+        seconds = time.monotonic() - started
+        size = sink.seek(0, os.SEEK_END)
+        sink.seek(max(0, size - _KEPT_OUTPUT))
+        output = sink.read().decode("utf-8", "replace").replace("\r\n", "\n")
+        return Finished(code, output, seconds, tree.peak_memory)
+
+
+if sys.platform == "win32":
+    import ctypes
+    from ctypes import wintypes
+
+    _kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    _ntdll = ctypes.WinDLL("ntdll")
+    _kernel32.CreateJobObjectW.restype = wintypes.HANDLE
+    _kernel32.CreateJobObjectW.argtypes = [wintypes.LPVOID, wintypes.LPCWSTR]
+    _kernel32.OpenProcess.restype = wintypes.HANDLE
+    _kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    _kernel32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+    _kernel32.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
+    _kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+    _kernel32.SetInformationJobObject.argtypes = [
+        wintypes.HANDLE,
+        ctypes.c_int,
+        wintypes.LPVOID,
+        wintypes.DWORD,
+    ]
+    _kernel32.QueryInformationJobObject.argtypes = [
+        wintypes.HANDLE,
+        ctypes.c_int,
+        wintypes.LPVOID,
+        wintypes.DWORD,
+        wintypes.LPVOID,
+    ]
+    _ntdll.NtResumeProcess.argtypes = [wintypes.HANDLE]
+
+    _CREATE_SUSPENDED = 0x4
+    _KILL_ON_CLOSE, _LIMIT_JOB_MEMORY = 0x2000, 0x200
+    _EXTENDED_LIMITS = 9
+    _QUOTA_TERMINATE_SUSPEND = 0x0100 | 0x0001 | 0x0800
+
+    class _Limits(ctypes.Structure):
+        """JOBOBJECT_EXTENDED_LIMIT_INFORMATION, with the fields that are not used spelled out."""
+
+        _fields_ = (
+            ("PerProcessUserTimeLimit", ctypes.c_int64),
+            ("PerJobUserTimeLimit", ctypes.c_int64),
+            ("LimitFlags", wintypes.DWORD),
+            ("MinimumWorkingSetSize", ctypes.c_size_t),
+            ("MaximumWorkingSetSize", ctypes.c_size_t),
+            ("ActiveProcessLimit", wintypes.DWORD),
+            ("Affinity", ctypes.c_size_t),
+            ("PriorityClass", wintypes.DWORD),
+            ("SchedulingClass", wintypes.DWORD),
+            ("IoCounters", ctypes.c_uint64 * 6),
+            ("ProcessMemoryLimit", ctypes.c_size_t),
+            ("JobMemoryLimit", ctypes.c_size_t),
+            ("PeakProcessMemoryUsed", ctypes.c_size_t),
+            ("PeakJobMemoryUsed", ctypes.c_size_t),
+        )
+
+    class _Tree:
+        def __init__(
+            self, command: list[str], cwd: Path, env: dict[str, str], sink, memory: int
+        ) -> None:
+            self.peak_memory = 0
+            self._job = _kernel32.CreateJobObjectW(None, None)
+            limits = _Limits(LimitFlags=_KILL_ON_CLOSE, JobMemoryLimit=memory)
+            if memory:
+                limits.LimitFlags |= _LIMIT_JOB_MEMORY
+            _kernel32.SetInformationJobObject(
+                self._job, _EXTENDED_LIMITS, ctypes.byref(limits), ctypes.sizeof(limits)
+            )
+            # Suspended until it is in the job, so that it cannot start a child outside of it.
+            flags = _CREATE_SUSPENDED | subprocess.CREATE_NEW_PROCESS_GROUP
+            try:
+                self.process = subprocess.Popen(
+                    command,
+                    cwd=cwd,
+                    env=env,
+                    stdin=subprocess.DEVNULL,
+                    stdout=sink,
+                    stderr=sink,
+                    creationflags=flags,
+                )
+            except OSError:
+                _kernel32.CloseHandle(self._job)
+                raise
+            handle = _kernel32.OpenProcess(_QUOTA_TERMINATE_SUSPEND, False, self.process.pid)
+            _kernel32.AssignProcessToJobObject(self._job, handle)
+            _ntdll.NtResumeProcess(handle)
+            _kernel32.CloseHandle(handle)
+
+        def kill(self) -> None:
+            limits = _Limits()
+            _kernel32.QueryInformationJobObject(
+                self._job, _EXTENDED_LIMITS, ctypes.byref(limits), ctypes.sizeof(limits), None
+            )
+            self.peak_memory = limits.PeakJobMemoryUsed
+            _kernel32.TerminateJobObject(self._job, 1)
+            _kernel32.CloseHandle(self._job)
+            self.process.wait()
+
+else:
+
+    class _Tree:
+        def __init__(
+            self, command: list[str], cwd: Path, env: dict[str, str], sink, memory: int
+        ) -> None:
+            self.peak_memory = 0
+            self.process = subprocess.Popen(
+                command,
+                cwd=cwd,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=sink,
+                stderr=sink,
+                start_new_session=True,
+            )
+
+        def kill(self) -> None:
+            # The lookup fails when everything in the group has already exited.
+            with contextlib.suppress(ProcessLookupError, PermissionError):
+                os.killpg(self.process.pid, signal.SIGKILL)
+            self.process.wait()

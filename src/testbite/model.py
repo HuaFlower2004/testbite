@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 
 
-class TestbiteError(Exception):
+class UserError(Exception):
     """A problem the user can act on. Printed as one sentence, never as a traceback."""
 
 
