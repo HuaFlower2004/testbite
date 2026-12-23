@@ -1,0 +1,79 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "testbite"
+dynamic = ["version"]
+description = "Your tests pass. Would they fail if the code were wrong? Mutation testing for the lines you changed, in six languages, with no config."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "HuaFlower2004" }]
+keywords = ["mutation-testing", "testing", "test-quality", "coding-agents", "tree-sitter", "pytest", "vitest"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+]
+# One wheel per grammar instead of tree-sitter-language-pack: the pack's 2.x wheels need glibc 2.38 and
+# macOS 15 on arm64, while these are abi3 wheels that also cover older Linux, musl, Intel Macs and Windows on Arm.
+dependencies = [
+    "tree-sitter>=0.24",
+    "tree-sitter-go>=0.23",
+    "tree-sitter-java>=0.23",
+    "tree-sitter-javascript>=0.23",
+    "tree-sitter-python>=0.23",
+    "tree-sitter-rust>=0.23",
+    "tree-sitter-typescript>=0.23",
+]
+
+[project.scripts]
+testbite = "testbite.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/HuaFlower2004/testbite"
+Issues = "https://github.com/HuaFlower2004/testbite/issues"
+Changelog = "https://github.com/HuaFlower2004/testbite/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.hatch.version]
+path = "src/testbite/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "README.zh-CN.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "node: needs Node.js and installs vitest and jest into a cache directory (deselected unless --run-node)",
+    "go: needs a Go toolchain (skipped when `go` is not on PATH)",
+    "rust: needs cargo (skipped when `cargo` is not on PATH)",
+    "java: needs a JDK and Maven (skipped when they are not on PATH)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["tests/samples", "tests/projects", "evidence/modules"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RET", "PTH", "RUF"]
+ignore = [
+    "RUF001", # the reports use the multiplication sign and arrows on purpose
+    "RUF002",
+    "RUF003",
+]
