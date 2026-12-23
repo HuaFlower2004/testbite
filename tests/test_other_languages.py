@@ -5,6 +5,7 @@ Each expected survivor was checked by hand against the tests of the project.
 
 from __future__ import annotations
 
+import os
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -14,6 +15,7 @@ from helpers import bite, copy_project, find, outcomes, snapshot, write
 
 from testbite.engine import Report
 from testbite.model import Status, UserError
+from testbite.runners.command import java
 
 
 def places(report: Report, status: Status) -> set[str]:
@@ -163,6 +165,76 @@ def test_a_command_that_fails_from_the_start(tmp_path: Path) -> None:
     root = write(tmp_path, {"app.py": "def f():\n    return 1\n"})
     with pytest.raises(UserError, match="have to pass before the code is changed, but exit 3 fail"):
         bite(root, "app.py", command="exit 3")
+
+
+# There is no Rust or Java toolchain where this was written. These tests replace it by a script and
+# check everything around it: which commands run, where, and what their results mean.
+
+FAKE_TOOL = """
+import pathlib, sys
+source = "".join(p.read_text() for p in pathlib.Path("src").rglob("*.*"))
+if source.count("/"):
+    sys.exit("error: this does not compile")
+if "test" in sys.argv[1:] and "--no-run" not in sys.argv:
+    sys.exit("a + b" not in source)
+"""
+
+
+@pytest.fixture
+def fake_tool(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Callable[[str], None]:
+    def install(name: str) -> None:
+        folder = tmp_path / "bin"
+        write(folder, {"tool.py": FAKE_TOOL})
+        if sys.platform == "win32":
+            script = folder / f"{name}.cmd"
+            script.write_text(f'@"{sys.executable}" "{folder / "tool.py"}" %*\n')
+        else:
+            script = folder / name
+            script.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{folder / "tool.py"}" "$@"\n')
+            script.chmod(0o755)
+        monkeypatch.setenv("PATH", str(folder), prepend=os.pathsep)
+
+    return install
+
+
+RUST = {"Cargo.toml": "", "src/lib.rs": "pub fn f(a: i32, b: i32) -> i32 { a + b * a }\n"}
+JAVA = {"src/A.java": "class A { static int f(int a, int b) { return a + b * a; } }\n"}
+
+
+@pytest.mark.parametrize(
+    ("tool", "files", "commands"),
+    [
+        ("cargo", RUST, "cargo test"),
+        ("mvn", {"pom.xml": "", **JAVA}, "mvn -q -B test"),
+        ("gradle", {"build.gradle": "", **JAVA}, "gradle -q --no-daemon test"),
+    ],
+)
+def test_compiled_languages_build_first(
+    tmp_path: Path,
+    fake_tool: Callable[[str], None],
+    tool: str,
+    files: dict[str, str],
+    commands: str,
+) -> None:
+    fake_tool(tool)
+    report = bite(write(tmp_path / "project", files), "src")
+    (suite,) = report.suites
+    assert suite.runner == f"`{commands}`, judged by its exit status (experimental)"
+    assert [r.mutant.replacement for r in report.having(Status.CAUGHT)] == ["-"]
+    assert [r.mutant.replacement for r in report.having(Status.INVALID)] == ["/"]
+
+
+def test_the_wrapper_script_of_a_project_is_preferred(tmp_path: Path) -> None:
+    name = "gradlew.bat" if sys.platform == "win32" else "gradlew"
+    write(tmp_path, {name: "", "app/build.gradle": "", "app/src/A.java": ""})
+    runner = java(tmp_path, "app", ())
+    assert runner.command.startswith(str(Path("..") / name))
+
+
+def test_a_missing_toolchain_is_named(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("shutil.which", lambda name: None)
+    with pytest.raises(UserError, match="cargo is not on the PATH"):
+        bite(write(tmp_path, RUST), "src", root=str(tmp_path))
 
 
 def test_a_command_can_judge_a_language_without_a_runner(tmp_path: Path) -> None:

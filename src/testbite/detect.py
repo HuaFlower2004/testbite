@@ -7,7 +7,6 @@ from pathlib import Path
 
 from testbite import noise
 from testbite.dialects import dialect_for
-from testbite.model import UserError
 from testbite.runners.base import Runner
 
 _MANIFESTS = {
@@ -82,12 +81,6 @@ class Detector:
             from testbite.runners.golang import GoRunner
 
             return GoRunner(self.root, folder, self.extra)
-        if family == "rust":
-            from testbite.runners.rust import CargoRunner
+        from testbite.runners import command
 
-            return CargoRunner(self.root, folder, self.extra)
-        if family == "java":
-            from testbite.runners.java import java_runner
-
-            return java_runner(self.root, folder, self.extra)
-        raise UserError(f"testbite cannot run {family} tests. Use --cmd.")
+        return (command.cargo if family == "rust" else command.java)(self.root, folder, self.extra)
