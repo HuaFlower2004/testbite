@@ -16,7 +16,7 @@ def render(report: Report, *, limit: int = 10) -> str:
     idle = [name for suite in report.suites for name in suite.idle_tests]
     blocks = [_summary(report)]
     # The most telling ones, but listed in source order so that two runs are easy to compare.
-    chosen = sorted(survivors, key=lambda r: (r.mutant.rank, r.mutant.path, r.mutant.start))[:limit]
+    chosen = sorted(survivors, key=shared.importance)[:limit]
     shown = [r for r in survivors if r in chosen]
     blocks += [_survivor(i, result, report) for i, result in enumerate(shown, 1)]
     if len(survivors) > len(shown):

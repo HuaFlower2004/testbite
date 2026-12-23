@@ -214,10 +214,12 @@ def test_a_hint_of_equivalence_needs_numbers(report: Report) -> None:
     result = report.results[0]
     assert "equivalent" not in advice(result)
     result.probed = 300
-    assert advice(result).endswith(
-        "300 inputs that run this line gave the same result with the change, "
-        "so it may be equivalent."
+    assert advice(result) == (
+        "300 inputs that run this line gave the same result with the change, so it may be "
+        "equivalent. If it is not: A test where `quantity == 10` would catch it."
     )
+    assert "2 survived (1 may be equivalent)" in terminal_text(report)
+    assert "S1 shop.py:3" in render_agent(report, limit=1)  # the other one comes last now
 
 
 def test_neighbouring_lines_that_never_run_become_one_entry() -> None:

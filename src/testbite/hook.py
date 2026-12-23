@@ -43,7 +43,7 @@ def _review(folder: Path, budget: float, event: dict) -> str:
     except (UserError, OSError) as error:
         print(f"testbite hook: {error}", file=sys.stderr)  # nothing changed, or the tests are red
         return ""
-    open_items = {r.mutant.id for r in report.having(Status.SURVIVED)}
+    open_items = {r.mutant.id for r in report.having(Status.SURVIVED) if not r.probed}
     if not _remember_new(str(event.get("session_id", "")), open_items):
         return ""
     return render(report, limit=_SHOWN)

@@ -128,7 +128,8 @@ class Result:
     """How it was caught ("timeout", "crash") or why it is invalid."""
     witness: Witness | None = None
     probed: int = 0
-    """Inputs that execute the changed statement and for which both versions behave the same."""
+    """Inputs that execute the changed statement and for which both versions behave the same.
+    Only filled in when there are so many that the mutant may be equivalent."""
 
 
 @dataclass(frozen=True)

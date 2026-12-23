@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from helpers import bite, commit_all, find, outcomes, verdicts, write
 
+from testbite.engine import Engine, Observer, Options
 from testbite.model import Status, UserError
 
 TWO_MODULES = {
@@ -101,10 +102,21 @@ def test_a_line_can_be_left_out(project: Path) -> None:
 
 
 def test_the_budget_ends_the_run_and_says_what_is_missing(project: Path) -> None:
-    report = bite(project, "app", budget=0.01)
+    class Late(Observer):
+        def judging(self, mutants: int, workers: int) -> None:
+            engine._deadline = 0.0
+
+    options = Options(start=project, paths=("app",), python=sys.executable, budget=600)
+    engine = Engine(options, Late())
+    report = engine.run()
     assert report.stopped == "budget"
     assert outcomes(report, Status.SKIPPED) == {"2 arithmetic", "2 constant", "2 return"}
     assert outcomes(report, Status.UNREACHED) == {"5 arithmetic"}  # known without running anything
+
+
+def test_a_budget_that_is_too_small_for_the_tests_alone(project: Path) -> None:
+    with pytest.raises(UserError, match="budget was over before the tests had passed twice"):
+        bite(project, "app", budget=0.1)
 
 
 def test_unittest_suites(tmp_path: Path) -> None:
@@ -217,8 +229,6 @@ def test_paths_with_spaces_and_other_alphabets(tmp_path: Path) -> None:
 
 
 def test_a_mutant_that_does_not_compile_is_reported_as_such(project: Path) -> None:
-    from testbite.engine import Engine, Options
-
     class Clumsy(Engine):
         def _mutants(self, sources, files):
             from dataclasses import replace

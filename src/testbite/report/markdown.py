@@ -28,7 +28,7 @@ def render(report: Report) -> str:
         parts.append(f"The run is incomplete ({report.stopped}).")
     if survived:
         parts.append(f"#### {count(len(survived), 'change')} that no test notices")
-        ordered = sorted(survived, key=lambda r: (r.mutant.rank, r.mutant.path, r.mutant.start))
+        ordered = sorted(survived, key=shared.importance)
         parts += [_survivor(result, report) for result in ordered[:_SHOWN]]
         if len(survived) > _SHOWN:
             parts.append(f"And {len(survived) - _SHOWN} more.")

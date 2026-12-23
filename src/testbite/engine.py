@@ -165,9 +165,16 @@ class Engine:
                 self.observer.runner_known(runner)
                 try:
                     self._run_suite(report, space, runner, part)
-                except (KeyboardInterrupt, Cancelled):
+                except KeyboardInterrupt:
                     report.stopped = "interrupted"
+                except Cancelled:
+                    report.stopped = "interrupted" if self._stop.is_set() else "budget"
+                if report.stopped:
                     break
+        if report.stopped == "budget" and not report.suites:
+            raise UserError(
+                "The time budget was over before the tests had passed twice on the unchanged code."
+            )
         self._report_missing(report)
         if not report.stopped and time.monotonic() > self._deadline:
             report.stopped = "budget"
@@ -284,9 +291,9 @@ class Engine:
     ) -> tuple[Reach, Baseline]:
         """Run the tests twice, and refuse to judge anything with tests that cannot be trusted."""
         logs, box = space.folder("logs"), space.box(0)
-        first = runner.baseline(box, logs, files, cancelled=self._cancelled)
+        first = runner.baseline(box, logs, files, cancelled=self._out_of_time)
         _refuse(first, runner, space.inventory.left_out)
-        second = runner.baseline(box, logs, files, first=first, cancelled=self._cancelled)
+        second = runner.baseline(box, logs, files, first=first, cancelled=self._out_of_time)
         reach = Reach(first, second)
         if second.problem or second.failures:
             self._refuse_if_flaky(runner, box, logs, files, first, second)
@@ -311,13 +318,13 @@ class Engine:
         """Tell tests that depend on their order, which can be respected, from unreliable ones."""
         broken = second.failures
         if runner.reorders and broken and broken.keys() <= first.tests.keys():
-            again = runner.baseline(box, logs, files, first=first, cancelled=self._cancelled)
+            again = runner.baseline(box, logs, files, first=first, cancelled=self._out_of_time)
             broken = {
                 name: broken.get(name) or again.failures[name]
                 for name in broken.keys() ^ again.failures.keys()
             }
             if not broken and not again.problem:
-                broken = runner.baseline(box, logs, files, cancelled=self._cancelled).failures
+                broken = runner.baseline(box, logs, files, cancelled=self._out_of_time).failures
                 if not broken:
                     return
         name = next(iter(broken), "the suite")
@@ -333,7 +340,7 @@ class Engine:
         """Tests that only pass in their original order run as whole files from now on."""
         reach.together = {reach.files[name] for name in suspects}
         whole = tuple(n for n, file in reach.files.items() if file in reach.together)
-        verdict = runner.judge(box, logs, "", Selection(whole), self._cancelled)
+        verdict = runner.judge(box, logs, "", Selection(whole), self._out_of_time)
         if verdict.status is Status.SURVIVED:
             text = f"{_some(suspects)} only passes in the original order, so its file runs whole."
         else:
@@ -372,9 +379,6 @@ class Engine:
             suite.statements += statements
 
     # Workers
-
-    def _cancelled(self) -> bool:
-        return self._stop.is_set()
 
     def _out_of_time(self) -> bool:
         return self._stop.is_set() or time.monotonic() > self._deadline

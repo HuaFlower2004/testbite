@@ -54,14 +54,20 @@ def gap(mutant: Mutant) -> str:
     return OPERATORS[mutant.operator].gap
 
 
+def importance(result: Result) -> tuple:
+    """Sort key: coarse changes first, and last what may be no change at all."""
+    mutant = result.mutant
+    return result.probed > 0, mutant.rank, mutant.path, mutant.start
+
+
 def advice(result: Result) -> str:
     """What would catch this mutant: a call that was tried on both versions, or the rule for it."""
     if result.witness is not None:
         return explain(result.witness)
     if result.probed:
         return (
-            f"{result.mutant.catch} {result.probed} inputs that run this line gave the same "
-            f"result with the change, so it may be equivalent."
+            f"{result.probed} inputs that run this line gave the same result with the change, "
+            f"so it may be equivalent. If it is not: {result.mutant.catch}"
         )
     return result.mutant.catch
 

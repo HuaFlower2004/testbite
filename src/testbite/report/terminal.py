@@ -159,6 +159,9 @@ class Terminal(Observer):
         self._line(f"{self.style.bold('bite score ' + percent(score))}  {bar}")
         total = caught + survived + missed
         parts = [f"{caught} of {count(total, 'mutant')} caught", f"{survived} survived"]
+        doubtful = sum(1 for result in report.having(Status.SURVIVED) if result.probed)
+        if doubtful:
+            parts[-1] += f" ({doubtful} may be equivalent)"
         if missed:
             parts.append(f"{missed} on lines no test executes")
         invalid = len(report.having(Status.INVALID))
