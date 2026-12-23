@@ -71,9 +71,9 @@ class Suite:
     tests: int = 0
     seconds: float = 0.0
     """Wall time of one plain run of the tests."""
-    covered: int = 0
-    statements: int = 0
-    """Statements in scope, and how many of them the tests execute."""
+    executed: int = 0
+    lines: int = 0
+    """Lines of code in scope, and how many of them the tests execute."""
     results: list[Result] = field(default_factory=list)
     teeth: list[Teeth] = field(default_factory=list)
     idle_tests: list[str] = field(default_factory=list)
@@ -421,9 +421,9 @@ class Engine:
             if part.follows_tests:  # only the functions that are in scope
                 spans = [m.statement for m in mutants if m.path == path]
                 lines = {n for first, last in spans for n in range(first, last + 1)}
-            covered, statements = reach.coverage(path, lines)
-            suite.covered += covered
-            suite.statements += statements
+            executed, known = reach.coverage(path, lines)
+            suite.executed += executed
+            suite.lines += known
 
     def _out_of_time(self) -> bool:
         return self._stop.is_set() or time.monotonic() > self._deadline

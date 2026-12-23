@@ -71,4 +71,4 @@ def test_tests_without_teeth_are_named(shop_report: Report) -> None:
 def test_the_score_counts_lines_that_never_run(shop_report: Report) -> None:
     assert shop_report.score == pytest.approx(15 / 23)
     (suite,) = shop_report.suites
-    assert (suite.covered, suite.statements) == (22, 23)
+    assert (suite.executed, suite.lines) == (22, 23)

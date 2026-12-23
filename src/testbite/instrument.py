@@ -41,8 +41,8 @@ class Instrumented:
     source: bytes
     regions: tuple[tuple[int, int], ...]
     """Byte range in the original source that each probe speaks for, by probe number."""
-    statements: frozenset[int]
-    """The probes that stand for a statement, for measuring coverage."""
+    code: dict[int, int]
+    """Lines on which a statement starts, with its probe."""
 
     def spot(self, start: int, end: int) -> int | None:
         """The probe of the smallest region around a piece of code."""
@@ -61,14 +61,14 @@ class _Instrumenter:
         self.edits: list[tuple[int, str]] = []
         """Insertions in document order. At the same offset, outer ones come first."""
         self.regions: list[tuple[int, int]] = []
-        self.statements: set[int] = set()
+        self.code: dict[int, int] = {}
 
     def probe(self, start: int, end: int, *, statement: bool = False) -> str:
         """A call that reports the region. Harmless where the test hooks are not loaded."""
         identity = len(self.regions)
         self.regions.append((start, end))
         if statement:
-            self.statements.add(identity)
+            self.code.setdefault(self.source.count(b"\n", 0, start) + 1, identity)
         name = "globalThis.__testbite"
         return f"{name}&&{name}({self.number},{identity})"
 
@@ -155,7 +155,7 @@ class _Instrumenter:
             parts += [self.source[position:offset], text.encode()]
             position = offset
         parts.append(self.source[position:])
-        return Instrumented(b"".join(parts), tuple(self.regions), frozenset(self.statements))
+        return Instrumented(b"".join(parts), tuple(self.regions), self.code)
 
 
 def instrument(source: bytes, dialect: Dialect, number: int) -> Instrumented:

@@ -31,7 +31,7 @@ class Reach:
     def __init__(self, *runs: Baseline) -> None:
         first = runs[0]
         self.known: dict[str, set[int]] = {}
-        self.statements: dict[str, set[int]] = {}
+        self.code: dict[str, dict[int, int]] = {}
         self.spots: dict[str, Callable[[Mutant], set[int]]] = {}
         self.loaded_by: dict[str, set[str]] = {}
         self.order = {name: i for i, name in enumerate(first.tests)}
@@ -54,7 +54,7 @@ class Reach:
         self._by_file: dict[str, set[str]] = defaultdict(set)
         for run in runs:
             self.known |= run.known
-            self.statements |= run.statements
+            self.code |= run.code
             self.spots |= run.spots
             self.loaded_by |= run.loaded_by
             for path, lines in run.imported.items():
@@ -182,12 +182,12 @@ class Reach:
         return {name for name, file in self.files.items() if file in self.loaded_by[path]}
 
     def coverage(self, path: str, lines: set[int] | None) -> tuple[int, int]:
-        """(executed, all) statements of a file, limited to the given lines."""
-        wanted = self.statements.get(path, set())
-        if lines is not None:
-            wanted = wanted & lines
-        executed = {n for n in wanted if (path, n) in self._by_line}
-        return len(executed | (wanted & self.imported.get(path, set()))), len(wanted)
+        """(executed, all) lines of code of a file, limited to the given lines."""
+        code = self.code.get(path, {})
+        spots = [spot for line, spot in code.items() if lines is None or line in lines]
+        loaded = self.imported.get(path, set())
+        executed = sum(1 for spot in spots if spot in loaded or self._by_line.get((path, spot)))
+        return executed, len(spots)
 
 
 def judge_tests(

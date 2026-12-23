@@ -60,6 +60,7 @@ def run(
     memory: int = 0,
     cancelled: Callable[[], bool] = lambda: False,
     stalled: Callable[[], bool] = lambda: False,
+    kept_output: int = _KEPT_OUTPUT,
 ) -> Finished:
     """Run to the end, to the timeout or to cancellation, then kill whatever is left of the tree.
 
@@ -88,7 +89,7 @@ def run(
             tree.kill()
         seconds = time.monotonic() - started
         size = sink.seek(0, os.SEEK_END)
-        sink.seek(max(0, size - _KEPT_OUTPUT))
+        sink.seek(max(0, size - kept_output))
         output = sink.read().decode("utf-8", "replace").replace("\r\n", "\n")
         return Finished(code, output, seconds, tree.peak_memory)
 

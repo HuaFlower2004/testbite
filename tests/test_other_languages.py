@@ -46,7 +46,9 @@ def test_node_test_runner(tmp_path: Path) -> None:
     }
     assert outcomes(report, Status.UNREACHED) == {"5 loop", "22 return", "22 string"}
     assert len(report.having(Status.CAUGHT)) == 14
-    assert report.suites[0].tests == 6
+    (suite,) = report.suites
+    assert suite.tests == 6
+    assert (suite.executed, suite.lines) == (12, 12)  # every line, in spite of these survivors
     assert "slug > is a string" not in toothless(report)  # it notices when nothing is returned
     kilobytes = find(report, 16, "branch-off")
     assert set(kilobytes.failed) == {
@@ -139,11 +141,48 @@ def test_go(tmp_path: Path) -> None:
         "money.go:10 arithmetic",
     }
     assert places(report, Status.INVALID) == set()
+    (suite,) = report.suites
+    assert (suite.executed, suite.lines) == (23, 28)
     panics = find(report, 42, "boundary")
     assert panics.detail == "crash"
     assert (
         len(panics.failed) == 3
     )  # each test got its turn, although the first one ends the process
+
+
+@pytest.mark.go
+def test_a_go_suite_with_very_long_output(tmp_path: Path) -> None:
+    """`go test -json` prints a few lines for every subtest. None of them may get lost."""
+    root = write(
+        tmp_path,
+        {
+            "go.mod": "module example.com/x\n\ngo 1.21\n",
+            "x.go": "package x\n\nfunc Double(n int) int {\n\treturn n * 2\n}\n",
+            "x_test.go": """
+                package x
+
+                import (
+                \t"fmt"
+                \t"testing"
+                )
+
+                func TestFirst(t *testing.T) {
+                \tif Double(2) != 4 {
+                \t\tt.Fail()
+                \t}
+                }
+
+                func TestLast(t *testing.T) {
+                \tfor i := 0; i < 2000; i++ {
+                \t\tt.Run(fmt.Sprint(i), func(t *testing.T) {})
+                \t}
+                }
+            """,
+        },
+    )
+    report = bite(root, "x.go")
+    assert report.suites[0].tests == 2
+    assert outcomes(report, Status.CAUGHT) == {"4 arithmetic"}
 
 
 @pytest.mark.go

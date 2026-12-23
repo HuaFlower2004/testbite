@@ -21,8 +21,8 @@ _TEST_FUNCTION = re.compile(r"^func ((?:Test|Example|Fuzz)\w*)\(", re.MULTILINE)
 _BLOCK = re.compile(r"^(.+):(\d+)\.(\d+),(\d+)\.(\d+) (\d+) (\d+)$")
 _MOST_SINGLE_RUNS = 400
 """With more tests than this, one process per test takes longer than it saves."""
-_STATEMENTS = 1000
-"""Spots per block: a block with three statements holds the spots 1000 n, 1000 n + 1 and + 2."""
+_ALL_OUTPUT = 1_000_000_000
+"""`go test -json` prints several lines per subtest, and all of them count."""
 
 
 @dataclass
@@ -72,7 +72,9 @@ class GoRunner(Runner):
             return self._one_by_one(box, logs, list(traced), first, cancelled)
         self._list_packages(box, logs)
         tests = [t for p in self._packages.values() for t in self._ids(p) if self._may_judge(t)]
-        done = self._test(box, logs, ["./..."], self._pattern(tests) if self.only else "", [])
+        done = self._test(
+            box, logs, ["./..."], self._pattern(tests) if self.only else "", [], cancelled=cancelled
+        )
         found = Baseline(seconds=done.seconds, memory=done.peak_memory, output=done.output)
         ran = _read_events(done.output)
         for package in self._packages.values():
@@ -179,7 +181,8 @@ class GoRunner(Runner):
                         found.tests[name] = test
             binary.unlink(missing_ok=True)
         for path in traced:
-            found.known[path] = found.statements[path] = blocks.spots(path)
+            found.known[path] = blocks.spots(path)
+            found.code[path] = blocks.code(path)
             found.spots[path] = blocks.finder(path)
         return found
 
@@ -306,6 +309,7 @@ class GoRunner(Runner):
             timeout=timeout,
             scratch=logs,
             cancelled=cancelled,
+            kept_output=_ALL_OUTPUT,
         )
 
 
@@ -359,13 +363,12 @@ class _Blocks:
         self._folders = {package.path: package.folder for package in packages.values()}
         self._traced = traced
         self._root = root
-        self._ranges: dict[str, list[tuple[int, int]]] = {}
-        self._numbers: dict[str, dict[tuple[int, int], int]] = {}
-        self._sizes: dict[str, list[int]] = {}
+        self._blocks: dict[str, dict[tuple[int, int], int]] = {}
+        """Per file, the byte ranges of its blocks with a number for each."""
         self._line_starts: dict[str, list[int]] = {}
 
     def read(self, profile: Path) -> dict[str, set[int]]:
-        """Executed spots per file."""
+        """Executed blocks per file."""
         executed: dict[str, set[int]] = {}
         if not profile.exists():
             return executed
@@ -378,45 +381,47 @@ class _Blocks:
             path = file if folder == "." else f"{folder}/{file}"
             if path not in self._traced:
                 continue
-            numbers = [int(part) for part in match.groups()[1:]]
-            block = self._number(path, numbers[:4], numbers[4])
-            if numbers[5]:
-                spots = range(block * _STATEMENTS, block * _STATEMENTS + max(1, numbers[4]))
-                executed.setdefault(path, set()).update(spots)
+            *place, _statements, hits = (int(part) for part in match.groups()[1:])
+            block = self._number(path, *place)
+            if hits:
+                executed.setdefault(path, set()).add(block)
         profile.unlink()
         return executed
 
-    def _number(self, path: str, place: list[int], size: int) -> int:
+    def _number(self, path: str, line: int, column: int, last_line: int, last_column: int) -> int:
         if path not in self._line_starts:
             source = (self._root / path).read_bytes()
-            starts = [0] + [i + 1 for i, byte in enumerate(source) if byte == 0x0A]
-            self._line_starts[path] = starts
-            self._ranges[path], self._numbers[path], self._sizes[path] = [], {}, []
-        starts = self._line_starts[path]
-        span = starts[place[0] - 1] + place[1] - 1, starts[place[2] - 1] + place[3] - 1
-        known = self._numbers[path]
-        if span not in known:
-            known[span] = len(known)
-            self._ranges[path].append(span)
-            self._sizes[path].append(size)
-        return known[span]
+            self._line_starts[path] = [0] + [i + 1 for i, byte in enumerate(source) if byte == 0x0A]
+        starts, known = self._line_starts[path], self._blocks.setdefault(path, {})
+        span = starts[line - 1] + column - 1, starts[last_line - 1] + last_column - 1
+        return known.setdefault(span, len(known))
 
     def spots(self, path: str) -> set[int]:
-        return {
-            number * _STATEMENTS + i
-            for number, size in enumerate(self._sizes.get(path, ()))
-            for i in range(max(1, size))
-        }
+        return set(self._blocks.get(path, {}).values())
+
+    def code(self, path: str) -> dict[int, int]:
+        """Lines with more on them than brackets and comments, and the block they are in."""
+        found = {}
+        lines = (self._root / path).read_bytes().split(b"\n") if path in self._blocks else []
+        for number, line in enumerate(lines, 1):
+            if re.match(rb"\s*(?!//)[^\s{}()\[\],;]", line):
+                first = self._line_starts[path][number - 1] + len(line) - len(line.lstrip())
+                block = self._around(path, first)
+                if block is not None:
+                    found[number] = block
+        return found
 
     def finder(self, path: str) -> Callable[[Mutant], set[int]]:
-        ranges = self._ranges.get(path, [])
-
         def find(mutant: Mutant) -> set[int]:
-            around = [
-                (end - start, number)
-                for number, (start, end) in enumerate(ranges)
-                if start <= mutant.start < end
-            ]
-            return {min(around)[1] * _STATEMENTS} if around else set()
+            block = self._around(path, mutant.start)
+            return set() if block is None else {block}
 
         return find
+
+    def _around(self, path: str, offset: int) -> int | None:
+        around = [
+            (end - start, number)
+            for (start, end), number in self._blocks.get(path, {}).items()
+            if start <= offset < end
+        ]
+        return min(around)[1] if around else None

@@ -85,9 +85,9 @@ class Terminal(Observer):
         else:
             text = "The command succeeds"
         text += f" in {suite.seconds:.1f} s, twice."
-        if suite.statements:
-            share = percent(suite.covered / suite.statements)
-            text += f" They run {share} of the {suite.statements} statements in scope."
+        if suite.lines:
+            lines = count(suite.lines, "line")
+            text += f" They run {percent(suite.executed / suite.lines)} of the {lines} of code."
         self._line(f"{'':10}{text}\n")
 
     def judging(self, mutants: int, workers: int) -> None:

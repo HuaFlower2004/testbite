@@ -33,7 +33,8 @@ from testbite.walker import Change, Walker
 _CONSTRUCTORS = {"__init__", "__post_init__", "__new__", "constructor", "setUp"}
 _COMMUTATIVE = re.compile(
     r"(?:^|\.)(?:min|max|gcd|lcm|hypot|add|union|intersection|isclose|equals?|is_?equal\w*|Min|Max|"
-    r"isinstance|issubclass|hasattr|getattr|setattr|delattr|open|cast|zip|merge|zip_longest|dot)$"
+    r"isinstance|issubclass|hasattr|getattr|setattr|delattr|open|cast|zip|merge|zip_longest|dot|"
+    r"map|filter|reduce|partial)$"
 )
 _NAME_OR_FIELD = re.compile(r"[A-Za-z_$][\w$]*(?:\.[\w$]+)*")
 _NUMBER_SUFFIX = r"(?:[iu](?:8|16|32|64|128|size)|f32|f64|[nlLfFdD])?"
@@ -202,6 +203,8 @@ class Mutator(Walker):
             return f"check that it returns `{brief(inner.text, 40)}`"
         if self.role(last) in ("return", "break", "continue"):
             return "check that the rest is skipped"
+        if self.is_idle(last):
+            return "check the result"
         if self.dialect.name == "rust" and not self.is_rust_statement(last):
             return f"check that the result is `{code}`"
         return f"check the effect of `{code}`"
@@ -253,6 +256,13 @@ class Mutator(Walker):
             return f"A test where `{one}` is 0, '' or false would catch it."
         if any(self.is_text(side) for side in (left, right) if side is not None):
             return ""
+        up = place.up
+        for _ in range(20):  # (a + b) + "text", but not all the way up a chain of thousands
+            if symbol != "+" or up is None or self.role(up) != "operation":
+                break
+            if self.is_text(up.named()[-1]):
+                return ""
+            up = up.up
         return self.explain_arithmetic(symbol, right)
 
     def companion(self, comparison: Place) -> str:
@@ -536,6 +546,8 @@ class Mutator(Walker):
         use, name = self.use(place)
         if use in ("", "operand", "joined") or noise.is_tuning_name(name):
             return
+        if use == "assign" and self.is_enum_member(place):
+            return
         if noise.is_tuning_call(name) or self.is_ignored_result(place):
             return
         text = place.text
@@ -550,6 +562,15 @@ class Mutator(Walker):
             else f"Check a result that depends on this {signed}."
         )
         self.add("constant", place, f"{number}{match.group(2)}", hint)
+
+    @staticmethod
+    def is_enum_member(value: Place) -> bool:
+        """Python: the values of a plain Enum are arbitrary, unlike those of an IntEnum."""
+        for up in value.ancestors():
+            if up.type == "class_definition":
+                bases = up.get("superclasses")
+                return bases is not None and bool(re.search(r"\bEnum\b", bases.text))
+        return False
 
     def is_ignored_result(self, literal: Place) -> bool:
         """Go: `return 0, err`. Callers do not look at the 0 when there is an error."""

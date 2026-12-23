@@ -404,7 +404,7 @@ class NodeRunner(Runner):
             by_file.setdefault(test.file, []).append(test)
         for path, instrumented in probes.items():
             found.known[path] = set(range(len(instrumented.regions)))
-            found.statements[path] = set(instrumented.statements)
+            found.code[path] = instrumented.code
             found.spots[path] = _spot_finder(instrumented)
             found.loaded_by[path] = set()
         names = {PurePosixPath(path).as_posix().lower(): path for path in by_file}

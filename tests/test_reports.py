@@ -56,7 +56,7 @@ def report() -> Report:
         Result(the_mutant(8, "string"), Status.UNREACHED),
     ]
     suite = Suite("pytest 9.0, Python 3.12", ".", True, tests=2, seconds=0.5)
-    suite.covered, suite.statements = 6, 7
+    suite.executed, suite.lines = 6, 7
     suite.results = results
     suite.teeth = [Teeth(tests[0], 3, 0, True), Teeth(tests[1], 3, 1, True)]
     return Report(
@@ -86,7 +86,7 @@ def test_terminal(report: Report) -> None:
         terminal_text(report)
         == """\
 testbite  shop.py
-          2 tests pass in 0.5 s, twice. They run 86% of the 7 statements in scope.
+          2 tests pass in 0.5 s, twice. They run 86% of the 7 lines of code.
 
 SURVIVED  shop.py:2  price(): the exact boundary is not tested
           - if quantity > 10:
@@ -179,7 +179,7 @@ def test_json(report: Report) -> None:
     assert third["failed"] == ["test_shop.py::test_total"]
     assert "advice" not in third
     assert fourth["status"] == "unreached"
-    assert suite["statements"] == {"executed": 6, "in_scope": 7}
+    assert suite["lines_of_code"] == {"executed": 6, "in_scope": 7}
 
 
 def test_markdown(report: Report) -> None:

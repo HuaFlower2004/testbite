@@ -97,7 +97,10 @@ _WRAPPERS = {
     "non_null_expression",
 }
 
-_TEXT_FUNCTIONS = {"str", "repr", "join", "format", "String", "toString", "Sprintf", "chr"}
+_TEXT_FUNCTIONS = {
+    *("str", "repr", "join", "format", "String", "toString", "Sprintf", "chr"),
+    *("list", "tuple", "sorted", "split"),  # not text, but just as impossible to subtract
+}
 _TEXT_TYPES = {"string", "String", "str", "&str"}
 _ENDS_THE_PROGRAM = re.compile(r"^panic$|(?:^|\.)_?[eE]xit$")
 _GO_ERROR_CHECK = re.compile(r"\w*[eE]rr\w*\s*!=\s*nil")
@@ -331,7 +334,7 @@ class Walker:
     # Values
 
     def is_text(self, place: Place) -> bool:
-        """True when `+` on this operand joins text, where `-` would not even run."""
+        """True when `+` on this operand joins text or lists, where `-` would not even run."""
         for _ in range(20):
             if self.role(place) != "operation":
                 break

@@ -37,7 +37,7 @@ def _suite(suite: Suite, report: Report) -> dict:
         "folder": suite.workdir,
         "tests": suite.tests,
         "seconds": round(suite.seconds, 2),
-        "statements": {"executed": suite.covered, "in_scope": suite.statements},
+        "lines_of_code": {"executed": suite.executed, "in_scope": suite.lines},
         "mutants": [_mutant(result, report) for result in ordered],
         "tests_judged": [
             {

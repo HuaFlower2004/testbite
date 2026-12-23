@@ -376,7 +376,7 @@ def _read_baseline(events: list[dict], done: Finished) -> Baseline:
                 shares[event["t"]] = event["c"]
             case "known":
                 found.known[event["f"]] = set(event["r"])
-                found.statements[event["f"]] = set(event["s"])
+                found.code[event["f"]] = {line: line for line in event["s"]}
             case "strays":
                 name, origin = next(iter(event["m"].items()))
                 found.problem = (

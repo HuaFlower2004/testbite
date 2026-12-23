@@ -74,7 +74,7 @@ def reach() -> Reach:
         Baseline(
             tests=tests,
             known={"app.py": {1, 2, 5, 9}},
-            statements={"app.py": {1, 2, 5, 9}},
+            code={"app.py": {1: 1, 2: 2, 5: 5, 9: 9}},
             imported={"app.py": {5}},
         )
     )

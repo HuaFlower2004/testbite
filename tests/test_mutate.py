@@ -187,10 +187,18 @@ def test_a_boundary_that_does_make_a_difference_is_kept() -> None:
         "x = 0x1F",
         "x = 'a: %s' % b",
         "x = a['key']",
+        "x = a + b + str(c)",
+        "x = a + tuple(b)",
+        "x = map(a, b)",
     ],
 )
 def test_python_noise_is_left_alone(body: str) -> None:
     assert described(in_function(body)) == []
+
+
+def test_the_values_of_a_plain_enum_are_arbitrary() -> None:
+    assert described("class Color(Enum):\n    RED = 1\n") == []
+    assert described("class Code(IntEnum):\n    GONE = 410\n") == ["constant: 410 -> 411"]
 
 
 def test_logarithms_are_not_mistaken_for_logging() -> None:

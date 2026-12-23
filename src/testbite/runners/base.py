@@ -29,14 +29,15 @@ class Baseline:
     seconds: float = 0.0
     memory: int = 0
     known: dict[str, set[int]] = field(default_factory=dict)
-    """Per file, the lines that the coverage data can speak about. See `spots` for other units."""
-    statements: dict[str, set[int]] = field(default_factory=dict)
+    """Per file, everything the coverage data can speak about: lines, or spots of another kind."""
+    code: dict[str, dict[int, int]] = field(default_factory=dict)
+    """Per file, the lines that hold code, each with what the coverage data calls it."""
     imported: dict[str, set[int]] = field(default_factory=dict)
     """Lines that ran while the tests were being loaded, outside of any single test."""
     loaded_by: dict[str, set[str]] = field(default_factory=dict)
     """Per file, the test files that load it. Empty when the runner cannot tell."""
     spots: dict[str, Callable[[Mutant], set[int]]] = field(default_factory=dict)
-    """Per file, how to find a mutant in the coverage data when that does not count in lines."""
+    """Per file, how to find a mutant in coverage data that does not count in lines."""
     note: str = ""
     """Something the user should know about how the tests were run."""
     problem: str = ""
