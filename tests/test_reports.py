@@ -59,7 +59,14 @@ def report() -> Report:
     suite.covered, suite.statements = 6, 7
     suite.results = results
     suite.teeth = [Teeth(tests[0], 3, 0, True), Teeth(tests[1], 3, 1, True)]
-    return Report("shop.py", Path("project"), [suite], {"shop.py": SOURCE}, seconds=12.3)
+    return Report(
+        scope="shop.py",
+        root=Path("project"),
+        arguments="shop.py",
+        suites=[suite],
+        sources={"shop.py": SOURCE},
+        seconds=12.3,
+    )
 
 
 def terminal_text(report: Report, **options) -> str:
@@ -129,8 +136,16 @@ def test_agent(report: Report) -> None:
     assert "- if quantity > 10:\n+ if quantity >= 10:\n" in text
     assert "N1 shop.py:8 in label (1 mutant)" in text
     assert "T1 test_shop.py::test_price (ran 3 mutants)" in text
-    assert f"`testbite --agent --only {','.join(ids)}`" in text
+    assert "testbite --agent shop.py`" in text
     assert "\x1b" not in text
+
+
+def test_agent_repeats_only_the_survivors_when_nothing_else_is_open(report: Report) -> None:
+    suite = report.suites[0]
+    suite.results = suite.results[:3]
+    suite.teeth = []
+    ids = ",".join(r.mutant.id for r in suite.results[:2])
+    assert f"testbite --agent --only {ids} shop.py`" in render_agent(report)
 
 
 def test_agent_with_nothing_left_to_do(report: Report) -> None:
@@ -209,7 +224,7 @@ def test_neighbouring_lines_that_never_run_become_one_entry() -> None:
     dialect = dialect_for("shop.py")
     assert dialect is not None
     results = [Result(m, Status.UNREACHED) for m in mutate("shop.py", SOURCE, dialect)]
-    report = Report("shop.py", Path(), [Suite("", ".", True, results=results)])
+    report = Report("shop.py", Path(), suites=[Suite("", ".", True, results=results)])
     assert [(g.place, g.function) for g in unrun(report)] == [
         ("shop.py:2-4", "price"),
         ("shop.py:8", "label"),

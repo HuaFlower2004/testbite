@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import queue
+import shlex
 import threading
 import time
 from collections.abc import Iterator
@@ -45,6 +46,20 @@ class Options:
     keep: bool = False
     extra: tuple[str, ...] = ()
 
+    @property
+    def scope_arguments(self) -> str:
+        """The part of the command line that has to be repeated to get the same mutants again."""
+        words = [*self.paths, *(["--all"] if self.everything else [])]
+        named = {
+            "--base": self.base,
+            "--root": self.root,
+            "--cmd": self.command,
+            "--python": self.python,
+        }
+        for option, value in named.items():
+            words += [option, value] if value else []
+        return shlex.join([*words, *(["--", *self.extra] if self.extra else [])])
+
 
 @dataclass
 class Suite:
@@ -69,6 +84,8 @@ class Suite:
 class Report:
     scope: str
     root: Path
+    arguments: str = ""
+    """What to add to the command to look at the same scope again."""
     suites: list[Suite] = field(default_factory=list)
     sources: dict[str, bytes] = field(default_factory=dict)
     """The code as it was when the run started. The user may go on editing."""
@@ -139,7 +156,7 @@ class Engine:
             self._deadline = started + self.options.budget
         root = scopes.find_root(self.options.start, self.options.root)
         scope = self._scope(root)
-        report = Report(scope.title, root)
+        report = Report(scope.title, root, self.options.scope_arguments)
         self.observer.started(report)
         with self._workspace(root) as space:
             for runner, part in self._divide(root, scope, space).items():

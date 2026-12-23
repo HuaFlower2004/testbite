@@ -25,7 +25,7 @@ examples:
   testbite --all --budget 5m                everything, most informative mutants first
   testbite --agent                          compact output for a coding agent
   testbite -- -k "not slow"                 extra arguments for the test runner
-  testbite init --claude                    install the skill for Claude Code
+  testbite init --claude                    teach Claude Code to check its own tests
 
 exit status: 0 finished, 1 score below --fail-under, 2 could not run, 130 interrupted
 
@@ -40,6 +40,10 @@ def main(arguments: list[str] | None = None) -> int:
         from testbite.install import main as install
 
         return install(arguments[1:])
+    if arguments[:1] == ["hook"]:
+        from testbite.hook import main as hook
+
+        return hook(arguments[1:])
     options = _parser().parse_args(_before_separator(arguments))
     options.extra = _after_separator(arguments)
     # `kill` should clean up like Ctrl-C does.

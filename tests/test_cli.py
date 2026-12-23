@@ -12,6 +12,7 @@ import pytest
 from helpers import commit_all, write
 
 from testbite.cli import _seconds, main
+from testbite.engine import Options
 
 FILES = {
     "app.py": """
@@ -116,6 +117,12 @@ def test_the_project_is_untouched_by_all_of_this(project: Path) -> None:
 )
 def test_durations(text: str, seconds: int) -> None:
     assert _seconds(text) == seconds
+
+
+def test_the_scope_can_be_repeated_in_a_shell() -> None:
+    assert Options(start=Path()).scope_arguments == ""
+    options = Options(start=Path(), paths=("my file.py",), base="v1", extra=("-k", "not slow"))
+    assert options.scope_arguments == "'my file.py' --base v1 -- -k 'not slow'"
 
 
 def test_help_is_quick_and_complete(capsys: pytest.CaptureFixture[str]) -> None:

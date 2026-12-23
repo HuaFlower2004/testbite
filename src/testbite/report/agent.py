@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from testbite import report as shared
 from testbite.engine import Report
+from testbite.install import own_command
 from testbite.model import Result, Status
 from testbite.report import count, percent
 
@@ -84,8 +85,9 @@ def _next_step(report: Report, shown: list[Result], others: bool) -> str:
         return "next: name a file, or compare with an older commit using --base."
     if not shown and not others:
         return "next: nothing to do. Every mutant was caught."
-    recheck = f"testbite --agent --only {','.join(r.mutant.id for r in shown)}" if shown else ""
-    recheck = recheck or "testbite --agent"
+    # Only survivors can be repeated on their own. The rest needs the whole picture.
+    only = f"--only {','.join(r.mutant.id for r in shown)}" if not others else ""
+    recheck = " ".join(filter(None, (own_command(), "--agent", only, report.arguments)))
     return (
         "next: strengthen the tests so that each item above fails, then check with "
         f"`{recheck}`.\n"
