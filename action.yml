@@ -1,0 +1,43 @@
+name: testbite
+description: Breaks the code that a pull request changes, one small change at a time, and shows which changes no test notices.
+branding:
+  icon: crosshair
+  color: red
+
+inputs:
+  base:
+    description: Commit or branch to compare with. By default the branch that the pull request targets.
+    default: ""
+  budget:
+    description: Stop after this time. The most informative changes are tried first.
+    default: 5m
+  arguments:
+    description: More arguments for testbite, for example "src --workers 2" or "-- -k 'not slow'".
+    default: ""
+  fail-under:
+    description: Fail the job when the bite score is below this number (0 to 100).
+    default: ""
+  comment:
+    description: Write the result into a comment on the pull request, and update it on every push.
+    default: "true"
+  token:
+    description: Token for the comment. It needs the permission `pull-requests: write`.
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v5
+      with:
+        enable-cache: false
+    - name: Break the changed code
+      shell: bash
+      run: '"$GITHUB_ACTION_PATH/action/run.sh"'
+      env:
+        INPUT_BASE: ${{ inputs.base }}
+        INPUT_BUDGET: ${{ inputs.budget }}
+        INPUT_ARGUMENTS: ${{ inputs.arguments }}
+        INPUT_FAIL_UNDER: ${{ inputs.fail-under }}
+        INPUT_COMMENT: ${{ inputs.comment }}
+        GH_TOKEN: ${{ inputs.token }}
+        PULL_REQUEST: ${{ github.event.pull_request.number }}
