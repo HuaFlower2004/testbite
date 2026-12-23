@@ -21,7 +21,7 @@ inputs:
     description: Write the result into a comment on the pull request, and update it on every push.
     default: "true"
   token:
-    description: Token for the comment. It needs the permission `pull-requests: write`.
+    description: "Token for the comment. It needs the permission pull-requests: write."
     default: ${{ github.token }}
 
 runs:

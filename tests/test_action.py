@@ -3,20 +3,35 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+import yaml
 from helpers import commit_all, write
 
-SCRIPT = Path(__file__).parent.parent / "action" / "run.sh"
+ROOT = Path(__file__).parent.parent
+SCRIPT = ROOT / "action" / "run.sh"
 BASH = shutil.which("bash") or ""
 
 pytestmark = pytest.mark.skipif(
     not BASH or "system32" in BASH.lower(), reason="needs bash, and the one of WSL does not count"
 )
+
+
+def test_the_definition_passes_on_what_the_script_reads() -> None:
+    action = yaml.safe_load((ROOT / "action.yml").read_text(encoding="utf-8"))
+    (step,) = [step for step in action["runs"]["steps"] if "run" in step]
+    assert str(SCRIPT.relative_to(ROOT).as_posix()) in step["run"]
+    given = {name for name in step["env"] if name.startswith("INPUT_")}
+    assert given == set(re.findall(r"INPUT_\w+", SCRIPT.read_text(encoding="utf-8")))
+    expressions = [value for name, value in step["env"].items() if name != "PULL_REQUEST"]
+    used = {re.fullmatch(r"\$\{\{ inputs\.([\w-]+) \}\}", value)[1] for value in expressions}
+    assert used == set(action["inputs"])
+
 
 FAKE_GH = """\
 #!/usr/bin/env bash

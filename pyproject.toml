@@ -47,7 +47,7 @@ Issues = "https://github.com/HuaFlower2004/testbite/issues"
 Changelog = "https://github.com/HuaFlower2004/testbite/blob/main/CHANGELOG.md"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.8"]
+dev = ["pytest>=8", "pyyaml>=6", "ruff>=0.8"]
 
 [tool.hatch.version]
 path = "src/testbite/__init__.py"
