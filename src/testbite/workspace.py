@@ -44,6 +44,8 @@ class Inventory:
     """What has to be in a copy for the tests to run."""
 
     files: list[str] = field(default_factory=list)
+    ignored: set[str] = field(default_factory=set)
+    """Those of the files that git ignores. Tests may need them, but nobody wrote them."""
     packages: list[str] = field(default_factory=list)
     """`node_modules` directories, relative to the root."""
     left_out: list[str] = field(default_factory=list)
@@ -89,6 +91,7 @@ def take_inventory(root: Path) -> Inventory:
             found.packages.append("/".join(parts[: skipped[0] + 1]))
     found.packages = list(dict.fromkeys(found.packages))
     # Ignored files can matter: a generated _version.py, a compiled extension, a built package.
+    written = len(found.files)
     for name in _listed(root, "--others", "--ignored", "--exclude-standard", "--directory") or ():
         if name.endswith("/"):
             _add_tree(found, root, name, limit=_IGNORED_DIRECTORY_LIMIT)
@@ -96,6 +99,7 @@ def take_inventory(root: Path) -> Inventory:
             _add_file(found, root, name)
         else:
             found.left_out.append(name)
+    found.ignored = set(found.files[written:])
     return found
 
 

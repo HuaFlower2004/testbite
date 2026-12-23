@@ -16,11 +16,11 @@ def version(name):
 
 
 def has_bytecode():
-    """False right after an installer that does not compile, such as uv."""
-    found = importlib.util.find_spec("_pytest.config")
-    return bool(found and found.origin) and os.path.exists(
-        importlib.util.cache_from_source(found.origin)
-    )
+    """False when pytest comes from an installer that does not compile, such as uv."""
+    found = importlib.util.find_spec("_pytest")
+    if found is None or not found.origin:
+        return True
+    return os.path.exists(importlib.util.cache_from_source(found.origin))
 
 
 modules = ("pytest", "xdist", "pytest_cov", "pytest_rerunfailures", "pytest_randomly")

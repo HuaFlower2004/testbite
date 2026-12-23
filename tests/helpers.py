@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from textwrap import dedent
 
 from testbite.engine import Engine, Observer, Options, Report
 from testbite.model import Result, Status
@@ -18,6 +19,15 @@ def copy_project(name: str, target: Path) -> Path:
     root = target / name
     ignored = shutil.ignore_patterns("node_modules", "__pycache__", "target", ".pytest_cache")
     shutil.copytree(PROJECTS / name, root, ignore=ignored)
+    return root
+
+
+def write(root: Path, files: dict[str, str]) -> Path:
+    """A small project, made on the spot. Texts may be indented like the code around them."""
+    for name, text in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(dedent(text).lstrip("\n"), encoding="utf-8", newline="\n")
     return root
 
 
@@ -43,15 +53,9 @@ def find(report: Report, line: int, operator: str) -> Result:
 
 
 def git(root: Path, *arguments: str) -> None:
-    identity = (
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@example.com",
-        "-c",
-        "init.defaultBranch=main",
-    )
-    subprocess.run(["git", *identity, *arguments], cwd=root, check=True, capture_output=True)
+    settings = ("user.name=t", "user.email=t@example.com", "init.defaultBranch=main")
+    options = [part for setting in settings for part in ("-c", setting)]
+    subprocess.run(["git", *options, *arguments], cwd=root, check=True, capture_output=True)
 
 
 def commit_all(root: Path, message: str = "change") -> None:

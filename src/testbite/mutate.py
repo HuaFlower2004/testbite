@@ -554,13 +554,12 @@ class Mutator(Walker):
             return
         if noise.is_tuning_name(name) or self.is_ignored_result(place):
             return
+        flipped = _FLIPPED[place.text]
         if use in ("return", "branch"):
-            hint = f"Check that this returns {place.text}."
-        elif name and use != "argument":
-            hint = f"Check something that `{brief(name)}` changes."
-        else:
-            hint = "Check something that this flag changes."
-        self.add("boolean", place, _FLIPPED[place.text], hint)
+            self.add("return", place, flipped, f"Check that this returns {place.text}.")
+            return
+        flag = f"`{brief(name)}`" if name and use != "argument" else "this flag"
+        self.add("boolean", place, flipped, f"Check something that {flag} changes.")
 
     def on_string(self, place: Place) -> None:
         if place.up is not None and place.up.type == "concatenated_string":

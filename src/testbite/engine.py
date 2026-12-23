@@ -101,7 +101,7 @@ class Report:
 class Observer:
     """Hears about everything that is worth showing while a run is in progress."""
 
-    def scope_known(self, root: Path, title: str) -> None: ...
+    def started(self, report: Report) -> None: ...
 
     def runner_known(self, runner: Runner) -> None: ...
 
@@ -139,8 +139,8 @@ class Engine:
             self._deadline = started + self.options.budget
         root = scopes.find_root(self.options.start, self.options.root)
         scope = self._scope(root)
-        self.observer.scope_known(root, scope.title)
         report = Report(scope.title, root)
+        self.observer.started(report)
         with self._workspace(root) as space:
             for runner, part in self._divide(root, scope, space).items():
                 if self._stop.is_set():
@@ -151,10 +151,20 @@ class Engine:
                 except (KeyboardInterrupt, Cancelled):
                     report.stopped = "interrupted"
                     break
+        self._report_missing(report)
         if not report.stopped and time.monotonic() > self._deadline:
             report.stopped = "budget"
         report.seconds = time.monotonic() - started
         return report
+
+    def _report_missing(self, report: Report) -> None:
+        """Mutants of an earlier report that are gone: usually their line has been edited."""
+        missing = self.options.only - {result.mutant.id for result in report.results}
+        if missing and not report.stopped:
+            text = f"There is no mutant {', '.join(sorted(missing))} in {report.scope} any more."
+            if missing == self.options.only:
+                raise UserError(text)
+            self._notice(report, text)
 
     @contextmanager
     def _workspace(self, root: Path) -> Iterator[Workspace]:
@@ -196,9 +206,9 @@ class Engine:
     # One package
 
     def _run_suite(self, report: Report, space: Workspace, runner: Runner, part: _Part) -> None:
-        logs, box = space.folder("logs"), space.box(0)
+        box = space.box(0)
         files = part.files or self._followable(space, runner)
-        reach, first = self._baseline(report, runner, box, logs, files)
+        reach, first = self._baseline(report, runner, space, files)
         if part.follows_tests:
             called = {
                 path
@@ -207,7 +217,7 @@ class Engine:
                 for path in test.calls
             }
             files = {path: None for path in files if path in called}
-        report.sources |= {path: (box.root / path).read_bytes() for path in files}
+        report.sources.update((path, (box.root / path).read_bytes()) for path in files)
         mutants = self._mutants(report.sources, files)
         if part.follows_tests:
             mutants = _in_called_functions(mutants, reach, part.tests)
@@ -246,30 +256,24 @@ class Engine:
             dialect = dialect_for(path)
             if dialect is None or dialect.name not in runner.languages or not runner.owns(path):
                 continue
+            if path in space.inventory.ignored:
+                continue
             if not noise.is_test_file(path) and not noise.is_config(path):
                 found[path] = None
         return found
 
     def _baseline(
-        self, report: Report, runner: Runner, box: Box, logs: Path, files: dict
+        self, report: Report, runner: Runner, space: Workspace, files: dict
     ) -> tuple[Reach, Baseline]:
         """Run the tests twice, and refuse to judge anything with tests that cannot be trusted."""
+        logs, box = space.folder("logs"), space.box(0)
         first = runner.baseline(box, logs, files, cancelled=self._cancelled)
-        _refuse(first, runner)
+        _refuse(first, runner, space.inventory.left_out)
         second = runner.baseline(box, logs, files, first=first, cancelled=self._cancelled)
         reach = Reach(first, second)
-        suspects = second.failures.keys() & first.tests.keys()
         if second.problem or second.failures:
-            third = runner.baseline(box, logs, files, cancelled=self._cancelled)
-            if third.failures or third.problem or not (runner.reorders and suspects):
-                broken = {**second.failures, **third.failures}
-                name = next(iter(broken), "the suite")
-                raise UserError(
-                    f"The tests are flaky: {name} passed and failed on the same code. "
-                    f"Fix it or leave it out before measuring anything.\n"
-                    f"{(broken.get(name) or second.problem).strip()}"
-                )
-            self._keep_together(report, runner, box, logs, reach, suspects)
+            self._refuse_if_flaky(runner, box, logs, files, first, second)
+            self._keep_together(report, runner, box, logs, reach, set(second.failures))
         if second.note:
             self._notice(report, second.note)
         lost = first.tests.keys() - second.tests.keys() - second.failures.keys()
@@ -277,6 +281,34 @@ class Engine:
             reach.forget(lost)
             self._notice(report, f"{_some(lost)} cannot be run by name and does not judge.")
         return reach, first
+
+    def _refuse_if_flaky(
+        self,
+        runner: Runner,
+        box: Box,
+        logs: Path,
+        files: dict,
+        first: Baseline,
+        second: Baseline,
+    ) -> None:
+        """Tell tests that depend on their order, which can be respected, from unreliable ones."""
+        broken = second.failures
+        if runner.reorders and broken and broken.keys() <= first.tests.keys():
+            again = runner.baseline(box, logs, files, first=first, cancelled=self._cancelled)
+            broken = {
+                name: broken.get(name) or again.failures[name]
+                for name in broken.keys() ^ again.failures.keys()
+            }
+            if not broken and not again.problem:
+                broken = runner.baseline(box, logs, files, cancelled=self._cancelled).failures
+                if not broken:
+                    return
+        name = next(iter(broken), "the suite")
+        raise UserError(
+            f"The tests are flaky: {name} passed and failed on the same code. "
+            f"Fix it or leave it out before measuring anything.\n"
+            f"{(broken.get(name) or second.problem).strip()}"
+        )
 
     def _keep_together(
         self, report: Report, runner: Runner, box: Box, logs: Path, reach: Reach, suspects: set[str]
@@ -467,7 +499,7 @@ def _in_called_functions(mutants: list[Mutant], reach: Reach, tests: set[str]) -
     return [m for m in mutants if (m.path, m.function) in called]
 
 
-def _refuse(baseline: Baseline, runner: Runner) -> None:
+def _refuse(baseline: Baseline, runner: Runner, left_out: list[str]) -> None:
     if baseline.failures:
         name, message = next(iter(baseline.failures.items()))
         others = len(baseline.failures) - 1
@@ -475,6 +507,7 @@ def _refuse(baseline: Baseline, runner: Runner) -> None:
         raise UserError(
             f"The tests have to pass before the code is changed, but {name}{more} "
             f"in a clean copy of the project.\n{message.strip()}"
+            + (f"\nToo large to be copied: {', '.join(left_out[:5])}" if left_out else "")
         )
     if baseline.problem:
         raise UserError(f"{runner.describe()}: {baseline.problem}")

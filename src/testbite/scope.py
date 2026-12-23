@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -13,7 +12,7 @@ from testbite.dialects import dialect_for
 from testbite.model import Mutant, UserError
 from testbite.workspace import git
 
-_HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@")
+_HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 _DEFAULT_BRANCHES = ("origin/HEAD", "origin/main", "origin/master", "main", "master")
 
 
@@ -86,7 +85,7 @@ def everything(root: Path, workdir: str) -> Scope:
     scope = Scope({f: None for f in _files_below(root, below) if _is_target(f)})
     if not scope.files:
         raise UserError(f"There is no source code that testbite can change below {root}.")
-    scope.title = f"all {len(scope.files)} source files"
+    scope.title = f"all source code, {_count(len(scope.files), 'file')}"
     return scope
 
 
@@ -176,18 +175,21 @@ def _diff(root: Path, commit: str) -> str:
 
 def _parse_diff(diff: str) -> Scope:
     scope = Scope()
-    path = ""
+    path, inside = "", 0
     for line in diff.split("\n"):
-        if line.startswith("+++ "):
+        if inside:  # an added line may look like a header, such as "+++ i" for "++ i"
+            inside -= not line.startswith("\\")  # "\ No newline at end of file"
+        elif line.startswith("+++ "):
             path = _unquoted(line[4:].rstrip("\t\r")).removeprefix("b/")
             if noise.looks_like_test_module(path) and dialect_for(path):
                 scope.tests.add(path)
-        elif (hunk := _HUNK.match(line)) and _is_target(path):
-            start, count = int(hunk.group(1)), int(hunk.group(2) or 1)
-            if count:  # 0 for a pure deletion
+        elif hunk := _HUNK.match(line):
+            removed, start, added = (int(n) if n else 1 for n in hunk.groups())
+            inside = removed + added
+            if added and _is_target(path):
                 lines = scope.files.setdefault(path, set())
                 assert lines is not None
-                lines.update(range(start, start + count))
+                lines.update(range(start, start + added))
     return scope
 
 
@@ -216,7 +218,9 @@ def _files_below(root: Path, folder: str) -> list[str]:
 
     prefix = "" if folder in ("", ".") else folder.rstrip("/") + "/"
     inventory = take_inventory(root)
-    return sorted(f.replace(os.sep, "/") for f in inventory.files if f.startswith(prefix))
+    found = [f for f in inventory.files if f.startswith(prefix)]
+    # An ignored folder that is named as such is meant, but nobody means `build` with `--all`.
+    return sorted([f for f in found if f not in inventory.ignored] or found)
 
 
 def _is_source(path: str) -> bool:

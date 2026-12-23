@@ -23,7 +23,6 @@ class Schedule:
         self._turns: dict[tuple[str, str], int] = defaultdict(int)
         self._ready = [(0, key) for key in sorted(self._queues)]
         heapq.heapify(self._ready)
-        self.left = sum(len(queue) for queue in self._queues.values())
 
     def next(self) -> Mutant | None:
         while self._ready:
@@ -33,7 +32,6 @@ class Schedule:
                 continue
             queue = self._queues[key]
             mutant = queue.popleft()
-            self.left -= 1
             if queue:
                 self._turns[key] += 1
                 heapq.heappush(self._ready, (self._turns[key], key))
@@ -43,7 +41,3 @@ class Schedule:
     def learn(self, result: Result) -> None:
         if result.status is Status.SURVIVED:
             self._turns[result.mutant.path, result.mutant.function] += 2
-
-    def rest(self) -> list[Mutant]:
-        """Everything that did not get its turn."""
-        return [mutant for queue in self._queues.values() for mutant in queue]

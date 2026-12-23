@@ -155,6 +155,7 @@ class PythonRunner(Runner):
                 "examples": self.probes and first is None,
                 "tests": everything,
                 "reaching": everything or [],
+                "unproven": everything or [],
                 "reverse": first is not None,
                 "startup_limit": _FIRST_RUN_LIMIT,
                 "default_limit": _FIRST_RUN_LIMIT,

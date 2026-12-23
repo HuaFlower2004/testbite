@@ -7,7 +7,7 @@ import shutil
 import sys
 import textwrap
 import time
-from pathlib import Path
+from collections.abc import Mapping
 from typing import TextIO
 
 from testbite import report as shared
@@ -63,14 +63,13 @@ class Terminal(Observer):
         self._survived = 0
         self._last_status = 0.0
         self._has_status = False
-        self._sources: dict[str, bytes] = {}
-        self._root = Path()
+        self._sources: Mapping[str, bytes] = {}
 
     # During the run
 
-    def scope_known(self, root: Path, title: str) -> None:
-        self._root = root
-        self._line(f"{self.style.bold('testbite')}  {title}")
+    def started(self, report: Report) -> None:
+        self._sources = report.sources
+        self._line(f"{self.style.bold('testbite')}  {report.scope}")
 
     def runner_known(self, runner: Runner) -> None:
         where = "" if runner.workdir == "." else f" in {runner.workdir}"
@@ -81,7 +80,11 @@ class Terminal(Observer):
         self._line(f"{'':10}{self.style.yellow('note:')} {text}")
 
     def baseline_known(self, suite: Suite) -> None:
-        text = f"{count(suite.tests, 'test')} pass in {suite.seconds:.1f} s, twice."
+        if suite.per_test:
+            text = f"{count(suite.tests, 'test')} pass{'es' if suite.tests == 1 else ''}"
+        else:
+            text = "The command succeeds"
+        text += f" in {suite.seconds:.1f} s, twice."
         if suite.statements:
             share = percent(suite.covered / suite.statements)
             text += f" They run {share} of the {suite.statements} statements in scope."
@@ -101,8 +104,6 @@ class Terminal(Observer):
 
     def _survivor(self, result: Result) -> None:
         style, mutant = self.style, result.mutant
-        if mutant.path not in self._sources:
-            self._sources[mutant.path] = (self._root / mutant.path).read_bytes()
         diff = shared.diff_of(mutant, self._sources[mutant.path])
         head = f"{style.red('SURVIVED')}  {style.bold(shared.place(mutant))}"
         self._line(f"{head}  {shared.owner(mutant)}: {shared.gap(mutant)}")
