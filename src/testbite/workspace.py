@@ -71,7 +71,8 @@ def git(root: Path, *arguments: str, env: dict[str, str] | None = None) -> str |
 def take_inventory(root: Path) -> Inventory:
     found = Inventory()
     tracked = _listed(root, "--cached")
-    if tracked is None:  # not a git repository
+    # Outside of git, or in a folder that a repository further up ignores.
+    if tracked is None or git(root, "check-ignore", "-q", ".") is not None:
         _add_tree(found, root, "", limit=0)
         return found
     for name in tracked:

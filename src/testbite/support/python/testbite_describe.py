@@ -27,7 +27,7 @@ modules = ("pytest", "xdist", "pytest_cov", "pytest_rerunfailures", "pytest_rand
 print(
     json.dumps(
         {
-            "python": "%d.%d.%d" % sys.version_info[:3],
+            "python": ".".join(str(part) for part in sys.version_info[:3]),
             "executable": sys.executable,
             "pytest": version("pytest"),
             "modules": [m for m in modules if importlib.util.find_spec(m)],

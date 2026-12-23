@@ -121,6 +121,13 @@ def test_a_project_without_git_is_walked(project: Path) -> None:
     assert found.packages == ["node_modules"]
 
 
+def test_a_project_in_an_ignored_folder_is_not_taken_for_empty(project: Path) -> None:
+    git(project, "init")
+    put(project, ".gitignore", "drafts/\n")
+    put(project, "drafts/demo/a.py")
+    assert take_inventory(project / "drafts/demo").files == ["a.py"]
+
+
 def test_the_environment_of_a_git_hook_does_not_leak_into_the_box(
     project: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

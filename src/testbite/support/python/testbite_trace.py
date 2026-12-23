@@ -15,7 +15,7 @@ _TOOL = 4  # 0, 1, 2 and 5 are reserved for debuggers, coverage, profilers and o
 
 
 class Recorder:
-    """Collects executed lines per context. A context is a test, a shared fixture or "" for imports."""
+    """Collects executed lines per context: a test, a shared fixture, or "" for imports."""
 
     def __init__(self, targets, on_call=None):
         self.targets = targets
@@ -24,7 +24,7 @@ class Recorder:
         self.context = ""
         self.lines = {}
         self.stream = None
-        """When set, every new line is written at once: a forked child never reaches an exit hook."""
+        """When set, each new line is written at once: a forked child never runs exit hooks."""
         self._keys = {}
 
     def key_for(self, filename):
@@ -47,7 +47,7 @@ class Recorder:
         if line not in seen:
             seen.add(line)
             if self.stream is not None:
-                os.write(self.stream, f"{key}\t{line}\t{self.context}\n".encode("utf-8"))
+                os.write(self.stream, f"{key}\t{line}\t{self.context}\n".encode())
 
     def start(self):
         if HAS_MONITORING:
@@ -125,8 +125,8 @@ def executable_lines(filename):
             reported.update(line for _, line in dis.findlinestarts(code) if line)
     statements = set()
     for node in ast.walk(ast.parse(source)):
-        is_text = isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
-        if isinstance(node, ast.stmt) and not is_text:
-            if not isinstance(node, (ast.Global, ast.Nonlocal)):
-                statements.add(node.lineno)
+        if not isinstance(node, ast.stmt) or isinstance(node, (ast.Global, ast.Nonlocal)):
+            continue
+        if not (isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)):
+            statements.add(node.lineno)
     return sorted(reported), sorted(statements & reported)

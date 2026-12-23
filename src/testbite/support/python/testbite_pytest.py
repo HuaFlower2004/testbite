@@ -67,7 +67,7 @@ def _shared_key(definition):
 
 @pytest.hookimpl(hookwrapper=True)
 def pytest_fixture_setup(fixturedef, request):
-    """Lines of a module or session fixture count for every test that uses it, not just the first."""
+    """Lines of a module or session fixture count for every test that uses it."""
     recorder = session_log.recorder
     if recorder is None or fixturedef.scope == "function":
         yield

@@ -1,7 +1,7 @@
 """What the pytest plugin and the unittest runner have in common.
 
-Events go to a file, one JSON object per line and unbuffered, because a mutant can end the process at
-any moment. Whatever was running when the file stops is the test that hung or crashed.
+Events go to a file, one JSON object per line and unbuffered, because a mutant can end the process
+at any moment. Whatever was running when the file stops is the test that hung or crashed.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ class Session:
         self.failed = False
         self.recorder = None
         self._file = os.open(spec["events"], os.O_WRONLY | os.O_CREAT | os.O_APPEND)
-        self._hang = open(spec["events"] + ".hang", "w")  # noqa: SIM115  # open until exit
+        self._hang = open(spec["events"] + ".hang", "w")  # noqa: SIM115
         self.allow(spec["startup_limit"])
         self._follow_parent()
 
@@ -88,7 +88,7 @@ class Session:
             self.recorder.start()
 
     def report_lines(self, shared):
-        """`shared` maps each test to the contexts of the fixtures that it uses together with others."""
+        """`shared` maps a test to the contexts of the fixtures that it shares with other tests."""
         from testbite_remap import strays
         from testbite_trace import executable_lines
 
