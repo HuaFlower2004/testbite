@@ -45,3 +45,9 @@ npm once.
 Add a `Dialect` with the node types of its tree-sitter grammar, a sample file in `tests/samples`,
 and a runner in `src/testbite/runners`. Until there is a runner, `--cmd` works for any language that
 has a dialect.
+
+## Releasing
+
+Set the version in `src/testbite/__init__.py`, give it a section in `CHANGELOG.md`, and publish a GitHub
+release. `.github/workflows/release.yml` builds the package and uploads it to PyPI. That needs a
+trusted publisher on PyPI once, for this repository, that workflow and the environment `pypi`.

@@ -1,12 +1,11 @@
 [build-system]
-requires = ["hatchling>=1.25"]
+requires = ["hatchling>=1.25", "hatch-fancy-pypi-readme"]
 build-backend = "hatchling.build"
 
 [project]
 name = "testbite"
-dynamic = ["version"]
+dynamic = ["version", "readme"]
 description = "Your tests pass. Would they fail if the code were wrong? Mutation testing for the lines you changed, in six languages, with no config."
-readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
@@ -53,7 +52,20 @@ dev = ["pytest>=8", "pyyaml>=6", "ruff>=0.8"]
 path = "src/testbite/__init__.py"
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "README.md", "README.zh-CN.md", "CHANGELOG.md", "LICENSE"]
+include = ["/src", "/README.md", "/README.zh-CN.md", "/CHANGELOG.md", "/LICENSE"]
+
+# PyPI shows the README without the repository around it, so there every link needs its full address.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+fragments = [{ path = "README.md" }]
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?=docs/assets/)'
+replacement = '](https://raw.githubusercontent.com/HuaFlower2004/testbite/main/'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?!https?:|#)'
+replacement = '](https://github.com/HuaFlower2004/testbite/blob/main/'
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
