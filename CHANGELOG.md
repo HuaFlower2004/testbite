@@ -14,7 +14,7 @@ First release.
 - Runs pytest, unittest, Vitest, Jest, `node --test` and `go test` with one verdict per test.
   Any other command is judged by its exit status, with `--cmd` or for cargo, Maven and Gradle.
 - Shows for surviving mutants of Python functions a call that both versions answer differently.
-- Names tests that never fail for any change, and code that no test executes.
+- Names tests that never failed for any change, and code that no test executes.
 - Reports for terminals, coding agents (`--agent`), programs (`--json`) and pull requests
   (`--markdown`, and a GitHub Action).
 - `testbite init` installs a skill and an optional Stop hook for Claude Code, and a section for

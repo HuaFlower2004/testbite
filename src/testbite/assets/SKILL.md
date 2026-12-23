@@ -20,7 +20,9 @@ ones that every test accepts. The working tree is never modified.
      without it. The `catch it` line names an input. When it shows a call with two outcomes, both
      versions really were called and really did differ.
    - `N` is code that no test executes. Add a test that gets there and checks the result.
-   - `T` is a test that never failed for any change. Give it a real assertion or delete it.
+   - `T` is a test that never failed for any change. If it has no assertion, give it one. If its
+     assertion is about something that none of the changes touches, such as an input that has to
+     stay as it is, leave it alone.
 4. Run the command that the report prints at the end. It repeats only the open items.
 5. Stop when nothing is left but changes that cannot matter, or after three rounds.
 
