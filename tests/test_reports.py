@@ -115,7 +115,7 @@ NO TEETH  1 of 2 tests never failed for any mutant
 def test_terminal_shows_only_as_much_as_asked(report: Report) -> None:
     text = terminal_text(report, limit=1)
     assert text.count("SURVIVED") == 1
-    assert "and 1 more survivors: --max 0 shows all of them" in text
+    assert "and 1 more survivor: --max 0 shows all of them" in text
 
 
 def test_terminal_with_the_tests_first(report: Report) -> None:
@@ -238,6 +238,19 @@ def test_neighbouring_lines_that_never_run_become_one_entry() -> None:
         ("shop.py:2-4", "price"),
         ("shop.py:8", "label"),
     ]
+
+
+def test_a_project_without_tests_does_not_flood_the_report() -> None:
+    dialect = dialect_for("a.py")
+    assert dialect is not None
+    source = "".join(f"def f{i}(a):\n    return a + 1\n\n" for i in range(5000)).encode()
+    results = [Result(m, Status.UNREACHED) for m in mutate("a.py", source, dialect)]
+    suite = Suite("pytest", ".", True, results=results)
+    report = Report("a.py", Path(), suites=[suite], sources={"a.py": source})
+    assert terminal_text(report).count("no test executes this") == 20
+    assert "and 4980 more places: --max 0 shows all of them" in terminal_text(report)
+    assert len(render_markdown(report)) < 2000
+    assert "- and 4990 more" in render_markdown(report)
 
 
 def test_long_changes_are_shortened() -> None:

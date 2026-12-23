@@ -20,7 +20,8 @@ def render(report: Report, *, limit: int = 10) -> str:
     shown = [r for r in survivors if r in chosen]
     blocks += [_survivor(i, result, report) for i, result in enumerate(shown, 1)]
     if len(survivors) > len(shown):
-        blocks.append(f"{len(survivors) - len(shown)} more survivors: fix these first.")
+        more = count(len(survivors) - len(shown), "more survivor")
+        blocks.append(f"{more}: fix these first.")
     if groups:
         lines = [
             f"N{i} {g.place} in {g.function or 'module level'} ({count(len(g.mutants), 'mutant')})"

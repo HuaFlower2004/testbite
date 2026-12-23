@@ -6,7 +6,8 @@ Every tool gets a fresh copy of the project and its default settings, with at mo
     uv run --with mutmut==3.10.0 --with cosmic-ray==8.9.0 --with fermut==0.10.0 \\
         python evidence/compare/compare.py
 
-Writes `results.json` with every mutant of every tool, and prints a table and the survivors.
+Writes `results.json` with every mutant of every tool, and prints a table and the survivors. With
+the name of a tool as an argument it only runs that one again.
 """
 
 from __future__ import annotations
@@ -57,8 +58,11 @@ def testbite(project: Path) -> list[dict]:
 
 
 def mutmut(project: Path) -> list[dict]:
-    (project / "setup.cfg").write_text(f"[mutmut]\nsource_paths={MODULE}\n")
-    run(project, "mutmut", "run")
+    (project / "setup.cfg").write_text(
+        f"[mutmut]\nsource_paths=pytimeparse\nonly_mutate={MODULE}\n"
+        f"pytest_add_cli_args_test_selection={TESTS}\n"
+    )
+    run(project, "mutmut", "run", "--max-children", "4")
     source, found = (project / MODULE).read_text(encoding="utf-8"), []
     for entry in run(project, "mutmut", "results", "--all", "true").splitlines():
         name, _, status = entry.strip().partition(": ")
@@ -124,8 +128,9 @@ def fermut(project: Path) -> list[dict]:
 
 
 def main() -> None:
-    results = {}
-    for tool in (testbite, mutmut, cosmic_ray, fermut):
+    raw, tools = HERE / "results.json", (testbite, mutmut, cosmic_ray, fermut)
+    results = json.loads(raw.read_text(encoding="utf-8")) if raw.exists() else {}
+    for tool in [tool for tool in tools if tool.__name__ in sys.argv[1:]] or tools:
         with tempfile.TemporaryDirectory() as folder:
             project = Path(folder, "project")
             shutil.copytree(HERE / "project", project)
@@ -136,7 +141,7 @@ def main() -> None:
         name = tool.__name__.replace("_", "-")
         results[name] = {"version": version(name), "seconds": seconds, "mutants": mutants}
     text = json.dumps(results, indent=1, ensure_ascii=False)
-    (HERE / "results.json").write_text(text + "\n", encoding="utf-8", newline="\n")
+    raw.write_text(text + "\n", encoding="utf-8", newline="\n")
     show(results)
 
 

@@ -484,3 +484,9 @@ def _parser(grammar: tuple[str, str]) -> Any:
 
 def parse(source: bytes, dialect: Dialect) -> Tree:
     return _parser(dialect.grammar).parse(source)
+
+
+def has_errors(path: str, source: bytes) -> bool:
+    """True for a file with syntax errors, or with syntax that is too new for the grammar."""
+    dialect = dialect_for(path)
+    return dialect is not None and parse(source, dialect).root_node.has_error

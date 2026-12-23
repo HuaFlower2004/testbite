@@ -6,14 +6,21 @@ Without this the tests would import the original code, and every mutant would se
 
 from __future__ import annotations
 
+import functools
 import os
 import sys
 
 _OURS = os.path.dirname(os.path.abspath(__file__))
 
 
+@functools.lru_cache(maxsize=None)
+def _real(path):
+    """Without links: an installation may know the project by another path than git does."""
+    return os.path.realpath(path)
+
+
 def _inside(path, root):
-    path, root = os.path.normcase(os.path.abspath(path)), os.path.normcase(root)
+    path, root = os.path.normcase(_real(path)), os.path.normcase(_real(root))
     return path == root or path.startswith(root + os.sep)
 
 
@@ -25,7 +32,7 @@ def moved(path, original, box):
         return None
     if _inside(path, _OURS):  # testbite is being tested with itself
         return None
-    relative = os.path.relpath(os.path.abspath(path), original)
+    relative = os.path.relpath(_real(path), _real(original))
     target = os.path.normpath(os.path.join(box, relative))
     return target if os.path.exists(target) else None
 

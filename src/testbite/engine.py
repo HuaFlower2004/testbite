@@ -16,7 +16,7 @@ from testbite import scope as scopes
 from testbite.assertions import asserts_nothing
 from testbite.changed import changed_tests
 from testbite.detect import Detector
-from testbite.dialects import dialect_for
+from testbite.dialects import dialect_for, has_errors
 from testbite.judging import Judges
 from testbite.model import Mutant, Result, Status, Teeth, UserError
 from testbite.mutate import mutate
@@ -250,6 +250,10 @@ class Engine:
             files = {path: None for path in files if path in called}
         report.sources.update((path, box.read(path)) for path in files)
         mutants, others = self._mutants(report.sources, files)
+        for path in files:
+            if has_errors(path, report.sources[path]):
+                text = f"testbite cannot read all of {path}, so parts of it were left alone."
+                self._notice(report, text)
         if part.follows_tests:
             mutants = _in_called_functions(mutants, reach, asked)
         if self.options.only:

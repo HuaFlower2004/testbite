@@ -1,0 +1,4221 @@
+{
+ "testbite": {
+  "version": "0.1.0",
+  "seconds": 48,
+  "mutants": [
+   {
+    "line": 53,
+    "change": "OPT = lambda x: r\"(?:{x})?\".format(x=x) -> OPT = lambda x: \"\".format(x=x)",
+    "status": "killed"
+   },
+   {
+    "line": 54,
+    "change": "OPTSEP = lambda x: r\"(?:{x}\\s*(?:{SEPARATORS}\\s*)?)?\".format(x=x, SEPARATORS=SEPARATORS) -> OPTSEP = lambda x: \"\".format(x=x, SEPARATORS=SEPARATORS)",
+    "status": "killed"
+   },
+   {
+    "line": 56,
+    "change": "TIMEFORMATS = [     r\"{WEEKS}\\s*{DAYS}\\s*{HOURS}\\s*{MINS}\\s*{SECS}\".format(         # YEARS=OPTSEP(YEARS), ... 18 more lines -> TIMEFORMATS = []",
+    "status": "killed"
+   },
+   {
+    "line": 57,
+    "change": "r\"{WEEKS}\\s*{DAYS}\\s*{HOURS}\\s*{MINS}\\s*{SECS}\".format( -> \"\".format(",
+    "status": "killed"
+   },
+   {
+    "line": 66,
+    "change": "r\"{MINCLOCK}\".format(MINCLOCK=MINCLOCK), -> \"\".format(MINCLOCK=MINCLOCK),",
+    "status": "killed"
+   },
+   {
+    "line": 67,
+    "change": "r\"{WEEKS}\\s*{DAYS}\\s*{HOURCLOCK}\".format( -> \"\".format(",
+    "status": "killed"
+   },
+   {
+    "line": 70,
+    "change": "r\"{DAYCLOCK}\".format(DAYCLOCK=DAYCLOCK), -> \"\".format(DAYCLOCK=DAYCLOCK),",
+    "status": "killed"
+   },
+   {
+    "line": 71,
+    "change": "r\"{SECCLOCK}\".format(SECCLOCK=SECCLOCK), -> \"\".format(SECCLOCK=SECCLOCK),",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "COMPILED_SIGN = re.compile(r\"\\s*\" + SIGN + r\"\\s*(?P<unsigned>.*)$\", re.S) -> COMPILED_SIGN = re.compile(\"\" + SIGN + r\"\\s*(?P<unsigned>.*)$\", re.S)",
+    "status": "survived"
+   },
+   {
+    "line": 78,
+    "change": "COMPILED_SIGN = re.compile(r\"\\s*\" + SIGN + r\"\\s*(?P<unsigned>.*)$\", re.S) -> COMPILED_SIGN = re.compile(r\"\\s*\" + SIGN + \"\", re.S)",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "re.compile(r\"\\s*\" + timefmt + r\"\\s*$\", re.I) for timefmt in TIMEFORMATS -> re.compile(\"\" + timefmt + r\"\\s*$\", re.I) for timefmt in TIMEFORMATS",
+    "status": "survived"
+   },
+   {
+    "line": 80,
+    "change": "re.compile(r\"\\s*\" + timefmt + r\"\\s*$\", re.I) for timefmt in TIMEFORMATS -> re.compile(r\"\\s*\" + timefmt + \"\", re.I) for timefmt in TIMEFORMATS",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "(\"weeks\", 60 * 60 * 24 * 7), -> (\"weeks\", 60 * 60 * 24 / 7),",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "(\"weeks\", 60 * 60 * 24 * 7), -> (\"weeks\", 60 * 60 / 24 * 7),",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "(\"weeks\", 60 * 60 * 24 * 7), -> (\"weeks\", 60 / 60 * 24 * 7),",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "(\"days\", 60 * 60 * 24), -> (\"days\", 60 * 60 / 24),",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "(\"days\", 60 * 60 * 24), -> (\"days\", 60 / 60 * 24),",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "(\"hours\", 60 * 60), -> (\"hours\", 60 / 60),",
+    "status": "killed"
+   },
+   {
+    "line": 90,
+    "change": "(\"mins\", 60), -> (\"mins\", 61),",
+    "status": "killed"
+   },
+   {
+    "line": 91,
+    "change": "(\"secs\", 1), -> (\"secs\", 2),",
+    "status": "killed"
+   },
+   {
+    "line": 109,
+    "change": "sval.count(\":\") == 1 and \".\" not in sval -> \".\" not in sval",
+    "status": "survived"
+   },
+   {
+    "line": 109,
+    "change": "sval.count(\":\") == 1 and \".\" not in sval and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None)) ... 3 more lines -> False",
+    "status": "killed"
+   },
+   {
+    "line": 110,
+    "change": "and \".\" not in sval -> ",
+    "status": "killed"
+   },
+   {
+    "line": 111,
+    "change": "and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None)) -> ",
+    "status": "survived"
+   },
+   {
+    "line": 111,
+    "change": "and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None)) -> and ((\"hours\" not in mdict))",
+    "status": "survived"
+   },
+   {
+    "line": 111,
+    "change": "and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None)) -> and ((mdict[\"hours\"] is None))",
+    "status": "killed"
+   },
+   {
+    "line": 112,
+    "change": "and ((\"days\" not in mdict) or (mdict[\"days\"] is None)) -> ",
+    "status": "survived"
+   },
+   {
+    "line": 112,
+    "change": "and ((\"days\" not in mdict) or (mdict[\"days\"] is None)) -> and ((\"days\" not in mdict))",
+    "status": "survived"
+   },
+   {
+    "line": 112,
+    "change": "and ((\"days\" not in mdict) or (mdict[\"days\"] is None)) -> and ((mdict[\"days\"] is None))",
+    "status": "killed"
+   },
+   {
+    "line": 113,
+    "change": "and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None)) -> ",
+    "status": "survived"
+   },
+   {
+    "line": 113,
+    "change": "and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None)) -> and ((\"weeks\" not in mdict))",
+    "status": "survived"
+   },
+   {
+    "line": 113,
+    "change": "and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None)) -> and ((mdict[\"weeks\"] is None))",
+    "status": "killed"
+   },
+   {
+    "line": 114,
+    "change": "and ((\"mins\" in mdict and mdict[\"mins\"] is not None)) -> ",
+    "status": "survived"
+   },
+   {
+    "line": 114,
+    "change": "and ((\"mins\" in mdict and mdict[\"mins\"] is not None)) -> and ((\"mins\" in mdict))",
+    "status": "survived"
+   },
+   {
+    "line": 114,
+    "change": "and ((\"mins\" in mdict and mdict[\"mins\"] is not None)) -> and ((mdict[\"mins\"] is not None))",
+    "status": "survived"
+   },
+   {
+    "line": 118,
+    "change": "mdict[\"hours\"] = mdict[\"mins\"] -> ",
+    "status": "killed"
+   },
+   {
+    "line": 119,
+    "change": "mdict[\"mins\"] = mdict[\"secs\"] -> ",
+    "status": "killed"
+   },
+   {
+    "line": 120,
+    "change": "mdict.pop(\"secs\") -> ",
+    "status": "killed"
+   },
+   {
+    "line": 122,
+    "change": "return mdict -> return None",
+    "status": "killed"
+   },
+   {
+    "line": 125,
+    "change": "def timeparse(sval: str, granularity: str = \"seconds\") -> Optional[Union[int, float]]: -> def timeparse(sval: str, granularity: str = \"\") -> Optional[Union[int, float]]:",
+    "status": "survived"
+   },
+   {
+    "line": 166,
+    "change": "sign = -1 if match.groupdict()[\"sign\"] == \"-\" else 1 -> sign = -1",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "sign = -1 if match.groupdict()[\"sign\"] == \"-\" else 1 -> sign = -1 if match.groupdict()[\"sign\"] == \"-\" else 2",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "sign = -1 if match.groupdict()[\"sign\"] == \"-\" else 1 -> sign = -2 if match.groupdict()[\"sign\"] == \"-\" else 1",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "sign = -1 if match.groupdict()[\"sign\"] == \"-\" else 1 -> sign = 1",
+    "status": "killed"
+   },
+   {
+    "line": 170,
+    "change": "if match and match.group(0).strip(): -> if False:",
+    "status": "killed"
+   },
+   {
+    "line": 170,
+    "change": "if match and match.group(0).strip(): -> if match and match.group(0):",
+    "status": "survived"
+   },
+   {
+    "line": 170,
+    "change": "if match and match.group(0).strip(): -> if match and match.group(1).strip():",
+    "status": "killed"
+   },
+   {
+    "line": 170,
+    "change": "if match and match.group(0).strip(): -> if match.group(0).strip():",
+    "status": "killed"
+   },
+   {
+    "line": 170,
+    "change": "if match and match.group(0).strip(): -> if match:",
+    "status": "survived"
+   },
+   {
+    "line": 172,
+    "change": "if granularity == \"minutes\": -> if False:",
+    "status": "killed"
+   },
+   {
+    "line": 172,
+    "change": "if granularity == \"minutes\": -> if True:",
+    "status": "killed"
+   },
+   {
+    "line": 176,
+    "change": "if all(v.isdigit() for v in list(mdict.values()) if v): -> if False:",
+    "status": "killed"
+   },
+   {
+    "line": 176,
+    "change": "if all(v.isdigit() for v in list(mdict.values()) if v): -> if all(v.isdigit() for v in list(mdict.values()) if True):",
+    "status": "killed"
+   },
+   {
+    "line": 176,
+    "change": "if all(v.isdigit() for v in list(mdict.values()) if v): -> if any(v.isdigit() for v in list(mdict.values()) if v):",
+    "status": "killed"
+   },
+   {
+    "line": 177,
+    "change": "return sign * sum( -> return sign / sum(",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "MULTIPLIERS[k] * int(v, 10) -> MULTIPLIERS[k] * int(v, 11)",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "MULTIPLIERS[k] * int(v, 10) -> MULTIPLIERS[k] / int(v, 10)",
+    "status": "killed"
+   },
+   {
+    "line": 181,
+    "change": "if v is not None -> if True",
+    "status": "killed"
+   },
+   {
+    "line": 186,
+    "change": "\"secs\" not in mdict or mdict[\"secs\"] is None -> mdict[\"secs\"] is None",
+    "status": "survived"
+   },
+   {
+    "line": 187,
+    "change": "or mdict[\"secs\"] is None -> ",
+    "status": "killed"
+   },
+   {
+    "line": 188,
+    "change": "or mdict[\"secs\"].isdigit() -> ",
+    "status": "killed"
+   },
+   {
+    "line": 191,
+    "change": "return sign * ( -> return sign / (",
+    "status": "killed"
+   },
+   {
+    "line": 197,
+    "change": "MULTIPLIERS[k] * Decimal(v) -> MULTIPLIERS[k] / Decimal(v)",
+    "status": "killed"
+   },
+   {
+    "line": 199,
+    "change": "if k != \"secs\" and v is not None -> if k != \"secs\"",
+    "status": "killed"
+   },
+   {
+    "line": 199,
+    "change": "if k != \"secs\" and v is not None -> if v is not None",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "+ (int(mdict[\"secs\"], 10) if mdict[\"secs\"] else 0) -> + (0)",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "+ (int(mdict[\"secs\"], 10) if mdict[\"secs\"] else 0) -> + (int(mdict[\"secs\"], 10) if mdict[\"secs\"] else 1)",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "+ (int(mdict[\"secs\"], 10) if mdict[\"secs\"] else 0) -> + (int(mdict[\"secs\"], 10))",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "+ (int(mdict[\"secs\"], 10) if mdict[\"secs\"] else 0) -> + (int(mdict[\"secs\"], 11) if mdict[\"secs\"] else 0)",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "+ (int(mdict[\"secs\"], 10) if mdict[\"secs\"] else 0) -> - (int(mdict[\"secs\"], 10) if mdict[\"secs\"] else 0)",
+    "status": "killed"
+   },
+   {
+    "line": 207,
+    "change": "return sign * sum( -> return sign / sum(",
+    "status": "killed"
+   },
+   {
+    "line": 209,
+    "change": "MULTIPLIERS[k] * float(v) -> MULTIPLIERS[k] / float(v)",
+    "status": "killed"
+   },
+   {
+    "line": 211,
+    "change": "if v is not None -> if True",
+    "status": "killed"
+   }
+  ]
+ },
+ "mutmut": {
+  "version": "3.10.0",
+  "seconds": 131,
+  "mutants": [
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_1",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_10",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_11",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_12",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_15",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_19",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_2",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_22",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_26",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_29",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_3",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_34",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_35",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_36",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_37",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_38",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_39",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_4",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_40",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_41",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_42",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_43",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_44",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_45",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_46",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_47",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_48",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_49",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_5",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_50",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_51",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_52",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_6",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_7",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_8",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x__interpret_as_minutes__mutmut_9",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_10",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_11",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_12",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_13",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_14",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_15",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_16",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_17",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_18",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_19",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_20",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_21",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_22",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_23",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_24",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_25",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_26",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_27",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_28",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_29",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_3",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_30",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_31",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_32",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_33",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_34",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_35",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_36",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_37",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_38",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_39",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_4",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_40",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_42",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_43",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_44",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_45",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_46",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_47",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_48",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_49",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_5",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_50",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_51",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_52",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_53",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_54",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_55",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_56",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_57",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_58",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_59",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_6",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_60",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_61",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_62",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_63",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_64",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_65",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_66",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_67",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_68",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_69",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_7",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_70",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_71",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_73",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_74",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_75",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_76",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_77",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_78",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_79",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_8",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_80",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_81",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_82",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_83",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_84",
+    "status": "killed"
+   },
+   {
+    "line": 0,
+    "change": "pytimeparse.timeparse.x_timeparse__mutmut_9",
+    "status": "killed"
+   },
+   {
+    "line": 111,
+    "change": "and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None)) -> and ((\"HOURS\" not in mdict) or (mdict[\"hours\"] is None))",
+    "status": "survived"
+   },
+   {
+    "line": 111,
+    "change": "and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None)) -> and ((\"XXhoursXX\" not in mdict) or (mdict[\"hours\"] is None))",
+    "status": "survived"
+   },
+   {
+    "line": 111,
+    "change": "and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None)) -> and ((\"hours\" not in mdict) or (mdict[\"HOURS\"] is None))",
+    "status": "survived"
+   },
+   {
+    "line": 111,
+    "change": "and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None)) -> and ((\"hours\" not in mdict) or (mdict[\"XXhoursXX\"] is None))",
+    "status": "survived"
+   },
+   {
+    "line": 111,
+    "change": "and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None)) -> and ((\"hours\" not in mdict) or (mdict[\"hours\"] is not None))",
+    "status": "survived"
+   },
+   {
+    "line": 112,
+    "change": "and ((\"days\" not in mdict) or (mdict[\"days\"] is None)) -> and ((\"DAYS\" not in mdict) or (mdict[\"days\"] is None))",
+    "status": "survived"
+   },
+   {
+    "line": 112,
+    "change": "and ((\"days\" not in mdict) or (mdict[\"days\"] is None)) -> and ((\"XXdaysXX\" not in mdict) or (mdict[\"days\"] is None))",
+    "status": "survived"
+   },
+   {
+    "line": 112,
+    "change": "and ((\"days\" not in mdict) or (mdict[\"days\"] is None)) -> and ((\"days\" not in mdict) or (mdict[\"DAYS\"] is None))",
+    "status": "survived"
+   },
+   {
+    "line": 112,
+    "change": "and ((\"days\" not in mdict) or (mdict[\"days\"] is None)) -> and ((\"days\" not in mdict) or (mdict[\"XXdaysXX\"] is None))",
+    "status": "survived"
+   },
+   {
+    "line": 112,
+    "change": "and ((\"days\" not in mdict) or (mdict[\"days\"] is None)) -> and ((\"days\" not in mdict) or (mdict[\"days\"] is not None))",
+    "status": "survived"
+   },
+   {
+    "line": 113,
+    "change": "and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None)) -> and ((\"WEEKS\" not in mdict) or (mdict[\"weeks\"] is None))",
+    "status": "survived"
+   },
+   {
+    "line": 113,
+    "change": "and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None)) -> and ((\"XXweeksXX\" not in mdict) or (mdict[\"weeks\"] is None))",
+    "status": "survived"
+   },
+   {
+    "line": 113,
+    "change": "and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None)) -> and ((\"weeks\" not in mdict) or (mdict[\"WEEKS\"] is None))",
+    "status": "survived"
+   },
+   {
+    "line": 113,
+    "change": "and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None)) -> and ((\"weeks\" not in mdict) or (mdict[\"XXweeksXX\"] is None))",
+    "status": "survived"
+   },
+   {
+    "line": 113,
+    "change": "and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None)) -> and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is not None))",
+    "status": "survived"
+   },
+   {
+    "line": 114,
+    "change": "and ((\"mins\" in mdict and mdict[\"mins\"] is not None)) -> and ((\"mins\" in mdict or mdict[\"mins\"] is not None))",
+    "status": "survived"
+   },
+   {
+    "line": 125,
+    "change": "def timeparse(sval: str, granularity: str = \"seconds\") -> Optional[Union[int, float]]: -> def timeparse(sval: str, granularity: str = \"SECONDS\") -> Optional[Union[int, float]]:",
+    "status": "survived"
+   },
+   {
+    "line": 125,
+    "change": "def timeparse(sval: str, granularity: str = \"seconds\") -> Optional[Union[int, float]]: -> def timeparse(sval: str, granularity: str = \"XXsecondsXX\") -> Optional[Union[int, float]]:",
+    "status": "survived"
+   },
+   {
+    "line": 179,
+    "change": "MULTIPLIERS[k] * int(v, 10) -> MULTIPLIERS[k] * int(v, )",
+    "status": "survived"
+   },
+   {
+    "line": 203,
+    "change": "+ (int(mdict[\"secs\"], 10) if mdict[\"secs\"] else 0) -> + (int(mdict[\"secs\"], ) if mdict[\"secs\"] else 0)",
+    "status": "survived"
+   }
+  ]
+ },
+ "cosmic-ray": {
+  "version": "8.9.0",
+  "seconds": 394,
+  "mutants": [
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_BitAnd at column 34",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_BitAnd at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_BitOr at column 34",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_BitOr at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_BitXor at column 34",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_BitXor at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_Div at column 34",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_Div at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_FloorDiv at column 34",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_FloorDiv at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_LShift at column 34",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_LShift at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_Mod at column 34",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_Mod at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_Mul at column 34",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_Mul at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_Pow at column 34",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_Pow at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_RShift at column 34",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_RShift at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_Sub at column 34",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "ReplaceBinaryOperator_Add_Sub at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_BitAnd at column 22",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_BitAnd at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_BitOr at column 22",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_BitOr at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_BitXor at column 22",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_BitXor at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_Div at column 22",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_Div at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_FloorDiv at column 22",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_FloorDiv at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_LShift at column 22",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_LShift at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_Mod at column 22",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_Mod at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_Mul at column 22",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_Mul at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_Pow at column 22",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_Pow at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_RShift at column 22",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_RShift at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_Sub at column 22",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "ReplaceBinaryOperator_Add_Sub at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "NumberReplacer at column 18",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "NumberReplacer at column 18",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "NumberReplacer at column 23",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "NumberReplacer at column 23",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "NumberReplacer at column 28",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "NumberReplacer at column 28",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "NumberReplacer at column 33",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "NumberReplacer at column 33",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_Add at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_Add at column 26",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_Add at column 31",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_BitAnd at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_BitAnd at column 26",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_BitAnd at column 31",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_BitOr at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_BitOr at column 26",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_BitOr at column 31",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_BitXor at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_BitXor at column 26",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_BitXor at column 31",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_Div at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_Div at column 26",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_Div at column 31",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_FloorDiv at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_FloorDiv at column 26",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_FloorDiv at column 31",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_LShift at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_LShift at column 26",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_LShift at column 31",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_Mod at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_Mod at column 26",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_Mod at column 31",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_Pow at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_Pow at column 26",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_Pow at column 31",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_RShift at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_RShift at column 26",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_RShift at column 31",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_Sub at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_Sub at column 26",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "ReplaceBinaryOperator_Mul_Sub at column 31",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "NumberReplacer at column 17",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "NumberReplacer at column 17",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "NumberReplacer at column 22",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "NumberReplacer at column 22",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "NumberReplacer at column 27",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "NumberReplacer at column 27",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_Add at column 20",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_Add at column 25",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_BitAnd at column 20",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_BitAnd at column 25",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_BitOr at column 20",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_BitOr at column 25",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_BitXor at column 20",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_BitXor at column 25",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_Div at column 20",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_Div at column 25",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_FloorDiv at column 20",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_FloorDiv at column 25",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_LShift at column 20",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_LShift at column 25",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_Mod at column 20",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_Mod at column 25",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_Pow at column 20",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_Pow at column 25",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_RShift at column 20",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_RShift at column 25",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_Sub at column 20",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "ReplaceBinaryOperator_Mul_Sub at column 25",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "NumberReplacer at column 18",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "NumberReplacer at column 18",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "NumberReplacer at column 23",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "NumberReplacer at column 23",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "ReplaceBinaryOperator_Mul_Add at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "ReplaceBinaryOperator_Mul_BitAnd at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "ReplaceBinaryOperator_Mul_BitOr at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "ReplaceBinaryOperator_Mul_BitXor at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "ReplaceBinaryOperator_Mul_Div at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "ReplaceBinaryOperator_Mul_FloorDiv at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "ReplaceBinaryOperator_Mul_LShift at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "ReplaceBinaryOperator_Mul_Mod at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "ReplaceBinaryOperator_Mul_Pow at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "ReplaceBinaryOperator_Mul_RShift at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "ReplaceBinaryOperator_Mul_Sub at column 21",
+    "status": "killed"
+   },
+   {
+    "line": 90,
+    "change": "NumberReplacer at column 17",
+    "status": "killed"
+   },
+   {
+    "line": 90,
+    "change": "NumberReplacer at column 17",
+    "status": "killed"
+   },
+   {
+    "line": 91,
+    "change": "NumberReplacer at column 17",
+    "status": "killed"
+   },
+   {
+    "line": 91,
+    "change": "NumberReplacer at column 17",
+    "status": "killed"
+   },
+   {
+    "line": 108,
+    "change": "AddNot at column 7",
+    "status": "killed"
+   },
+   {
+    "line": 109,
+    "change": "NumberReplacer at column 27",
+    "status": "killed"
+   },
+   {
+    "line": 109,
+    "change": "NumberReplacer at column 27",
+    "status": "killed"
+   },
+   {
+    "line": 109,
+    "change": "ReplaceComparisonOperator_Eq_Gt at column 24",
+    "status": "killed"
+   },
+   {
+    "line": 109,
+    "change": "ReplaceComparisonOperator_Eq_GtE at column 24",
+    "status": "survived"
+   },
+   {
+    "line": 109,
+    "change": "ReplaceComparisonOperator_Eq_Lt at column 24",
+    "status": "killed"
+   },
+   {
+    "line": 109,
+    "change": "ReplaceComparisonOperator_Eq_LtE at column 24",
+    "status": "survived"
+   },
+   {
+    "line": 109,
+    "change": "ReplaceComparisonOperator_Eq_NotEq at column 24",
+    "status": "killed"
+   },
+   {
+    "line": 110,
+    "change": "ReplaceAndWithOr at column 8",
+    "status": "killed"
+   },
+   {
+    "line": 111,
+    "change": "ReplaceAndWithOr at column 8",
+    "status": "killed"
+   },
+   {
+    "line": 111,
+    "change": "ReplaceComparisonOperator_Is_IsNot at column 55",
+    "status": "survived"
+   },
+   {
+    "line": 111,
+    "change": "ReplaceOrWithAnd at column 36",
+    "status": "killed"
+   },
+   {
+    "line": 112,
+    "change": "ReplaceAndWithOr at column 8",
+    "status": "killed"
+   },
+   {
+    "line": 112,
+    "change": "ReplaceComparisonOperator_Is_IsNot at column 53",
+    "status": "survived"
+   },
+   {
+    "line": 112,
+    "change": "ReplaceOrWithAnd at column 35",
+    "status": "killed"
+   },
+   {
+    "line": 113,
+    "change": "ReplaceAndWithOr at column 8",
+    "status": "killed"
+   },
+   {
+    "line": 113,
+    "change": "ReplaceComparisonOperator_Is_IsNot at column 55",
+    "status": "survived"
+   },
+   {
+    "line": 113,
+    "change": "ReplaceOrWithAnd at column 36",
+    "status": "killed"
+   },
+   {
+    "line": 114,
+    "change": "ReplaceAndWithOr at column 30",
+    "status": "survived"
+   },
+   {
+    "line": 114,
+    "change": "ReplaceAndWithOr at column 8",
+    "status": "killed"
+   },
+   {
+    "line": 114,
+    "change": "ReplaceComparisonOperator_IsNot_Is at column 48",
+    "status": "killed"
+   },
+   {
+    "line": 165,
+    "change": "AddNot at column 11",
+    "status": "killed"
+   },
+   {
+    "line": 165,
+    "change": "ReplaceComparisonOperator_IsNot_Is at column 17",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "AddNot at column 17",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "NumberReplacer at column 12",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "NumberReplacer at column 12",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "NumberReplacer at column 55",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "NumberReplacer at column 55",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "ReplaceComparisonOperator_Eq_Gt at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "ReplaceComparisonOperator_Eq_GtE at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "ReplaceComparisonOperator_Eq_Is at column 43",
+    "status": "survived"
+   },
+   {
+    "line": 166,
+    "change": "ReplaceComparisonOperator_Eq_IsNot at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "ReplaceComparisonOperator_Eq_Lt at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "ReplaceComparisonOperator_Eq_LtE at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "ReplaceComparisonOperator_Eq_NotEq at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "ReplaceUnaryOperator_Delete_USub at column 11",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "ReplaceUnaryOperator_USub_Invert at column 11",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "ReplaceUnaryOperator_USub_Not at column 11",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "ReplaceUnaryOperator_USub_UAdd at column 11",
+    "status": "killed"
+   },
+   {
+    "line": 168,
+    "change": "ZeroIterationForLoop at column 19",
+    "status": "killed"
+   },
+   {
+    "line": 170,
+    "change": "AddNot at column 11",
+    "status": "killed"
+   },
+   {
+    "line": 170,
+    "change": "NumberReplacer at column 33",
+    "status": "killed"
+   },
+   {
+    "line": 170,
+    "change": "NumberReplacer at column 33",
+    "status": "killed"
+   },
+   {
+    "line": 170,
+    "change": "ReplaceAndWithOr at column 17",
+    "status": "killed"
+   },
+   {
+    "line": 172,
+    "change": "AddNot at column 15",
+    "status": "killed"
+   },
+   {
+    "line": 172,
+    "change": "ReplaceComparisonOperator_Eq_Gt at column 27",
+    "status": "killed"
+   },
+   {
+    "line": 172,
+    "change": "ReplaceComparisonOperator_Eq_GtE at column 27",
+    "status": "killed"
+   },
+   {
+    "line": 172,
+    "change": "ReplaceComparisonOperator_Eq_Is at column 27",
+    "status": "survived"
+   },
+   {
+    "line": 172,
+    "change": "ReplaceComparisonOperator_Eq_IsNot at column 27",
+    "status": "killed"
+   },
+   {
+    "line": 172,
+    "change": "ReplaceComparisonOperator_Eq_Lt at column 27",
+    "status": "killed"
+   },
+   {
+    "line": 172,
+    "change": "ReplaceComparisonOperator_Eq_LtE at column 27",
+    "status": "survived"
+   },
+   {
+    "line": 172,
+    "change": "ReplaceComparisonOperator_Eq_NotEq at column 27",
+    "status": "killed"
+   },
+   {
+    "line": 176,
+    "change": "AddNot at column 19",
+    "status": "killed"
+   },
+   {
+    "line": 177,
+    "change": "ReplaceBinaryOperator_Mul_Add at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 177,
+    "change": "ReplaceBinaryOperator_Mul_BitAnd at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 177,
+    "change": "ReplaceBinaryOperator_Mul_BitOr at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 177,
+    "change": "ReplaceBinaryOperator_Mul_BitXor at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 177,
+    "change": "ReplaceBinaryOperator_Mul_Div at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 177,
+    "change": "ReplaceBinaryOperator_Mul_FloorDiv at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 177,
+    "change": "ReplaceBinaryOperator_Mul_LShift at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 177,
+    "change": "ReplaceBinaryOperator_Mul_Mod at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 177,
+    "change": "ReplaceBinaryOperator_Mul_Pow at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 177,
+    "change": "ReplaceBinaryOperator_Mul_RShift at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 177,
+    "change": "ReplaceBinaryOperator_Mul_Sub at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "NumberReplacer at column 52",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "NumberReplacer at column 52",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "ReplaceBinaryOperator_Mul_Add at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "ReplaceBinaryOperator_Mul_BitAnd at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "ReplaceBinaryOperator_Mul_BitOr at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "ReplaceBinaryOperator_Mul_BitXor at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "ReplaceBinaryOperator_Mul_Div at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "ReplaceBinaryOperator_Mul_FloorDiv at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "ReplaceBinaryOperator_Mul_LShift at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "ReplaceBinaryOperator_Mul_Mod at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "ReplaceBinaryOperator_Mul_Pow at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "ReplaceBinaryOperator_Mul_RShift at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "ReplaceBinaryOperator_Mul_Sub at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 181,
+    "change": "ReplaceComparisonOperator_IsNot_Is at column 33",
+    "status": "killed"
+   },
+   {
+    "line": 187,
+    "change": "ReplaceComparisonOperator_Is_IsNot at column 37",
+    "status": "killed"
+   },
+   {
+    "line": 187,
+    "change": "ReplaceOrWithAnd at column 20",
+    "status": "killed"
+   },
+   {
+    "line": 188,
+    "change": "ReplaceOrWithAnd at column 20",
+    "status": "killed"
+   },
+   {
+    "line": 191,
+    "change": "ReplaceBinaryOperator_Mul_Add at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 191,
+    "change": "ReplaceBinaryOperator_Mul_BitAnd at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 191,
+    "change": "ReplaceBinaryOperator_Mul_BitOr at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 191,
+    "change": "ReplaceBinaryOperator_Mul_BitXor at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 191,
+    "change": "ReplaceBinaryOperator_Mul_Div at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 191,
+    "change": "ReplaceBinaryOperator_Mul_FloorDiv at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 191,
+    "change": "ReplaceBinaryOperator_Mul_LShift at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 191,
+    "change": "ReplaceBinaryOperator_Mul_Mod at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 191,
+    "change": "ReplaceBinaryOperator_Mul_Pow at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 191,
+    "change": "ReplaceBinaryOperator_Mul_RShift at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 191,
+    "change": "ReplaceBinaryOperator_Mul_Sub at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 197,
+    "change": "ReplaceBinaryOperator_Mul_Add at column 51",
+    "status": "killed"
+   },
+   {
+    "line": 197,
+    "change": "ReplaceBinaryOperator_Mul_BitAnd at column 51",
+    "status": "killed"
+   },
+   {
+    "line": 197,
+    "change": "ReplaceBinaryOperator_Mul_BitOr at column 51",
+    "status": "killed"
+   },
+   {
+    "line": 197,
+    "change": "ReplaceBinaryOperator_Mul_BitXor at column 51",
+    "status": "killed"
+   },
+   {
+    "line": 197,
+    "change": "ReplaceBinaryOperator_Mul_Div at column 51",
+    "status": "killed"
+   },
+   {
+    "line": 197,
+    "change": "ReplaceBinaryOperator_Mul_FloorDiv at column 51",
+    "status": "killed"
+   },
+   {
+    "line": 197,
+    "change": "ReplaceBinaryOperator_Mul_LShift at column 51",
+    "status": "killed"
+   },
+   {
+    "line": 197,
+    "change": "ReplaceBinaryOperator_Mul_Mod at column 51",
+    "status": "killed"
+   },
+   {
+    "line": 197,
+    "change": "ReplaceBinaryOperator_Mul_Pow at column 51",
+    "status": "killed"
+   },
+   {
+    "line": 197,
+    "change": "ReplaceBinaryOperator_Mul_RShift at column 51",
+    "status": "killed"
+   },
+   {
+    "line": 197,
+    "change": "ReplaceBinaryOperator_Mul_Sub at column 51",
+    "status": "killed"
+   },
+   {
+    "line": 199,
+    "change": "ReplaceAndWithOr at column 51",
+    "status": "killed"
+   },
+   {
+    "line": 199,
+    "change": "ReplaceComparisonOperator_IsNot_Is at column 57",
+    "status": "killed"
+   },
+   {
+    "line": 199,
+    "change": "ReplaceComparisonOperator_NotEq_Eq at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 199,
+    "change": "ReplaceComparisonOperator_NotEq_Gt at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 199,
+    "change": "ReplaceComparisonOperator_NotEq_GtE at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 199,
+    "change": "ReplaceComparisonOperator_NotEq_Is at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 199,
+    "change": "ReplaceComparisonOperator_NotEq_IsNot at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 199,
+    "change": "ReplaceComparisonOperator_NotEq_Lt at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 199,
+    "change": "ReplaceComparisonOperator_NotEq_LtE at column 41",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "AddNot at column 53",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "NumberReplacer at column 46",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "NumberReplacer at column 46",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "NumberReplacer at column 72",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "NumberReplacer at column 72",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "ReplaceBinaryOperator_Add_BitAnd at column 24",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "ReplaceBinaryOperator_Add_BitOr at column 24",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "ReplaceBinaryOperator_Add_BitXor at column 24",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "ReplaceBinaryOperator_Add_Div at column 24",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "ReplaceBinaryOperator_Add_FloorDiv at column 24",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "ReplaceBinaryOperator_Add_LShift at column 24",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "ReplaceBinaryOperator_Add_Mod at column 24",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "ReplaceBinaryOperator_Add_Mul at column 24",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "ReplaceBinaryOperator_Add_Pow at column 24",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "ReplaceBinaryOperator_Add_RShift at column 24",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "ReplaceBinaryOperator_Add_Sub at column 24",
+    "status": "killed"
+   },
+   {
+    "line": 207,
+    "change": "ReplaceBinaryOperator_Mul_Add at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 207,
+    "change": "ReplaceBinaryOperator_Mul_BitAnd at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 207,
+    "change": "ReplaceBinaryOperator_Mul_BitOr at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 207,
+    "change": "ReplaceBinaryOperator_Mul_BitXor at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 207,
+    "change": "ReplaceBinaryOperator_Mul_Div at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 207,
+    "change": "ReplaceBinaryOperator_Mul_FloorDiv at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 207,
+    "change": "ReplaceBinaryOperator_Mul_LShift at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 207,
+    "change": "ReplaceBinaryOperator_Mul_Mod at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 207,
+    "change": "ReplaceBinaryOperator_Mul_Pow at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 207,
+    "change": "ReplaceBinaryOperator_Mul_RShift at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 207,
+    "change": "ReplaceBinaryOperator_Mul_Sub at column 32",
+    "status": "killed"
+   },
+   {
+    "line": 209,
+    "change": "ReplaceBinaryOperator_Mul_Add at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 209,
+    "change": "ReplaceBinaryOperator_Mul_BitAnd at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 209,
+    "change": "ReplaceBinaryOperator_Mul_BitOr at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 209,
+    "change": "ReplaceBinaryOperator_Mul_BitXor at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 209,
+    "change": "ReplaceBinaryOperator_Mul_Div at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 209,
+    "change": "ReplaceBinaryOperator_Mul_FloorDiv at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 209,
+    "change": "ReplaceBinaryOperator_Mul_LShift at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 209,
+    "change": "ReplaceBinaryOperator_Mul_Mod at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 209,
+    "change": "ReplaceBinaryOperator_Mul_Pow at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 209,
+    "change": "ReplaceBinaryOperator_Mul_RShift at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 209,
+    "change": "ReplaceBinaryOperator_Mul_Sub at column 43",
+    "status": "killed"
+   },
+   {
+    "line": 211,
+    "change": "ReplaceComparisonOperator_IsNot_Is at column 33",
+    "status": "killed"
+   },
+   {
+    "line": 214,
+    "change": "ExceptionReplacer at column 20",
+    "status": "survived"
+   },
+   {
+    "line": 214,
+    "change": "ExceptionReplacer at column 32",
+    "status": "survived"
+   }
+  ]
+ },
+ "fermut": {
+  "version": "0.10.0",
+  "seconds": 106,
+  "mutants": [
+   {
+    "line": 37,
+    "change": "r\"(?P<sign>[+-])?\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 37,
+    "change": "r\"(?P<sign>[+-])?\" -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 37,
+    "change": "r\"(?P<sign>[+-])?\" -> r\"XX(?P<sign>[+-])?XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 40,
+    "change": "r\"(?P<weeks>[\\d.]+)\\s*(?:w|wks?|weeks?)\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 40,
+    "change": "r\"(?P<weeks>[\\d.]+)\\s*(?:w|wks?|weeks?)\" -> None",
+    "status": "killed"
+   },
+   {
+    "line": 40,
+    "change": "r\"(?P<weeks>[\\d.]+)\\s*(?:w|wks?|weeks?)\" -> r\"XX(?P<weeks>[\\d.]+)\\s*(?:w|wks?|weeks?)XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 41,
+    "change": "r\"(?P<days>[\\d.]+)\\s*(?:d|dys?|days?)\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 41,
+    "change": "r\"(?P<days>[\\d.]+)\\s*(?:d|dys?|days?)\" -> None",
+    "status": "killed"
+   },
+   {
+    "line": 41,
+    "change": "r\"(?P<days>[\\d.]+)\\s*(?:d|dys?|days?)\" -> r\"XX(?P<days>[\\d.]+)\\s*(?:d|dys?|days?)XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 42,
+    "change": "r\"(?P<hours>[\\d.]+)\\s*(?:h|hrs?|hours?)\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 42,
+    "change": "r\"(?P<hours>[\\d.]+)\\s*(?:h|hrs?|hours?)\" -> None",
+    "status": "killed"
+   },
+   {
+    "line": 42,
+    "change": "r\"(?P<hours>[\\d.]+)\\s*(?:h|hrs?|hours?)\" -> r\"XX(?P<hours>[\\d.]+)\\s*(?:h|hrs?|hours?)XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 43,
+    "change": "r\"(?P<mins>[\\d.]+)\\s*(?:m|(mins?)|(minutes?))\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 43,
+    "change": "r\"(?P<mins>[\\d.]+)\\s*(?:m|(mins?)|(minutes?))\" -> None",
+    "status": "killed"
+   },
+   {
+    "line": 43,
+    "change": "r\"(?P<mins>[\\d.]+)\\s*(?:m|(mins?)|(minutes?))\" -> r\"XX(?P<mins>[\\d.]+)\\s*(?:m|(mins?)|(minutes?))XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 44,
+    "change": "r\"(?P<secs>[\\d.]+)\\s*(?:s|secs?|seconds?)\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 44,
+    "change": "r\"(?P<secs>[\\d.]+)\\s*(?:s|secs?|seconds?)\" -> None",
+    "status": "killed"
+   },
+   {
+    "line": 44,
+    "change": "r\"(?P<secs>[\\d.]+)\\s*(?:s|secs?|seconds?)\" -> r\"XX(?P<secs>[\\d.]+)\\s*(?:s|secs?|seconds?)XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 45,
+    "change": "r\"[,/]\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 45,
+    "change": "r\"[,/]\" -> None",
+    "status": "killed"
+   },
+   {
+    "line": 45,
+    "change": "r\"[,/]\" -> r\"XX[,/]XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 46,
+    "change": "r\":(?P<secs>\\d{2}(?:\\.\\d+)?)\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 46,
+    "change": "r\":(?P<secs>\\d{2}(?:\\.\\d+)?)\" -> None",
+    "status": "killed"
+   },
+   {
+    "line": 46,
+    "change": "r\":(?P<secs>\\d{2}(?:\\.\\d+)?)\" -> r\"XX:(?P<secs>\\d{2}(?:\\.\\d+)?)XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 47,
+    "change": "r\"(?P<mins>\\d{1,2}):(?P<secs>\\d{2}(?:\\.\\d+)?)\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 47,
+    "change": "r\"(?P<mins>\\d{1,2}):(?P<secs>\\d{2}(?:\\.\\d+)?)\" -> None",
+    "status": "killed"
+   },
+   {
+    "line": 47,
+    "change": "r\"(?P<mins>\\d{1,2}):(?P<secs>\\d{2}(?:\\.\\d+)?)\" -> r\"XX(?P<mins>\\d{1,2}):(?P<secs>\\d{2}(?:\\.\\d+)?)XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 48,
+    "change": "r\"(?P<hours>\\d+):(?P<mins>\\d{2}):(?P<secs>\\d{2}(?:\\.\\d+)?)\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 48,
+    "change": "r\"(?P<hours>\\d+):(?P<mins>\\d{2}):(?P<secs>\\d{2}(?:\\.\\d+)?)\" -> None",
+    "status": "killed"
+   },
+   {
+    "line": 48,
+    "change": "r\"(?P<hours>\\d+):(?P<mins>\\d{2}):(?P<secs>\\d{2}(?:\\.\\d+)?)\" -> r\"XX(?P<hours>\\d+):(?P<mins>\\d{2}):(?P<secs>\\d{2}(?:\\.\\d+)?)XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 50,
+    "change": "r\"(?P<days>\\d+)[:-](?P<hours>\\d{2}):\" r\"(?P<mins>\\d{2}):(?P<secs>\\d{2}(?:\\.\\d+)?)\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 50,
+    "change": "r\"(?P<days>\\d+)[:-](?P<hours>\\d{2}):\" r\"(?P<mins>\\d{2}):(?P<secs>\\d{2}(?:\\.\\d+)?)\" -> None",
+    "status": "killed"
+   },
+   {
+    "line": 50,
+    "change": "r\"(?P<days>\\d+)[:-](?P<hours>\\d{2}):\" r\"(?P<mins>\\d{2}):(?P<secs>\\d{2}(?:\\.\\d+)?)\" -> r\"XX(?P<days>\\d+)[:-](?P<hours>\\d{2}):\" r\"(?P<mins>\\d{2}):(?P<secs>\\d{2}(?:\\.\\d+)?)XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 53,
+    "change": "lambda x: r\"(?:{x})?\".format(x=x) -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 53,
+    "change": "r\"(?:{x})?\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 53,
+    "change": "r\"(?:{x})?\" -> r\"XX(?:{x})?XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 53,
+    "change": "r\"(?:{x})?\".format(x=x) -> None",
+    "status": "killed"
+   },
+   {
+    "line": 53,
+    "change": "x -> None",
+    "status": "killed"
+   },
+   {
+    "line": 53,
+    "change": "x=x -> ",
+    "status": "killed"
+   },
+   {
+    "line": 54,
+    "change": ", SEPARATORS=SEPARATORS -> ",
+    "status": "killed"
+   },
+   {
+    "line": 54,
+    "change": "SEPARATORS -> None",
+    "status": "killed"
+   },
+   {
+    "line": 54,
+    "change": "lambda x: r\"(?:{x}\\s*(?:{SEPARATORS}\\s*)?)?\".format(x=x, SEPARATORS=SEPARATORS) -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 54,
+    "change": "r\"(?:{x}\\s*(?:{SEPARATORS}\\s*)?)?\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 54,
+    "change": "r\"(?:{x}\\s*(?:{SEPARATORS}\\s*)?)?\" -> r\"XX(?:{x}\\s*(?:{SEPARATORS}\\s*)?)?XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 54,
+    "change": "r\"(?:{x}\\s*(?:{SEPARATORS}\\s*)?)?\".format(x=x, SEPARATORS=SEPARATORS) -> None",
+    "status": "killed"
+   },
+   {
+    "line": 54,
+    "change": "x -> None",
+    "status": "killed"
+   },
+   {
+    "line": 54,
+    "change": "x=x,  -> ",
+    "status": "killed"
+   },
+   {
+    "line": 56,
+    "change": "[\n    r\"{WEEKS}\\s*{DAYS}\\s*{HOURS}\\s*{MINS}\\s*{SECS}\".format(\n        # YEARS=OPTSEP(YEARS),\n        # MONTHS=OPTSEP(MONTHS),\n        WEEKS=OPTSEP(WEEKS),\n        DAYS=OPTSEP(DAYS),\n        HOURS=OPTSEP(HOURS),\n        MINS=OPTSEP(MINS),\n        SECS=OPT(SECS),\n    ),\n    r\"{MINCLOCK}\".format(MINCLOCK=MINCLOCK),\n    r\"{WEEKS}\\s*{DAYS}\\s*{HOURCLOCK}\".format(\n        WEEKS=OPTSEP(WEEKS), DAYS=OPTSEP(DAYS), HOURCLOCK=HOURCLOCK\n    ),\n    r\"{DAYCLOCK}\".format(DAYCLOCK=DAYCLOCK),\n    r\"{SECCLOCK}\".format(SECCLOCK=SECCLOCK),\n    # r'{YEARS}'.format(\n    # YEARS=YEARS),\n    # r'{MONTHS}'.format(\n    # MONTHS=MONTHS),\n] -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 57,
+    "change": "r\"{WEEKS}\\s*{DAYS}\\s*{HOURS}\\s*{MINS}\\s*{SECS}\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 57,
+    "change": "r\"{WEEKS}\\s*{DAYS}\\s*{HOURS}\\s*{MINS}\\s*{SECS}\" -> r\"XX{WEEKS}\\s*{DAYS}\\s*{HOURS}\\s*{MINS}\\s*{SECS}XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 59,
+    "change": ",\n        WEEKS=OPTSEP(WEEKS) -> ",
+    "status": "killed"
+   },
+   {
+    "line": 60,
+    "change": ",\n        DAYS=OPTSEP(DAYS) -> ",
+    "status": "killed"
+   },
+   {
+    "line": 60,
+    "change": "OPTSEP(WEEKS) -> None",
+    "status": "killed"
+   },
+   {
+    "line": 60,
+    "change": "WEEKS -> None",
+    "status": "killed"
+   },
+   {
+    "line": 61,
+    "change": ",\n        HOURS=OPTSEP(HOURS) -> ",
+    "status": "killed"
+   },
+   {
+    "line": 61,
+    "change": "DAYS -> None",
+    "status": "killed"
+   },
+   {
+    "line": 61,
+    "change": "OPTSEP(DAYS) -> None",
+    "status": "killed"
+   },
+   {
+    "line": 62,
+    "change": ",\n        MINS=OPTSEP(MINS) -> ",
+    "status": "killed"
+   },
+   {
+    "line": 62,
+    "change": "HOURS -> None",
+    "status": "killed"
+   },
+   {
+    "line": 62,
+    "change": "OPTSEP(HOURS) -> None",
+    "status": "killed"
+   },
+   {
+    "line": 63,
+    "change": ",\n        SECS=OPT(SECS) -> ",
+    "status": "killed"
+   },
+   {
+    "line": 63,
+    "change": "MINS -> None",
+    "status": "killed"
+   },
+   {
+    "line": 63,
+    "change": "OPTSEP(MINS) -> None",
+    "status": "killed"
+   },
+   {
+    "line": 64,
+    "change": "OPT(SECS) -> None",
+    "status": "killed"
+   },
+   {
+    "line": 64,
+    "change": "SECS -> None",
+    "status": "killed"
+   },
+   {
+    "line": 66,
+    "change": "MINCLOCK -> None",
+    "status": "killed"
+   },
+   {
+    "line": 66,
+    "change": "MINCLOCK=MINCLOCK -> ",
+    "status": "killed"
+   },
+   {
+    "line": 66,
+    "change": "r\"{MINCLOCK}\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 66,
+    "change": "r\"{MINCLOCK}\" -> r\"XX{MINCLOCK}XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 67,
+    "change": "r\"{WEEKS}\\s*{DAYS}\\s*{HOURCLOCK}\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 67,
+    "change": "r\"{WEEKS}\\s*{DAYS}\\s*{HOURCLOCK}\" -> r\"XX{WEEKS}\\s*{DAYS}\\s*{HOURCLOCK}XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 68,
+    "change": ", DAYS=OPTSEP(DAYS) -> ",
+    "status": "killed"
+   },
+   {
+    "line": 68,
+    "change": ", HOURCLOCK=HOURCLOCK -> ",
+    "status": "killed"
+   },
+   {
+    "line": 68,
+    "change": "DAYS -> None",
+    "status": "killed"
+   },
+   {
+    "line": 68,
+    "change": "HOURCLOCK -> None",
+    "status": "killed"
+   },
+   {
+    "line": 68,
+    "change": "OPTSEP(DAYS) -> None",
+    "status": "killed"
+   },
+   {
+    "line": 68,
+    "change": "OPTSEP(WEEKS) -> None",
+    "status": "killed"
+   },
+   {
+    "line": 68,
+    "change": "WEEKS -> None",
+    "status": "survived"
+   },
+   {
+    "line": 68,
+    "change": "WEEKS=OPTSEP(WEEKS),  -> ",
+    "status": "killed"
+   },
+   {
+    "line": 70,
+    "change": "DAYCLOCK -> None",
+    "status": "killed"
+   },
+   {
+    "line": 70,
+    "change": "DAYCLOCK=DAYCLOCK -> ",
+    "status": "killed"
+   },
+   {
+    "line": 70,
+    "change": "r\"{DAYCLOCK}\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 70,
+    "change": "r\"{DAYCLOCK}\" -> r\"XX{DAYCLOCK}XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 71,
+    "change": "SECCLOCK -> None",
+    "status": "killed"
+   },
+   {
+    "line": 71,
+    "change": "SECCLOCK=SECCLOCK -> ",
+    "status": "killed"
+   },
+   {
+    "line": 71,
+    "change": "r\"{SECCLOCK}\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 71,
+    "change": "r\"{SECCLOCK}\" -> r\"XX{SECCLOCK}XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "+ -> -",
+    "status": "skipped"
+   },
+   {
+    "line": 78,
+    "change": "+ -> -",
+    "status": "skipped"
+   },
+   {
+    "line": 78,
+    "change": "r\"\\s*\" + SIGN + r\"\\s*(?P<unsigned>.*)$\" -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 78,
+    "change": "r\"\\s*\" -> \"\"",
+    "status": "survived"
+   },
+   {
+    "line": 78,
+    "change": "r\"\\s*\" -> r\"XX\\s*XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "r\"\\s*(?P<unsigned>.*)$\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "r\"\\s*(?P<unsigned>.*)$\" -> r\"XX\\s*(?P<unsigned>.*)$XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 78,
+    "change": "re.S -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 78,
+    "change": "re.compile(r\"\\s*\" + SIGN + r\"\\s*(?P<unsigned>.*)$\", re.S) -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 79,
+    "change": "[\n    re.compile(r\"\\s*\" + timefmt + r\"\\s*$\", re.I) for timefmt in TIMEFORMATS\n] -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 80,
+    "change": "+ -> -",
+    "status": "skipped"
+   },
+   {
+    "line": 80,
+    "change": "+ -> -",
+    "status": "skipped"
+   },
+   {
+    "line": 80,
+    "change": "r\"\\s*\" + timefmt + r\"\\s*$\" -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 80,
+    "change": "r\"\\s*\" -> \"\"",
+    "status": "survived"
+   },
+   {
+    "line": 80,
+    "change": "r\"\\s*\" -> r\"XX\\s*XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "r\"\\s*$\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "r\"\\s*$\" -> r\"XX\\s*$XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 80,
+    "change": "re.I -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 83,
+    "change": "dict(\n    [\n        # ('years',  60 * 60 * 24 * 365),\n        # ('months', 60 * 60 * 24 * 30),\n        (\"weeks\", 60 * 60 * 24 * 7),\n        (\"days\", 60 * 60 * 24),\n        (\"hours\", 60 * 60),\n        (\"mins\", 60),\n        (\"secs\", 1),\n    ]\n) -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 84,
+    "change": "[\n        # ('years',  60 * 60 * 24 * 365),\n        # ('months', 60 * 60 * 24 * 30),\n        (\"weeks\", 60 * 60 * 24 * 7),\n        (\"days\", 60 * 60 * 24),\n        (\"hours\", 60 * 60),\n        (\"mins\", 60),\n        (\"secs\", 1),\n    ] -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 87,
+    "change": "\"weeks\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "\"weeks\" -> \"XXweeksXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "* -> /",
+    "status": "skipped"
+   },
+   {
+    "line": 87,
+    "change": "* -> /",
+    "status": "skipped"
+   },
+   {
+    "line": 87,
+    "change": "* -> /",
+    "status": "skipped"
+   },
+   {
+    "line": 87,
+    "change": "24 -> -24",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "24 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "24 -> 23",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "24 -> 25",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "60 -> -60",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "60 -> -60",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "60 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "60 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "60 -> 59",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "60 -> 59",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "60 -> 61",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "60 -> 61",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "7 -> -7",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "7 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "7 -> 6",
+    "status": "killed"
+   },
+   {
+    "line": 87,
+    "change": "7 -> 8",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "\"days\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "\"days\" -> \"XXdaysXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "* -> /",
+    "status": "skipped"
+   },
+   {
+    "line": 88,
+    "change": "* -> /",
+    "status": "skipped"
+   },
+   {
+    "line": 88,
+    "change": "24 -> -24",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "24 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "24 -> 23",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "24 -> 25",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "60 -> -60",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "60 -> -60",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "60 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "60 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "60 -> 59",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "60 -> 59",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "60 -> 61",
+    "status": "killed"
+   },
+   {
+    "line": 88,
+    "change": "60 -> 61",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "\"hours\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "\"hours\" -> \"XXhoursXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "* -> /",
+    "status": "skipped"
+   },
+   {
+    "line": 89,
+    "change": "60 -> -60",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "60 -> -60",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "60 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "60 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "60 -> 59",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "60 -> 59",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "60 -> 61",
+    "status": "killed"
+   },
+   {
+    "line": 89,
+    "change": "60 -> 61",
+    "status": "killed"
+   },
+   {
+    "line": 90,
+    "change": "\"mins\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 90,
+    "change": "\"mins\" -> \"XXminsXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 90,
+    "change": "60 -> -60",
+    "status": "killed"
+   },
+   {
+    "line": 90,
+    "change": "60 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 90,
+    "change": "60 -> 59",
+    "status": "killed"
+   },
+   {
+    "line": 90,
+    "change": "60 -> 61",
+    "status": "killed"
+   },
+   {
+    "line": 91,
+    "change": "\"secs\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 91,
+    "change": "\"secs\" -> \"XXsecsXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 91,
+    "change": "1 -> -1",
+    "status": "killed"
+   },
+   {
+    "line": 91,
+    "change": "1 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 91,
+    "change": "1 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 91,
+    "change": "1 -> 2",
+    "status": "killed"
+   },
+   {
+    "line": 109,
+    "change": "\":\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 109,
+    "change": "\":\" -> \"XX:XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 109,
+    "change": "\":\" -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 109,
+    "change": "1 -> -1",
+    "status": "killed"
+   },
+   {
+    "line": 109,
+    "change": "1 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 109,
+    "change": "1 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 109,
+    "change": "1 -> 2",
+    "status": "killed"
+   },
+   {
+    "line": 109,
+    "change": "== -> !=",
+    "status": "killed"
+   },
+   {
+    "line": 109,
+    "change": "sval.count(\":\") == 1\n        and \".\" not in sval\n        and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None))\n        and ((\"days\" not in mdict) or (mdict[\"days\"] is None))\n        and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None))\n        and ((\"mins\" in mdict and mdict[\"mins\"] is not None)) -> not (sval.count(\":\") == 1\n        and \".\" not in sval\n        and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None))\n        and ((\"days\" not in mdict) or (mdict[\"days\"] is None))\n        and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None))\n        and ((\"mins\" in mdict and mdict[\"mins\"] is not None)))",
+    "status": "killed"
+   },
+   {
+    "line": 110,
+    "change": "\".\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 110,
+    "change": "\".\" -> \"XX.XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 110,
+    "change": "and -> or",
+    "status": "killed"
+   },
+   {
+    "line": 110,
+    "change": "not in -> in",
+    "status": "killed"
+   },
+   {
+    "line": 111,
+    "change": "\"hours\" -> \"\"",
+    "status": "survived"
+   },
+   {
+    "line": 111,
+    "change": "\"hours\" -> \"\"",
+    "status": "survived"
+   },
+   {
+    "line": 111,
+    "change": "\"hours\" -> \"XXhoursXX\"",
+    "status": "survived"
+   },
+   {
+    "line": 111,
+    "change": "\"hours\" -> \"XXhoursXX\"",
+    "status": "survived"
+   },
+   {
+    "line": 111,
+    "change": "(\"hours\" not in mdict) or (mdict[\"hours\"] is None) -> (\"hours\" not in mdict)",
+    "status": "survived"
+   },
+   {
+    "line": 111,
+    "change": "(\"hours\" not in mdict) or (mdict[\"hours\"] is None) -> (mdict[\"hours\"] is None)",
+    "status": "killed"
+   },
+   {
+    "line": 111,
+    "change": "(\"hours\" not in mdict) or (mdict[\"hours\"] is None) -> True",
+    "status": "survived"
+   },
+   {
+    "line": 111,
+    "change": "None -> str()",
+    "status": "survived"
+   },
+   {
+    "line": 111,
+    "change": "and -> or",
+    "status": "killed"
+   },
+   {
+    "line": 111,
+    "change": "is -> is not",
+    "status": "survived"
+   },
+   {
+    "line": 111,
+    "change": "not in -> in",
+    "status": "killed"
+   },
+   {
+    "line": 112,
+    "change": "\"days\" -> \"\"",
+    "status": "survived"
+   },
+   {
+    "line": 112,
+    "change": "\"days\" -> \"\"",
+    "status": "survived"
+   },
+   {
+    "line": 112,
+    "change": "\"days\" -> \"XXdaysXX\"",
+    "status": "survived"
+   },
+   {
+    "line": 112,
+    "change": "\"days\" -> \"XXdaysXX\"",
+    "status": "survived"
+   },
+   {
+    "line": 112,
+    "change": "(\"days\" not in mdict) or (mdict[\"days\"] is None) -> (\"days\" not in mdict)",
+    "status": "survived"
+   },
+   {
+    "line": 112,
+    "change": "(\"days\" not in mdict) or (mdict[\"days\"] is None) -> (mdict[\"days\"] is None)",
+    "status": "killed"
+   },
+   {
+    "line": 112,
+    "change": "(\"days\" not in mdict) or (mdict[\"days\"] is None) -> True",
+    "status": "survived"
+   },
+   {
+    "line": 112,
+    "change": "None -> str()",
+    "status": "survived"
+   },
+   {
+    "line": 112,
+    "change": "and -> or",
+    "status": "killed"
+   },
+   {
+    "line": 112,
+    "change": "is -> is not",
+    "status": "survived"
+   },
+   {
+    "line": 112,
+    "change": "not in -> in",
+    "status": "killed"
+   },
+   {
+    "line": 113,
+    "change": "\"weeks\" -> \"\"",
+    "status": "survived"
+   },
+   {
+    "line": 113,
+    "change": "\"weeks\" -> \"\"",
+    "status": "survived"
+   },
+   {
+    "line": 113,
+    "change": "\"weeks\" -> \"XXweeksXX\"",
+    "status": "survived"
+   },
+   {
+    "line": 113,
+    "change": "\"weeks\" -> \"XXweeksXX\"",
+    "status": "survived"
+   },
+   {
+    "line": 113,
+    "change": "(\"weeks\" not in mdict) or (mdict[\"weeks\"] is None) -> (\"weeks\" not in mdict)",
+    "status": "survived"
+   },
+   {
+    "line": 113,
+    "change": "(\"weeks\" not in mdict) or (mdict[\"weeks\"] is None) -> (mdict[\"weeks\"] is None)",
+    "status": "killed"
+   },
+   {
+    "line": 113,
+    "change": "(\"weeks\" not in mdict) or (mdict[\"weeks\"] is None) -> True",
+    "status": "survived"
+   },
+   {
+    "line": 113,
+    "change": "None -> str()",
+    "status": "survived"
+   },
+   {
+    "line": 113,
+    "change": "and -> or",
+    "status": "killed"
+   },
+   {
+    "line": 113,
+    "change": "is -> is not",
+    "status": "survived"
+   },
+   {
+    "line": 113,
+    "change": "not in -> in",
+    "status": "killed"
+   },
+   {
+    "line": 114,
+    "change": "\"mins\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 114,
+    "change": "\"mins\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 114,
+    "change": "\"mins\" -> \"XXminsXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 114,
+    "change": "\"mins\" -> \"XXminsXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 114,
+    "change": "\"mins\" in mdict and mdict[\"mins\"] is not None -> (\"mins\" in mdict)",
+    "status": "survived"
+   },
+   {
+    "line": 114,
+    "change": "\"mins\" in mdict and mdict[\"mins\"] is not None -> (mdict[\"mins\"] is not None)",
+    "status": "survived"
+   },
+   {
+    "line": 114,
+    "change": "\"mins\" in mdict and mdict[\"mins\"] is not None -> False",
+    "status": "killed"
+   },
+   {
+    "line": 114,
+    "change": "None -> str()",
+    "status": "survived"
+   },
+   {
+    "line": 114,
+    "change": "and -> or",
+    "status": "killed"
+   },
+   {
+    "line": 114,
+    "change": "in -> not in",
+    "status": "killed"
+   },
+   {
+    "line": 114,
+    "change": "is not -> is",
+    "status": "killed"
+   },
+   {
+    "line": 118,
+    "change": "\"hours\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 118,
+    "change": "\"hours\" -> \"XXhoursXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 118,
+    "change": "\"mins\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 118,
+    "change": "\"mins\" -> \"XXminsXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 118,
+    "change": "mdict[\"mins\"] -> None",
+    "status": "killed"
+   },
+   {
+    "line": 119,
+    "change": "\"mins\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 119,
+    "change": "\"mins\" -> \"XXminsXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 119,
+    "change": "\"secs\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 119,
+    "change": "\"secs\" -> \"XXsecsXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 119,
+    "change": "mdict[\"secs\"] -> None",
+    "status": "killed"
+   },
+   {
+    "line": 120,
+    "change": "\"secs\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 120,
+    "change": "\"secs\" -> \"XXsecsXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 120,
+    "change": "\"secs\" -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 122,
+    "change": "mdict -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 125,
+    "change": "\"seconds\" -> \"\"",
+    "status": "survived"
+   },
+   {
+    "line": 125,
+    "change": "\"seconds\" -> \"XXsecondsXX\"",
+    "status": "survived"
+   },
+   {
+    "line": 125,
+    "change": "\"seconds\" -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 163,
+    "change": "COMPILED_SIGN.match(sval) -> None",
+    "status": "killed"
+   },
+   {
+    "line": 163,
+    "change": "sval -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 165,
+    "change": "None -> str()",
+    "status": "skipped"
+   },
+   {
+    "line": 165,
+    "change": "is not -> is",
+    "status": "skipped"
+   },
+   {
+    "line": 165,
+    "change": "match is not None -> not (match is not None)",
+    "status": "skipped"
+   },
+   {
+    "line": 166,
+    "change": "\"-\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "\"-\" -> \"XX-XX\"",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "\"sign\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "\"sign\" -> \"XXsignXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "- -> +",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "-1 if match.groupdict()[\"sign\"] == \"-\" else 1 -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 166,
+    "change": "1 -> -1",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "1 -> -1",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "1 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "1 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "1 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "1 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "1 -> 2",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "1 -> 2",
+    "status": "killed"
+   },
+   {
+    "line": 166,
+    "change": "== -> !=",
+    "status": "killed"
+   },
+   {
+    "line": 167,
+    "change": "\"unsigned\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 167,
+    "change": "\"unsigned\" -> \"XXunsignedXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 167,
+    "change": "match.groupdict()[\"unsigned\"] -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 169,
+    "change": "sval -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 169,
+    "change": "timefmt.match(sval) -> None",
+    "status": "killed"
+   },
+   {
+    "line": 170,
+    "change": "0 -> -1",
+    "status": "killed"
+   },
+   {
+    "line": 170,
+    "change": "0 -> 1",
+    "status": "killed"
+   },
+   {
+    "line": 170,
+    "change": "0 -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 170,
+    "change": "match and match.group(0).strip() -> (match)",
+    "status": "survived"
+   },
+   {
+    "line": 170,
+    "change": "match and match.group(0).strip() -> (match.group(0).strip())",
+    "status": "skipped"
+   },
+   {
+    "line": 170,
+    "change": "match and match.group(0).strip() -> False",
+    "status": "killed"
+   },
+   {
+    "line": 170,
+    "change": "match and match.group(0).strip() -> not (match and match.group(0).strip())",
+    "status": "skipped"
+   },
+   {
+    "line": 171,
+    "change": "match.groupdict() -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 172,
+    "change": "\"minutes\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 172,
+    "change": "\"minutes\" -> \"XXminutesXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 172,
+    "change": "== -> !=",
+    "status": "killed"
+   },
+   {
+    "line": 172,
+    "change": "granularity == \"minutes\" -> not (granularity == \"minutes\")",
+    "status": "killed"
+   },
+   {
+    "line": 173,
+    "change": "_interpret_as_minutes(sval, mdict) -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 173,
+    "change": "mdict -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 173,
+    "change": "sval -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 176,
+    "change": "all(v.isdigit() for v in list(mdict.values()) if v) -> not (all(v.isdigit() for v in list(mdict.values()) if v))",
+    "status": "killed"
+   },
+   {
+    "line": 176,
+    "change": "mdict.values() -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 176,
+    "change": "v.isdigit() for v in list(mdict.values()) if v -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 177,
+    "change": "* -> /",
+    "status": "killed"
+   },
+   {
+    "line": 177,
+    "change": "sign * sum(\n                        [\n                            MULTIPLIERS[k] * int(v, 10)\n                            for (k, v) in list(mdict.items())\n                            if v is not None\n                        ]\n                    ) -> None",
+    "status": "killed"
+   },
+   {
+    "line": 178,
+    "change": "[\n                            MULTIPLIERS[k] * int(v, 10)\n                            for (k, v) in list(mdict.items())\n                            if v is not None\n                        ] -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 179,
+    "change": "* -> /",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "10 -> -10",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "10 -> 0",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "10 -> 11",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "10 -> 9",
+    "status": "killed"
+   },
+   {
+    "line": 179,
+    "change": "10 -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 179,
+    "change": "v -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 180,
+    "change": "mdict.items() -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 181,
+    "change": "None -> str()",
+    "status": "skipped"
+   },
+   {
+    "line": 181,
+    "change": "is not -> is",
+    "status": "skipped"
+   },
+   {
+    "line": 186,
+    "change": "\"secs\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 186,
+    "change": "\"secs\" -> \"XXsecsXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 186,
+    "change": "not in -> in",
+    "status": "killed"
+   },
+   {
+    "line": 187,
+    "change": "\"secs\" -> \"\"",
+    "status": "skipped"
+   },
+   {
+    "line": 187,
+    "change": "\"secs\" -> \"XXsecsXX\"",
+    "status": "skipped"
+   },
+   {
+    "line": 187,
+    "change": "None -> str()",
+    "status": "skipped"
+   },
+   {
+    "line": 187,
+    "change": "is -> is not",
+    "status": "skipped"
+   },
+   {
+    "line": 187,
+    "change": "or -> and",
+    "status": "skipped"
+   },
+   {
+    "line": 188,
+    "change": "\"secs\" -> \"\"",
+    "status": "skipped"
+   },
+   {
+    "line": 188,
+    "change": "\"secs\" -> \"XXsecsXX\"",
+    "status": "skipped"
+   },
+   {
+    "line": 188,
+    "change": "or -> and",
+    "status": "skipped"
+   },
+   {
+    "line": 191,
+    "change": "* -> /",
+    "status": "killed"
+   },
+   {
+    "line": 191,
+    "change": "sign * (\n                        # sum exactly so that values such as '4.1m' are\n                        # not truncated one second short by float error\n                        int(\n                            sum(\n                                [\n                                    MULTIPLIERS[k] * Decimal(v)\n                                    for (k, v) in list(mdict.items())\n                                    if k != \"secs\" and v is not None\n                                ]\n                            )\n                        )\n                        + (int(mdict[\"secs\"], 10) if mdict[\"secs\"] else 0)\n                    ) -> None",
+    "status": "killed"
+   },
+   {
+    "line": 195,
+    "change": "sum(\n                                [\n                                    MULTIPLIERS[k] * Decimal(v)\n                                    for (k, v) in list(mdict.items())\n                                    if k != \"secs\" and v is not None\n                                ]\n                            ) -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 196,
+    "change": "[\n                                    MULTIPLIERS[k] * Decimal(v)\n                                    for (k, v) in list(mdict.items())\n                                    if k != \"secs\" and v is not None\n                                ] -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 197,
+    "change": "* -> /",
+    "status": "killed"
+   },
+   {
+    "line": 197,
+    "change": "v -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 198,
+    "change": "mdict.items() -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 199,
+    "change": "!= -> ==",
+    "status": "killed"
+   },
+   {
+    "line": 199,
+    "change": "\"secs\" -> \"\"",
+    "status": "killed"
+   },
+   {
+    "line": 199,
+    "change": "\"secs\" -> \"XXsecsXX\"",
+    "status": "killed"
+   },
+   {
+    "line": 199,
+    "change": "None -> str()",
+    "status": "skipped"
+   },
+   {
+    "line": 199,
+    "change": "is not -> is",
+    "status": "skipped"
+   },
+   {
+    "line": 199,
+    "change": "k != \"secs\" and v is not None -> (k != \"secs\")",
+    "status": "skipped"
+   },
+   {
+    "line": 199,
+    "change": "k != \"secs\" and v is not None -> (v is not None)",
+    "status": "killed"
+   },
+   {
+    "line": 199,
+    "change": "k != \"secs\" and v is not None -> False",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "\"secs\" -> \"\"",
+    "status": "skipped"
+   },
+   {
+    "line": 203,
+    "change": "\"secs\" -> \"\"",
+    "status": "skipped"
+   },
+   {
+    "line": 203,
+    "change": "\"secs\" -> \"XXsecsXX\"",
+    "status": "skipped"
+   },
+   {
+    "line": 203,
+    "change": "\"secs\" -> \"XXsecsXX\"",
+    "status": "skipped"
+   },
+   {
+    "line": 203,
+    "change": "+ -> -",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "0 -> -1",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "0 -> 1",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "10 -> -10",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "10 -> 0",
+    "status": "survived"
+   },
+   {
+    "line": 203,
+    "change": "10 -> 11",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "10 -> 9",
+    "status": "killed"
+   },
+   {
+    "line": 203,
+    "change": "10 -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 203,
+    "change": "mdict[\"secs\"] -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 207,
+    "change": "* -> /",
+    "status": "killed"
+   },
+   {
+    "line": 207,
+    "change": "sign * sum(\n                        [\n                            MULTIPLIERS[k] * float(v)\n                            for (k, v) in list(mdict.items())\n                            if v is not None\n                        ]\n                    ) -> None",
+    "status": "killed"
+   },
+   {
+    "line": 208,
+    "change": "[\n                            MULTIPLIERS[k] * float(v)\n                            for (k, v) in list(mdict.items())\n                            if v is not None\n                        ] -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 209,
+    "change": "* -> /",
+    "status": "killed"
+   },
+   {
+    "line": 209,
+    "change": "v -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 210,
+    "change": "mdict.items() -> None",
+    "status": "skipped"
+   },
+   {
+    "line": 211,
+    "change": "None -> str()",
+    "status": "skipped"
+   },
+   {
+    "line": 211,
+    "change": "is not -> is",
+    "status": "skipped"
+   },
+   {
+    "line": 218,
+    "change": "None -> \"\"",
+    "status": "skipped"
+   }
+  ]
+ }
+}

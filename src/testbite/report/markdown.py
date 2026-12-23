@@ -35,12 +35,18 @@ def render(report: Report) -> str:
     groups = shared.unrun(report)
     if groups:
         parts.append("#### Lines that no test executes")
-        parts.append("\n".join(f"- `{g.place}` in `{g.function or 'module'}`" for g in groups))
+        parts.append(_listed([f"`{g.place}` in `{g.function or 'module'}`" for g in groups]))
     toothless = [t for t in report.teeth if t.toothless]
     if toothless:
         parts.append("#### Tests that never failed for any change")
-        parts.append("\n".join(f"- `{t.test}` {shared.passed_for(t)}" for t in toothless))
+        parts.append(_listed([f"`{t.test}` {shared.passed_for(t)}" for t in toothless]))
     return "\n\n".join(parts)
+
+
+def _listed(items: list[str]) -> str:
+    """GitHub refuses comments that are too long, so nothing here may grow without end."""
+    more = [f"and {len(items) - _SHOWN} more"] if len(items) > _SHOWN else []
+    return "\n".join(f"- {item}" for item in [*items[:_SHOWN], *more])
 
 
 def _survivor(result: Result, report: Report) -> str:

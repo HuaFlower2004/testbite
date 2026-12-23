@@ -58,7 +58,10 @@ def test_a_run_from_start_to_finish(project: Path) -> None:
         "12," in " ".join(done.stdout.split())
     )
     assert "bite score 17%" in done.stdout  # only `n * 2` is caught, and 5 others are not
-    assert "test_app.py::test_triple  caught 0 of the 4 mutants it ran" in done.stdout
+    assert (
+        "test_app.py::test_triple  passed for all 4 mutants it ran, and has no assertion of its own"
+        in done.stdout
+    )
 
 
 def test_reports_in_files_and_the_exit_status(project: Path, tmp_path: Path) -> None:

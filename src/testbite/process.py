@@ -21,14 +21,32 @@ _POLL = 0.1
 _KEPT_OUTPUT = 200_000
 
 
-def detached_environment() -> dict[str, str]:
-    """Our environment without the variables that would lead git back to the user's repository.
+def runs_from_cache() -> bool:
+    """Whether `uvx` has started testbite, in an environment that is not meant for anything else."""
+    return "archive-v" in sys.prefix
 
-    Git sets them for hooks. A test that runs `git commit` in its own temporary directory would
-    otherwise commit to the repository that testbite was started from.
+
+def detached_environment() -> dict[str, str]:
+    """Our environment without what is only true for testbite and the folder it was started in.
+
+    Git sets variables for hooks. A test that runs `git commit` in its own temporary directory
+    would otherwise commit to the repository that testbite was started from. uv lets PYTHONHOME
+    point to the standard library of our interpreter, with which no other version can start, and
+    `uvx` puts our own `python` first on the PATH.
     """
     pinned = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_PREFIX")
-    return {k: v for k, v in os.environ.items() if k.upper() not in pinned}
+    kept = {k: v for k, v in os.environ.items() if k.upper() not in pinned}
+    if _is_same(kept.get("PYTHONHOME", ""), sys.base_prefix):
+        del kept["PYTHONHOME"]
+    if runs_from_cache():
+        ours = Path(sys.prefix, "Scripts" if sys.platform == "win32" else "bin")
+        folders = kept.get("PATH", "").split(os.pathsep)
+        kept["PATH"] = os.pathsep.join(f for f in folders if not _is_same(f, ours))
+    return kept
+
+
+def _is_same(one: str, other: str | Path) -> bool:
+    return bool(one) and os.path.normcase(Path(one)) == os.path.normcase(Path(other))
 
 
 class Cancelled(Exception):

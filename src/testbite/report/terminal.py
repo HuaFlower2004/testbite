@@ -126,7 +126,8 @@ class Terminal(Observer):
             self._teeth(report, limit=self.limit)
         hidden = self._survived - self._shown
         if hidden and not self.tests_first:
-            self._line(f"{'':10}and {hidden} more survivors: --max 0 shows all of them\n")
+            more = count(hidden, "more survivor")
+            self._line(f"{'':10}and {more}: --max 0 shows all of them\n")
         self._not_run(report)
         self._score(report)
         if not self.tests_first:
@@ -140,12 +141,16 @@ class Terminal(Observer):
                 self._line(self.style.yellow(f"{text}: {count(left, 'mutant')} not tried."))
 
     def _not_run(self, report: Report) -> None:
-        for group in shared.unrun(report):
+        groups = shared.unrun(report)
+        for group in groups[: self.limit]:
             place = self.style.bold(group.place)
             what = f"{group.function}()" if group.function else "module level"
             noun = count(len(group.mutants), "mutant")
             head = self.style.yellow("NOT RUN ")
             self._line(f"{head}  {place}  {what}: no test executes this ({noun})")
+        if len(groups) > self.limit:
+            more = count(len(groups) - self.limit, "more place")
+            self._line(f"{'':10}and {more}: --max 0 shows all of them")
         if report.having(Status.UNREACHED):
             self._line("")
 

@@ -10,6 +10,7 @@ from importlib.resources import files
 from pathlib import Path
 
 from testbite.model import UserError
+from testbite.process import runs_from_cache
 
 _START, _END = "<!-- testbite:start -->", "<!-- testbite:end -->"
 _HOOK_SECONDS = 180
@@ -58,8 +59,7 @@ def main(arguments: list[str]) -> int:
 
 def own_command() -> str:
     """How to start testbite from any shell. `uvx` runs it from a cache that is not on the PATH."""
-    runs_from_cache = "archive-v" in sys.prefix
-    return "testbite" if shutil.which("testbite") and not runs_from_cache else "uvx testbite"
+    return "testbite" if shutil.which("testbite") and not runs_from_cache() else "uvx testbite"
 
 
 def _text(name: str, command: str) -> str:

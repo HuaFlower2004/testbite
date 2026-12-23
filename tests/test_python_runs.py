@@ -10,6 +10,7 @@ from helpers import bite, commit_all, find, outcomes, silent, verdicts, write
 
 from testbite.engine import Engine, Observer, Options
 from testbite.model import Status, UserError
+from testbite.workspace import link_directory
 
 TWO_MODULES = {
     "app/__init__.py": "",
@@ -107,6 +108,14 @@ def test_an_unknown_mutant_is_an_error(project: Path) -> None:
         bite(project, "app", only=frozenset({"123456"}))
 
 
+def test_a_file_with_syntax_errors_is_mentioned(project: Path) -> None:
+    write(project, {"app/broken.py": "def f(a:\n    return a + 1\n"})
+    report = bite(project, "app")
+    assert report.notices == [
+        "testbite cannot read all of app/broken.py, so parts of it were left alone."
+    ]
+
+
 def test_a_line_can_be_left_out(project: Path) -> None:
     path = project / "app/names.py"
     path.write_text(path.read_text().replace("[:3]", "[:3]  # testbite: ignore"))
@@ -177,7 +186,8 @@ def test_src_layout_without_installation(tmp_path: Path) -> None:
     assert outcomes(report, Status.CAUGHT) == {"2 arithmetic"}
 
 
-def test_an_editable_installation_leads_to_the_copy(tmp_path: Path) -> None:
+@pytest.mark.parametrize("through_a_link", [False, True])
+def test_an_editable_installation_leads_to_the_copy(tmp_path: Path, through_a_link: bool) -> None:
     root = write(
         tmp_path / "project", {"lib/" + n: t for n, t in TWO_MODULES.items() if n[0] == "a"}
     )
@@ -185,8 +195,12 @@ def test_an_editable_installation_leads_to_the_copy(tmp_path: Path) -> None:
     python = _without_pytest(tmp_path / "env")
     site = next((tmp_path / "env").rglob("site-packages"))
     pytest_home = Path(pytest.__file__).parent.parent
-    # What `pip install -e` leaves behind: a .pth file with the path of the working tree.
-    (site / "editable.pth").write_text(f"{root / 'lib'}\n{pytest_home}\n")
+    # What `pip install -e` leaves behind: a .pth file with the path of the working tree. It is not
+    # resolved, so it differs from what git says when the project is reached through a link.
+    known_as = tmp_path / "link" if through_a_link else root
+    if through_a_link:
+        link_directory(root, known_as)
+    (site / "editable.pth").write_text(f"{known_as / 'lib'}\n{pytest_home}\n")
     report = bite(root, "lib/app/prices.py", python=str(python))
     assert outcomes(report, Status.CAUGHT) == {"2 arithmetic"}
 

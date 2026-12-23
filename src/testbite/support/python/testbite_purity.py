@@ -22,7 +22,7 @@ from testbite_values import NotPlain, source_of
 _MODULES = frozenset(
     "abc ast base64 binascii bisect calendar cmath collections collections.abc colorsys "
     "contextlib copy csv dataclasses datetime decimal difflib enum fractions functools hashlib "
-    "heapq html itertools json keyword logging math ntpath numbers operator posixpath re "
+    "heapq html itertools json keyword logging math ntpath numbers operator posixpath re reprlib "
     "statistics string struct textwrap types typing typing_extensions unicodedata urllib.parse "
     "warnings zlib _bisect _collections _collections_abc _csv _datetime _decimal _functools "
     "_heapq _json _operator _pydatetime _pydecimal _struct builtins".split()

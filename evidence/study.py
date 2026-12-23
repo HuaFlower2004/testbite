@@ -278,7 +278,7 @@ def main() -> None:
     budget = Budget(options.most)
     modules = [m for m in sorted(MODULES.glob("*.py")) if m.stem in (options.modules or [m.stem])]
     suites = [Suite(model, module) for module in modules for model in options.models]
-    for stages in (FIRST, SECOND):
+    for stages in (["plain"], SECOND, ["careful"]):
         with ThreadPoolExecutor(3) as pool:
             steps = itertools.product(suites, stages)
             asked = [pool.submit(suite.write, budget, stage) for suite, stage in steps]

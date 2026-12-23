@@ -21,6 +21,8 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from testbite.process import detached_environment
+
 HERE = Path(__file__).parent
 BIN = "Scripts" if sys.platform == "win32" else "bin"
 
@@ -70,7 +72,12 @@ def run(command: str, folder: Path) -> tuple[str, float]:
     program = str(local) if "/" in program else shutil.which(program) or program
     started = time.monotonic()
     done = subprocess.run(
-        [program, *arguments], cwd=folder, capture_output=True, text=True, encoding="utf-8"
+        [program, *arguments],
+        cwd=folder,
+        env=detached_environment(),  # these projects bring a Python of their own
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
     )
     if done.returncode:
         sys.exit(f"{command} failed in {folder}\n{done.stdout[-3000:]}\n{done.stderr[-3000:]}")

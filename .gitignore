@@ -11,3 +11,5 @@ htmlcov/
 node_modules/
 target/
 /scratch/
+# `uvx testbite` gets the newest dependencies, so the tests run against those as well.
+uv.lock

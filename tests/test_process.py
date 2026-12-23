@@ -104,3 +104,19 @@ def test_the_environment_does_not_lead_git_back_to_the_user(monkeypatch) -> None
     environment = detached_environment()
     assert "GIT_DIR" not in environment
     assert environment["KEPT"] == "1"
+
+
+def test_the_environment_does_not_lead_other_interpreters_to_ours(monkeypatch) -> None:
+    monkeypatch.setenv("PYTHONHOME", sys.base_prefix)  # by uv, for our own interpreter
+    assert "PYTHONHOME" not in detached_environment()
+    monkeypatch.setenv("PYTHONHOME", str(Path(sys.base_prefix) / "other"))  # by the user
+    assert "PYTHONHOME" in detached_environment()
+
+
+def test_uvx_does_not_change_which_python_the_tests_get(monkeypatch, tmp_path: Path) -> None:
+    cache = tmp_path / "archive-v0" / "abc"
+    scripts = cache / ("Scripts" if sys.platform == "win32" else "bin")
+    monkeypatch.setenv("PATH", os.pathsep.join([str(scripts), "theirs", "more"]))
+    assert detached_environment()["PATH"].startswith(str(scripts))  # nothing to do with us
+    monkeypatch.setattr(sys, "prefix", str(cache))
+    assert detached_environment()["PATH"] == os.pathsep.join(["theirs", "more"])

@@ -76,7 +76,7 @@ def _candidates(start: Path, root: Path) -> Iterable[Path]:
         if prefix and Path(prefix).resolve() != Path(sys.prefix).resolve():
             yield _binary(Path(prefix))
     for name in ("python3", "python"):
-        found = shutil.which(name)
+        found = shutil.which(name, path=detached_environment().get("PATH"))
         if found:
             yield Path(found)
     yield Path(sys.executable)
