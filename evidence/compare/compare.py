@@ -1,0 +1,131 @@
+"""Runs testbite, cosmic-ray and fermut on the same file with the same tests.
+
+The file is `timeparse.py` of pytimeparse 1.1.10 and the tests are the ones that its authors wrote.
+Every tool gets a fresh copy of the project and its default settings, with at most four processes.
+
+    uv run --with cosmic-ray==8.9.0 --with fermut==0.10.0 python evidence/compare/compare.py
+
+Writes `results.json` with every mutant of every tool, and prints a table and the survivors.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from collections import Counter, defaultdict
+from importlib.metadata import version
+from pathlib import Path
+
+HERE = Path(__file__).parent
+MODULE = "pytimeparse/timeparse.py"
+TESTS = "pytimeparse/tests"
+
+
+def run(project: Path, tool: str, *arguments: str) -> str:
+    program = shutil.which(tool, path=str(Path(sys.executable).parent)) or tool
+    done = subprocess.run(
+        [program, *arguments],
+        cwd=project,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if "Traceback" in done.stderr:
+        sys.exit(done.stderr)
+    return done.stdout
+
+
+def testbite(project: Path) -> list[dict]:
+    options = ["--json", "-", "--python", sys.executable, "--workers", "4"]
+    report = json.loads(run(project, "testbite", MODULE, *options))
+    return [
+        {
+            "line": mutant["line"],
+            "change": f"{' '.join(mutant['removed']).strip()} -> {' '.join(mutant['added'])}",
+            "status": "killed" if mutant["status"] == "caught" else mutant["status"],
+        }
+        for suite in report["suites"]
+        for mutant in suite["mutants"]
+    ]
+
+
+def cosmic_ray(project: Path) -> list[dict]:
+    command = f'"{Path(sys.executable).as_posix()}" -m pytest -x -q {TESTS}'
+    (project / "cosmic-ray.toml").write_text(
+        f"[cosmic-ray]\nmodule-path = '{MODULE}'\ntimeout = 20.0\nexcluded-modules = []\n"
+        f"test-command = '{command}'\n[cosmic-ray.distributor]\nname = 'local'\n"
+    )
+    run(project, "cosmic-ray", "init", "cosmic-ray.toml", "session.sqlite")
+    run(project, "cosmic-ray", "exec", "cosmic-ray.toml", "session.sqlite")
+    found = []
+    for line in run(project, "cosmic-ray", "dump", "session.sqlite").splitlines():
+        item, result = json.loads(line)
+        (mutation,) = item["mutations"]
+        operator = mutation["operator_name"].removeprefix("core/")
+        found.append(
+            {
+                "line": mutation["start_pos"][0],
+                "change": f"{operator} at column {mutation['start_pos'][1]}",
+                "status": result["test_outcome"],
+            }
+        )
+    return found
+
+
+def fermut(project: Path) -> list[dict]:
+    options = ["--tests", TESTS, "--python", sys.executable, "--jobs", "4", "--json", "report.json"]
+    run(project, "fermut", "run", MODULE, *options)
+    report = json.loads((project / "report.json").read_text(encoding="utf-8"))
+    return [
+        {
+            "line": outcome["mutant"]["line"],
+            "change": f"{outcome['mutant']['original']} -> {outcome['mutant']['replacement']}",
+            "status": outcome["status"],
+        }
+        for outcome in report["outcomes"]
+    ]
+
+
+def main() -> None:
+    results = {}
+    for tool in (testbite, cosmic_ray, fermut):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder, "project")
+            shutil.copytree(HERE / "project", project)
+            started = time.monotonic()
+            mutants = tool(project)
+            seconds = round(time.monotonic() - started)
+        mutants.sort(key=lambda mutant: (mutant["line"], mutant["change"]))
+        name = tool.__name__.replace("_", "-")
+        results[name] = {"version": version(name), "seconds": seconds, "mutants": mutants}
+    text = json.dumps(results, indent=1, ensure_ascii=False)
+    (HERE / "results.json").write_text(text + "\n", encoding="utf-8", newline="\n")
+    show(results)
+
+
+def show(results: dict) -> None:
+    print("| Tool | Mutants | Statuses | Lines with survivors | Seconds |")
+    print("| --- | --- | --- | --- | --- |")
+    survivors: dict[int, dict[str, list[str]]] = defaultdict(dict)
+    for name, result in results.items():
+        statuses = Counter(mutant["status"] for mutant in result["mutants"])
+        told = ", ".join(f"{count} {status}" for status, count in statuses.most_common())
+        for mutant in result["mutants"]:
+            if mutant["status"] == "survived":
+                survivors[mutant["line"]].setdefault(name, []).append(mutant["change"])
+        lines = sum(name in tools for tools in survivors.values())
+        count = len(result["mutants"])
+        print(f"| {name} {result['version']} | {count} | {told} | {lines} | {result['seconds']} |")
+    for line, tools in sorted(survivors.items()):
+        print(f"\nline {line}")
+        for name, changes in tools.items():
+            print(f"  {name}: {'; '.join(changes)}")
+
+
+if __name__ == "__main__":
+    main()

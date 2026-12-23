@@ -1,0 +1,7 @@
+# Not from pytimeparse. Tells pytest what the test files are called.
+[project]
+name = "pytimeparse"
+version = "1.1.10"
+
+[tool.pytest.ini_options]
+python_files = ["test*.py"]

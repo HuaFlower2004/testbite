@@ -73,7 +73,7 @@ OPERATORS: dict[str, Operator] = {
     "error": Operator(1, "error dropped", "nothing checks that the error is reported"),
     "boundary": Operator(2, "boundary moved", "the exact boundary is not tested"),
     "equality": Operator(2, "comparison negated", "both outcomes look the same to the tests"),
-    "logic": Operator(2, "and/or swapped", "no test has exactly one of the two conditions true"),
+    "logic": Operator(2, "condition ignored", "no test needs this part of the condition"),
     "branch-on": Operator(2, "branch always taken", "the other side of this branch is not checked"),
     "arithmetic": Operator(2, "arithmetic swapped", "the computed value is not checked"),
     "nullish": Operator(2, "null handling changed", "missing and falsy values are not tested"),

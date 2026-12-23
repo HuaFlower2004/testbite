@@ -79,6 +79,7 @@ def test_vitest(installed: Callable[[str], Path]) -> None:
         "backoff.ts:13 nullish",
         "queue.ts:8 constant",
         "queue.ts:11 return",
+        "queue.ts:16 alias",  # no handler adds a job while the others run
         "queue.ts:17 boundary",
         "queue.ts:17 loop",
         "queue.ts:21 equality",  # removes every other job, and only the number of jobs is checked
@@ -104,7 +105,9 @@ def test_jest(installed: Callable[[str], Path]) -> None:
     assert places(report, Status.SURVIVED) == {
         "store.js:11 return",
         "store.js:14 constant",
+        "store.js:17 logic",  # every item has a quantity
         "store.js:19 arithmetic",
+        "store.js:23 logic",  # nobody adds nothing at all
         "store.js:26 equality",
         "store.js:27 branch-off",
         "store.js:28 arithmetic",
@@ -127,6 +130,7 @@ def test_go(tmp_path: Path) -> None:
     report = bite(root, "ledger.go", "money", every_test=True)
     assert snapshot(root) == before
     assert places(report, Status.SURVIVED) == {
+        "ledger.go:27 logic",  # nobody posts 0 cents
         "ledger.go:34 branch-off",
         "ledger.go:56 remove",  # the failed transfer keeps its first half
         "ledger.go:57 error",

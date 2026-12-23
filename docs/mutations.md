@@ -17,7 +17,9 @@ changes in the same function would only repeat the message.
 | handler emptied | `except KeyError: retry()` | `except KeyError: pass` |
 | boundary moved | `ok = total > limit` | `ok = total >= limit` |
 | comparison negated | `same = a == b` | `same = a != b` |
-| and/or swapped | `ok = a and b` | `ok = a or b` |
+| condition ignored | `ok = a and b` | `ok = a` |
+| condition ignored | `ok = a and b` | `ok = b` |
+| condition ignored | `label = name or "nobody"` | `label = name` |
 | arithmetic swapped | `total = price * quantity` | `total = price / quantity` |
 | opposite function | `best = max(a, b)` | `best = min(a, b)` |
 | conversion dropped | `key = name.strip()` | `key = name` |
@@ -33,6 +35,7 @@ JavaScript and TypeScript have some more:
 
 | Change | Code | becomes |
 | --- | --- | --- |
+| null handling changed | `const n = a ?? b;` | `const n = a;` |
 | null handling changed | `const n = a ?? b;` | `const n = a \|\| b;` |
 | null handling changed | `const n = a?.b;` | `const n = a.b;` |
 | await dropped | `await save();` | `save();` |
@@ -48,8 +51,9 @@ And so does Go:
 ## Two rules
 
 **A change has to be hard to notice.** Turning `if a:` into `if not a:` is caught by a test of either
-side. testbite forces the condition to one side instead. "Never" and "always" each need a test of
-their own.
+side. testbite forces the condition to one side instead: "never" and "always" each need a test of
+their own. For the same reason `a and b` does not become `a or b`, which almost any test catches.
+Each part is left out once, and it takes a test in which this part decides to notice that.
 
 **One gap, one mutant.** When the same assertion would catch two changes, only the subtler one is
 made. `x > 10` becomes `x >= 10`. It does not also become `x > 11`, `x < 10`, `x == 10` and `False`.

@@ -42,6 +42,7 @@ _NAME_OR_FIELD = re.compile(r"[A-Za-z_$][\w$]*(?:\.[\w$]+)*")
 _NUMBER_SUFFIX = r"(?:[iu](?:8|16|32|64|128|size)|f32|f64|[nlLfFdD])?"
 _INTEGER = re.compile(rf"^(\d[\d_]*)({_NUMBER_SUFFIX})$")
 _FLOAT = re.compile(rf"^(\d[\d_]*)(\.[\d_]*{_NUMBER_SUFFIX})$")
+_AND, _OR = ("and", "&&"), ("or", "||")
 _FLIPPED = {"True": "False", "False": "True", "true": "false", "false": "true"}
 
 
@@ -83,6 +84,13 @@ def mutate(path: str, source: bytes, dialect: Dialect) -> list[Mutant]:
             )
         )
     return sorted(mutants, key=lambda m: (m.start, m.end, m.replacement))
+
+
+def _when(condition: str, holds: bool) -> str:
+    """`x` is true. The opposite of a negation is easier to read without the negation."""
+    negated = re.fullmatch(r"(?:not |!)\s*([\w.$]+)", condition)
+    text, holds = (negated.group(1), not holds) if negated else (condition, holds)
+    return f"`{brief(text)}` is {'true' if holds else 'false'}"
 
 
 def _definition(function: Place | None, dialect: Dialect) -> tuple[int, int]:
@@ -144,8 +152,8 @@ class Mutator(Walker):
         condition, body = bare(place.get("condition")), place.get("consequence")
         if condition is None or body is None or self.role(condition) == "boolean":
             return
-        text = condition.text
-        if self.can_force(place):
+        text, parts = condition.text, self.logic_of(condition)
+        if self.can_force(place) and parts not in _OR:
             self.add(
                 "branch-off",
                 condition,
@@ -159,7 +167,7 @@ class Mutator(Walker):
         # Only the last condition of a chain has a side of its own when it is false.
         binds = re.search(r":=|[^=!<>]=[^=>]", text) or "let_condition" in node_types(condition)
         guards = "" if alternative else self.exit_of(body)
-        if not chained and not binds and guards != "throw":
+        if not chained and not binds and guards != "throw" and parts not in _AND:
             self.add(
                 "branch-on",
                 condition,
@@ -182,15 +190,17 @@ class Mutator(Walker):
         inner = bare(condition)
         if inner is None or self.role(inner) == "boolean":
             return
-        text = brief(inner.text)
-        off = f"Add a case where `{text}` is true and check the result."
-        on = f"Add a case where `{text}` is false and check the result."
-        self.add("branch-off", place, enclosed(other, place), off)
-        self.add("branch-on", place, enclosed(taken, place), on)
+        text, parts = brief(inner.text), self.logic_of(inner)
+        if parts not in _OR:
+            hint = f"Add a case where `{text}` is true and check the result."
+            self.add("branch-off", place, enclosed(other, place), hint)
+        if parts not in _AND:
+            hint = f"Add a case where `{text}` is false and check the result."
+            self.add("branch-on", place, enclosed(taken, place), hint)
 
     def on_filter(self, place: Place) -> None:
         condition = place.first()
-        if condition is not None:
+        if condition is not None and self.logic_of(condition) not in _AND:
             hint = f"Include an item for which `{brief(condition.text)}` is false."
             self.add("branch-on", condition, self.dialect.always, hint)
 
@@ -220,6 +230,71 @@ class Mutator(Walker):
 
     # Operators
 
+    def logic_of(self, condition: Place | None) -> str:
+        """The operator that joins the parts of a condition. Leaving out one part at a time says
+        more than ignoring all of them, so the caller does not have to do that as well."""
+        inner = bare(condition)
+        if inner is None or "let_condition" in node_types(inner):
+            return ""
+        symbols = inner.symbols() if self.role(inner) == "operation" else []
+        return symbols[0].text if symbols and symbols[0].text in (*_AND, *_OR) else ""
+
+    def on_logic(self, place: Place, symbol: str) -> None:
+        """a and b and c: each part is left out once."""
+        up = place.up
+        if up is not None and up.start == place.start and self.logic_of(up) == symbol:
+            return  # this is the left end of a longer chain
+        parts, operators, left = [], [], place
+        while self.role(left) == "operation" and self.logic_of(left) == symbol:
+            left_part, right = left.named()
+            parts.append(right)
+            operators.append(left.symbols()[0])
+            left = left_part
+        parts, operators = [left, *reversed(parts)], operators[::-1]
+        for i, part in enumerate(parts):
+            if ":=" in part.text or "let_condition" in node_types(part):
+                continue
+            hint = self.explain_drop(symbol, parts, i)
+            if self.dialect.typed:  # the part stays in the code so that its variables are used
+                neutral = self.dialect.always if symbol in _AND else self.dialect.never
+                shown = "true" if symbol in _AND else "false"
+                self.add("logic", part, f"({neutral.format(part.text)})", hint, shown)
+                continue
+            start, end = part.start, part.end
+            if i == 0:
+                end = parts[1].start
+            else:
+                before = parts[i - 1]
+                same_line = before.node.end_point[0] == operators[i - 1].node.start_point[0]
+                start = before.end if same_line else operators[i - 1].start
+            self.found.append(Change("logic", part, start, end, "", hint))
+
+    def explain_drop(self, symbol: str, parts: list[Place], i: int) -> str:
+        """Which input tells whether one part of `a and b` is there."""
+        is_or, texts = symbol in _OR, [(bare(part) or part).text for part in parts]
+        if len(parts) > 2:
+            state = "true" if is_or else "false"
+            return f"A test where only `{brief(texts[i])}` is {state} would catch it."
+        if is_or and not self.is_yes_or_no(parts[1]):  # name or "nobody"
+            state = "is empty or missing" if i else "is neither empty nor missing"
+            return f"A test where `{brief(texts[0])}` {state} would catch it."
+        # The part that is left out has to decide: false for `and`, true for `or`.
+        first, second = (is_or, not is_or) if i == 0 else (not is_or, is_or)
+        names = [set(re.findall(r"[^\W\d]\w*", text)) for text in texts]
+        if i == 0 and names[0] & names[1]:  # x is not None and x > 3
+            return f"A test where {_when(texts[0], first)} would catch it."
+        return (
+            f"A test where {_when(texts[0], first)} and {_when(texts[1], second)} would catch it."
+        )
+
+    def is_yes_or_no(self, value: Place) -> bool:
+        """False for something that is used for its value, such as a default."""
+        inner = bare(value) or value
+        role = self.role(inner)
+        if role == "operation":
+            return self.is_truth_value(inner)
+        return role in ("not", "boolean", "call") or self.steers_branch(value)
+
     def on_operation(self, place: Place) -> None:
         children = place.children()
         for i, token in enumerate(children):
@@ -228,11 +303,17 @@ class Mutator(Walker):
             if not is_operator or symbol not in self.dialect.swaps:
                 continue
             operator, swapped = self.dialect.swaps[symbol]
+            if operator == "logic":
+                self.on_logic(place, symbol)
+                return
             left = next((p for p in reversed(children[:i]) if p.node.is_named), None)
             right = next((p for p in children[i + 1 :] if p.node.is_named), None)
             hint = self.explain_swap(place, operator, symbol, left, right)
             if hint:
                 self.add(operator, token, swapped, hint)
+            if symbol == "??" and left is not None and right is not None:
+                hint = f"A test where `{brief(left.text)}` is null or undefined would catch it."
+                self.found.append(Change("nullish", right, left.end, right.end, "", hint))
 
     def explain_swap(
         self, place: Place, operator: str, symbol: str, left: Place | None, right: Place | None
@@ -253,10 +334,6 @@ class Mutator(Walker):
             if symbol in ("in", "not in"):
                 return f"Test one value that is in `{other}` and one that is not."
             return f"Test one case where `{one}` equals `{other}` and one where it does not."
-        if operator == "logic":
-            if "let_condition" in node_types(place):
-                return ""
-            return f"A test where only one of `{one}` and `{other}` holds would catch it."
         if operator == "nullish":
             return f"A test where `{one}` is 0, '' or false would catch it."
         if any(self.is_text(side) for side in (left, right) if side is not None):

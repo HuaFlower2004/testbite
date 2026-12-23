@@ -38,6 +38,8 @@ def in_function(body: str) -> str:
 
 # Python, one operator at a time
 
+_B_AND_C = ["logic: b and -> ", "logic: and c -> "]
+
 
 @pytest.mark.parametrize(
     ("body", "expected"),
@@ -48,7 +50,8 @@ def in_function(body: str) -> str:
         ("x = a == b", ["equality: == -> !="]),
         ("x = a is not None", ["equality: is not -> is"]),
         ("x = a not in xs", ["equality: not in -> in"]),
-        ("x = a and b", ["logic: and -> or"]),
+        ("x = a and b", ["logic: a and -> ", "logic: and b -> "]),
+        ("x = a or (b and c)", ["logic: a or -> ", "logic: or (b and c) -> ", *_B_AND_C]),
         ("x = not a", ["equality: not a -> a"]),
         ("x = a + b", ["arithmetic: + -> -"]),
         ("x = a // b", ["arithmetic: // -> /"]),
@@ -289,6 +292,71 @@ def test_hint_names_the_missing_case(body: str, operator: str, hint: str) -> Non
     assert found == [hint]
 
 
+@pytest.mark.parametrize(
+    ("expression", "first", "second"),
+    [
+        (
+            "a > 1 and b",
+            "A test where `a > 1` is false and `b` is true would catch it.",
+            "A test where `a > 1` is true and `b` is false would catch it.",
+        ),
+        (
+            "a or not b",
+            "A test where `a` is true and `b` is true would catch it.",
+            "A test where `a` is false and `b` is false would catch it.",
+        ),
+        (
+            "a is not None and a.b",  # without the first part the second one fails
+            "A test where `a is not None` is false would catch it.",
+            "A test where `a is not None` is true and `a.b` is false would catch it.",
+        ),
+        (
+            "a == 1 or a == 2",
+            "A test where `a == 1` is true would catch it.",
+            "A test where `a == 1` is false and `a == 2` is true would catch it.",
+        ),
+        (
+            "a or 'nobody'",
+            "A test where `a` is neither empty nor missing would catch it.",
+            "A test where `a` is empty or missing would catch it.",
+        ),
+    ],
+)
+def test_hint_for_a_condition_that_is_ignored(expression: str, first: str, second: str) -> None:
+    code = in_function(f"x = {expression}")
+    assert [m.catch for m in mutants(code) if m.operator == "logic"] == [first, second]
+
+
+def test_every_part_of_a_long_condition_is_left_out_once() -> None:
+    source = in_function("""
+        if (
+            a
+            and not b  # because
+            and (xs or a)
+        ):
+            xs.clear()
+    """)
+    found = [m for m in mutants(source) if m.operator == "logic"]
+    assert [(m.line, m.catch) for m in found[:2]] == [
+        (3, "A test where only `a` is false would catch it."),
+        (4, "A test where only `not b` is false would catch it."),
+    ]
+    kept = [" ".join(m.apply(source.encode()).decode().split("(", 2)[2].split()) for m in found]
+    assert kept[:3] == [
+        "not b # because and (xs or a) ): xs.clear()",
+        "a # because and (xs or a) ): xs.clear()",
+        "a and not b # because ): xs.clear()",
+    ]
+    assert len(found) == 5  # and both parts of `xs or a`
+
+
+def test_a_condition_is_not_ignored_as_a_whole_when_its_parts_are() -> None:
+    both = described(in_function("if a and b:\n    xs.clear()"))
+    assert [d.partition(":")[0] for d in both] == ["logic", "branch-off", "logic"]
+    either = described(in_function("if a or b:\n    xs.clear()"))
+    assert [d.partition(":")[0] for d in either] == ["logic", "branch-on", "logic"]
+
+
 # Where a mutant is
 
 
@@ -348,7 +416,8 @@ def test_very_long_chains_do_not_hit_the_recursion_limit() -> None:
     ("body", "expected"),
     [
         ("const x = a === b;", ["equality: === -> !=="]),
-        ("const x = a ?? b;", ["nullish: ?? -> ||"]),
+        ("const x = a ?? b;", ["nullish: ?? b -> ", "nullish: ?? -> ||"]),
+        ("const x = a && b;", ["logic: a && -> ", "logic: && b -> "]),
         ("const x = a?.b;", ["nullish: ?. -> ."]),
         ("const x = a?.[b];", ["nullish: ?. -> "]),
         ("const x = !a;", ["equality: !a -> a"]),
@@ -476,6 +545,8 @@ def test_go_conditions_keep_their_variables_in_use() -> None:
         }
     """
     assert "branch-off: a > 3 && ok -> false && (a > 3 && ok)" in described(code, "m.go")
+    ignored = [(m.replacement, m.shown) for m in mutants(code, "m.go") if m.operator == "logic"]
+    assert ignored == [("(true || (a > 3))", "true"), ("(true || (ok))", "true")]
     assert "arithmetic: ++ -> --" in described(code, "m.go")
 
 
