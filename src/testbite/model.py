@@ -95,7 +95,9 @@ class TestInfo:
     file: str
     duration: float = 0.0
     lines: dict[str, set[int]] = field(default_factory=dict)
-    """Executed lines per mutated file. Empty when the runner cannot tell."""
+    """Executed lines per source file. Empty when the runner cannot tell."""
+    calls: set[str] = field(default_factory=set)
+    """Source files with a function that the test calls itself, not through other project code."""
 
 
 @dataclass
@@ -115,6 +117,8 @@ class Result:
     status: Status
     ran: tuple[str, ...] = ()
     """Tests that finished against this mutant."""
+    reaching: tuple[str, ...] = ()
+    """Those of them that execute the changed line, as opposed to only loading the file."""
     failed: tuple[str, ...] = ()
     seconds: float = 0.0
     detail: str = ""

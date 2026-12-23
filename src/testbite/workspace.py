@@ -14,7 +14,6 @@ import stat
 import subprocess
 import sys
 import tempfile
-import threading
 import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -173,7 +172,6 @@ class Workspace:
         self.base = Path(tempfile.mkdtemp(prefix=PREFIX)).resolve()
         self._owner = _lock(self.base / _LOCK)
         self._boxes: dict[int, Box] = {}
-        self._mutex = threading.Lock()
         try:
             self.inventory = take_inventory(project)
             self._check_size()
@@ -196,19 +194,23 @@ class Workspace:
 
     def box(self, index: int) -> Box:
         """The copy of one worker, created on first use."""
-        with self._mutex:
-            if index not in self._boxes:
-                self._boxes[index] = self._make(index)
-            return self._boxes[index]
+        if index not in self._boxes:
+            self._boxes[index] = self._make(index)
+        return self._boxes[index]
+
+    def prepare(self, count: int) -> None:
+        """Make boxes ahead of time, so that they all show the project at the same moment."""
+        with ThreadPoolExecutor(max(1, count)) as pool:
+            list(pool.map(self.box, range(count)))
 
     def _make(self, index: int) -> Box:
         # The folder keeps its name: some tools and tests depend on it.
         target = self.base / str(index) / (self.project.name or "project")
-        first = self._boxes.get(0)
         target.mkdir(parents=True)
-        source = first.root if first else self.project
+        # Never from a box that is in use: its files may be mutants at this moment.
+        first = self._boxes.get(0)
         try:
-            _copy_files(source, target, self.inventory.files, share_large=first is not None)
+            _copy_files(self.project, target, self.inventory.files, first.root if first else None)
             for packages in self.inventory.packages:
                 _link_packages(self.project, target, packages)
             if (self.project / ".git").exists():
@@ -231,7 +233,8 @@ class Workspace:
             remove_tree(self.base)
 
 
-def _copy_files(source: Path, target: Path, files: list[str], *, share_large: bool) -> None:
+def _copy_files(source: Path, target: Path, files: list[str], sibling: Path | None) -> None:
+    """Copy files. Large ones are shared with another box, and never with the user's project."""
     for folder in sorted({os.path.dirname(name) for name in files}):  # noqa: PTH120
         (target / folder).mkdir(parents=True, exist_ok=True)
 
@@ -239,8 +242,8 @@ def _copy_files(source: Path, target: Path, files: list[str], *, share_large: bo
         origin, copied = source / name, target / name
         if origin.is_symlink():
             _copy_symlink(origin, copied, source, target)
-        elif share_large and origin.stat().st_size > _LARGE_FILE:
-            os.link(origin, copied)  # from our own first copy, never from the user's file
+        elif sibling and origin.stat().st_size > _LARGE_FILE:
+            os.link(sibling / name, copied)
         else:
             shutil.copy2(origin, copied)
 

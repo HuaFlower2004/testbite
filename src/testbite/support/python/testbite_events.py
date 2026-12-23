@@ -63,12 +63,23 @@ class Session:
             return test in self.unproven and test in self.reaching
         return True
 
-    def begin(self, test):
-        self.emit("start", t=test)
+    def begin(self, test, filename):
+        self.emit("start", t=test, f=self.relative(filename))
         os.environ["TESTBITE_TEST"] = test
         self.allow(self.spec["limits"].get(test, self.spec["default_limit"]))
         if self.recorder is not None:
             self.recorder.enter(test)
+
+    def relative(self, filename):
+        """A path the way the report shows it, or as it is when it lies outside of the project."""
+        from testbite_trace import normalize
+
+        # Compared without case and links, but reported with the original spelling.
+        filename = os.path.realpath(filename)
+        box = os.path.realpath(self.spec["box"])
+        if normalize(filename).startswith(normalize(box) + os.sep):
+            filename = filename[len(box) + 1 :]
+        return filename.replace(os.sep, "/")
 
     def end(self, test, outcome, seconds, message=""):
         if self.recorder is not None:
@@ -84,7 +95,7 @@ class Session:
         from testbite_trace import Recorder
 
         if self.spec["trace"]:
-            self.recorder = Recorder(self.spec["trace"])
+            self.recorder = Recorder(self.spec["trace"], self.spec["box"])
             self.recorder.start()
 
     def report_lines(self, shared):
@@ -96,6 +107,8 @@ class Session:
             self.recorder.stop()
             for context, files in self.recorder.lines.items():
                 self.emit("lines", c=context, f={k: sorted(v) for k, v in files.items()})
+            for context, keys in self.recorder.calls.items():
+                self.emit("calls", c=context, f=sorted(keys))
             for test, contexts in shared.items():
                 self.emit("shares", t=test, c=contexts)
             for filename, key in self.spec["trace"].items():

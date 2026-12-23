@@ -157,6 +157,14 @@ def test_every_write_gets_a_new_time_stamp(project: Path) -> None:
     space.close()
 
 
+def test_a_box_that_is_made_later_starts_from_the_original(project: Path) -> None:
+    put(project, "a.py", "original")
+    space = Workspace(project)
+    space.box(0).write("a.py", b"mutant")
+    assert (space.box(1).root / "a.py").read_text() == "original"
+    space.close()
+
+
 def test_boxes_do_not_share_files(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(workspace, "_LARGE_FILE", 3)
     put(project, "a.py", "old")

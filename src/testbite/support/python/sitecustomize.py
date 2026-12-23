@@ -21,7 +21,7 @@ def _start():
     if test and spec["trace"]:
         from testbite_trace import Recorder
 
-        recorder = Recorder(spec["trace"])
+        recorder = Recorder(spec["trace"], spec["box"])
         recorder.context = test
         name = spec["events"] + "." + str(os.getpid()) + ".lines"
         recorder.stream = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_APPEND)

@@ -42,7 +42,7 @@ def pytest_runtest_protocol(item, nextitem):
     if not session_log.wants(item.nodeid):
         return True
     _reports[item.nodeid] = []
-    session_log.begin(item.nodeid)
+    session_log.begin(item.nodeid, str(getattr(item, "path", None) or item.fspath))
     return None
 
 

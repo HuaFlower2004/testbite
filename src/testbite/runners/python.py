@@ -12,7 +12,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from testbite.model import Mutant, Status, TestInfo, UserError
+from testbite.model import Status, TestInfo, UserError
 from testbite.process import Finished, detached_environment, run
 from testbite.runners.base import Baseline, Runner, Selection, Verdict, last_lines, never
 from testbite.workspace import Box
@@ -107,12 +107,14 @@ def _describe(path: Path) -> Interpreter:
 
 class PythonRunner(Runner):
     languages = ("python",)
+    reorders = True
 
     def __init__(
         self, root: Path, workdir: str, extra: Sequence[str], interpreter: Interpreter
     ) -> None:
         super().__init__(root, workdir, extra)
         self.interpreter = interpreter
+        self._files: dict[str, str] = {}
         self._limits: dict[str, float] = {}
         self._start = 0.0
         self._memory = 0
@@ -159,21 +161,22 @@ class PythonRunner(Runner):
         )
         found = _read_baseline(events, done)
         if first is None and not found.problem:
-            self._learn_limits(found, events)
+            self._learn(found)
         return found
 
-    def _learn_limits(self, found: Baseline, events: list[dict]) -> None:
+    def _learn(self, found: Baseline) -> None:
         in_tests = sum(test.duration for test in found.tests.values())
         self._start = max(0.0, found.seconds - in_tests)
         self._memory = max(2_000_000_000, 3 * found.memory) if found.memory else 0
         for name, test in found.tests.items():
             self._limits[name] = _limit(test.duration)
+            self._files[name] = test.file
 
     def judge(
         self,
         box: Box,
         logs: Path,
-        mutant: Mutant,
+        changed: str,
         selection: Selection,
         cancelled: Callable[[], bool] = never,
     ) -> Verdict:
@@ -196,7 +199,7 @@ class PythonRunner(Runner):
             memory=self._memory,
             cancelled=cancelled,
         )
-        return _read_verdict(events, done, mutant)
+        return _read_verdict(events, done, changed)
 
     def _run(
         self,
@@ -217,6 +220,7 @@ class PythonRunner(Runner):
             "tests": None,
             "reaching": [],
             "unproven": [],
+            "only": sorted(self.only),
             "limits": {},
             "reverse": False,
             **spec,
@@ -250,15 +254,14 @@ class PythonRunner(Runner):
             command += ["--no-cov"]
         if "pytest_rerunfailures" in self.interpreter.modules:
             command += ["--reruns", "0"]
-        if tests is None:
+        files = sorted(self.only)
+        if tests is not None:  # collecting only the files involved is what makes a mutant fast
+            files = list(dict.fromkeys(self._files[test] for test in tests))
+        if not files or len(files) > 200 or not all((box.root / f).is_file() for f in files):
             return command + self.extra
-        # Collecting only the files involved is what makes a single mutant fast.
-        files = list(dict.fromkeys(test.partition("::")[0] for test in tests))
         folder = self.directory(box)
-        if len(files) <= 200 and all((folder / file).is_file() for file in files):
-            options = [a for a in self.extra if not (folder / a.partition("::")[0]).exists()]
-            return command + options + files
-        return command + self.extra
+        options = [a for a in self.extra if not (folder / a.partition("::")[0]).exists()]
+        return command + options + [str(box.root / file) for file in files]
 
     def _test_folder(self) -> str:
         """Where discovery starts: unittest does not look into a `tests` folder without __init__."""
@@ -326,13 +329,17 @@ def _read_events(path: Path) -> list[dict]:
 def _read_baseline(events: list[dict], done: Finished) -> Baseline:
     found = Baseline(seconds=done.seconds, memory=done.peak_memory, output=done.output)
     contexts: dict[str, dict[str, set[int]]] = {}
+    calls: dict[str, set[str]] = {}
     shares: dict[str, list[str]] = {}
+    files: dict[str, str] = {}
     finished = False
     for event in events:
         match event["e"]:
+            case "start":
+                files[event["t"]] = event["f"]
             case "end" if event["o"] == "passed":
                 name = event["t"]
-                found.tests[name] = TestInfo(name, name.partition("::")[0], event["d"])
+                found.tests[name] = TestInfo(name, files.get(name, ""), event["d"])
             case "end" if event["o"] == "failed":
                 found.failures[event["t"]] = event["m"]
             case "end":
@@ -343,6 +350,8 @@ def _read_baseline(events: list[dict], done: Finished) -> Baseline:
                 lines = contexts.setdefault(event["c"], {})
                 for path, numbers in event["f"].items():
                     lines.setdefault(path, set()).update(numbers)
+            case "calls":
+                calls.setdefault(event["c"], set()).update(event["f"])
             case "shares":
                 shares[event["t"]] = event["c"]
             case "known":
@@ -359,6 +368,7 @@ def _read_baseline(events: list[dict], done: Finished) -> Baseline:
     found.imported = contexts.pop("", {})
     for name, test in found.tests.items():
         for context in (name, *shares.get(name, ())):
+            test.calls |= calls.get(context, set())
             for path, numbers in contexts.get(context, {}).items():
                 test.lines.setdefault(path, set()).update(numbers)
     if not found.problem and not found.failures:
@@ -369,7 +379,7 @@ def _read_baseline(events: list[dict], done: Finished) -> Baseline:
     return found
 
 
-def _read_verdict(events: list[dict], done: Finished, mutant: Mutant) -> Verdict:
+def _read_verdict(events: list[dict], done: Finished, changed: str) -> Verdict:
     ran, failed, running, broken = [], [], "", ""
     finished = hung = False
     for event in events:
@@ -389,8 +399,7 @@ def _read_verdict(events: list[dict], done: Finished, mutant: Mutant) -> Verdict
             case "done":
                 finished = True
     if broken:
-        name = mutant.path.rpartition("/")[2]
-        if "SyntaxError" in broken and name in broken:
+        if "SyntaxError" in broken and changed.rpartition("/")[2] in broken:
             return Verdict(Status.INVALID, detail="syntax error")
         return Verdict(Status.CAUGHT, tuple(ran), tuple(failed), "the tests cannot be loaded")
     if hung or done.timed_out:

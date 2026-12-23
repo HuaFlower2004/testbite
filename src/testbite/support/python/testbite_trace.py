@@ -17,15 +17,20 @@ _TOOL = 4  # 0, 1, 2 and 5 are reserved for debuggers, coverage, profilers and o
 class Recorder:
     """Collects executed lines per context: a test, a shared fixture, or "" for imports."""
 
-    def __init__(self, targets, on_call=None):
+    def __init__(self, targets, box, on_call=None):
         self.targets = targets
-        """Maps a normalized file name to its key in the report. None traces every file."""
+        """Maps the normalized names of source files to their keys in the report."""
+        self.box = normalize(box) + os.sep
+        """Everything else below this directory is test code."""
         self.on_call = on_call
         self.context = ""
         self.lines = {}
+        self.calls = {}
+        """Per context, the source files with a function that test code called itself."""
         self.stream = None
         """When set, each new line is written at once: a forked child never runs exit hooks."""
         self._keys = {}
+        self._is_test = {}
 
     def key_for(self, filename):
         """The report key of a code object's file, or None when it is not traced."""
@@ -48,6 +53,24 @@ class Recorder:
             seen.add(line)
             if self.stream is not None:
                 os.write(self.stream, f"{key}\t{line}\t{self.context}\n".encode())
+
+    def record_call(self, key, frame):
+        """Note a call that comes straight from a test. True when there is no more to learn."""
+        known = self.calls.setdefault(self.context, set())
+        if key in known or frame.f_code.co_name == "<module>":
+            return True
+        caller = frame.f_back
+        while caller is not None:
+            filename = caller.f_code.co_filename
+            if self.key_for(filename) is not None:
+                return False  # called by other source code, but the next call may be direct
+            if filename not in self._is_test:
+                self._is_test[filename] = normalize(filename).startswith(self.box)
+            if self._is_test[filename]:
+                known.add(key)
+                return True
+            caller = caller.f_back  # a library in between, such as an event loop or a test client
+        return False
 
     def start(self):
         if HAS_MONITORING:
@@ -75,12 +98,15 @@ class Recorder:
         monitoring.set_events(_TOOL, events.PY_START)
 
     def _on_start(self, code, _offset):
-        if self.key_for(code.co_filename) is None:
+        key = self.key_for(code.co_filename)
+        if key is None:
             return sys.monitoring.DISABLE
         sys.monitoring.set_local_events(_TOOL, code, sys.monitoring.events.LINE)
-        if self.on_call is not None and self.on_call(code, sys._getframe(1)):
-            return None  # wants to see more calls of this function
-        return sys.monitoring.DISABLE
+        frame = sys._getframe(1)
+        done = self.record_call(key, frame)
+        if self.on_call is not None and not self.on_call(code, frame):
+            done = False
+        return sys.monitoring.DISABLE if done else None
 
     def _on_line(self, code, line):
         self.record(self.key_for(code.co_filename), line)
@@ -92,6 +118,7 @@ class Recorder:
         key = self.key_for(frame.f_code.co_filename)
         if key is None:
             return None
+        self.record_call(key, frame)
         if self.on_call is not None:
             self.on_call(frame.f_code, frame)
 

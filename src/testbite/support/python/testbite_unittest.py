@@ -24,7 +24,7 @@ class Result(unittest.TestResult):
     def startTest(self, test):
         super().startTest(test)
         self._outcome, self._message, self._started = "passed", "", time.perf_counter()
-        session_log.begin(test.id())
+        session_log.begin(test.id(), source_file(test))
 
     def stopTest(self, test):
         super().stopTest(test)
@@ -96,14 +96,13 @@ def shared_key(test):
     return "class " + unittest.util.strclass(test.__class__)
 
 
-def discover(start):
-    top = None
-    return unittest.TestLoader().discover(start, pattern="test*.py", top_level_dir=top)
+def source_file(test):
+    return getattr(sys.modules.get(type(test).__module__), "__file__", None) or ""
 
 
 def main():
     session_log.trace()
-    tests = list(flatten(discover(sys.argv[1])))
+    tests = list(flatten(unittest.TestLoader().discover(sys.argv[1], pattern="test*.py")))
     for test in tests:
         if type(test).__name__ == "_FailedTest":
             try:
@@ -112,6 +111,9 @@ def main():
                 session_log.emit("broken", t=test.id(), m=traceback.format_exc()[-2000:])
                 session_log.failed = True
     tests = [t for t in tests if type(t).__name__ != "_FailedTest"]
+    if session_log.spec["only"]:
+        only = set(session_log.spec["only"])
+        tests = [t for t in tests if session_log.relative(source_file(t)) in only]
     if session_log.selected is not None:
         tests = [t for t in tests if t.id() in session_log.selected]
         tests.sort(key=lambda t: t.id() not in session_log.reaching)
