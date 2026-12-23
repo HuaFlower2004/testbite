@@ -44,7 +44,7 @@ def the_mutant(line: int, operator: str) -> Mutant:
 def report() -> Report:
     tests = ("test_shop.py::test_price", "test_shop.py::test_total")
     results = [
-        Result(the_mutant(2, "boundary"), Status.SURVIVED, ran=tests, reaching=tests, probed=0),
+        Result(the_mutant(2, "boundary"), Status.SURVIVED, ran=tests, reaching=tests),
         Result(
             the_mutant(3, "arithmetic"),
             Status.SURVIVED,
@@ -213,10 +213,10 @@ def test_an_empty_scope(report: Report) -> None:
 def test_a_hint_of_equivalence_needs_numbers(report: Report) -> None:
     result = report.results[0]
     assert "equivalent" not in advice(result)
-    result.probed = 300
+    result.swallowed = 300
     assert advice(result) == (
-        "300 inputs that run this line gave the same result with the change, so it may be "
-        "equivalent. If it is not: A test where `quantity == 10` would catch it."
+        "For 300 inputs this part came out differently and the result was still the same, so the "
+        "change may be equivalent. If it is not: A test where `quantity == 10` would catch it."
     )
     assert "2 survived (1 may be equivalent)" in terminal_text(report)
     assert "S1 shop.py:3" in render_agent(report, limit=1)  # the other one comes last now

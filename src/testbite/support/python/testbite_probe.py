@@ -6,11 +6,11 @@ the tests make, prefers those that execute the changed statement, and varies the
 
 from __future__ import annotations
 
-import collections
 import copy
 import dis
 import faulthandler
 import functools
+import heapq
 import importlib
 import inspect
 import io
@@ -25,8 +25,9 @@ import types
 from contextlib import contextmanager
 from dataclasses import dataclass
 
+from testbite_infection import Follower
 from testbite_purity import Guard, Purity, codes_in, function_in
-from testbite_values import NotPlain, source_of, variants
+from testbite_values import NotPlain, samples_of, source_of, variants
 
 _SECONDS = 3.0
 """For the whole search. Most functions answer a thousand calls in a fraction of that."""
@@ -89,10 +90,10 @@ class Target:
             parts.append(f"{parameter.name}={text}" if by_name or is_flag else text)
         return ", ".join(parts)
 
-    def changed(self, source):
-        """The same function, compiled from the changed source."""
+    def version(self, module_code):
+        """The same function, taken from another compilation of the module."""
         wanted = self.function.__code__
-        for code in codes_in(compile(source, wanted.co_filename, "exec", dont_inherit=True)):
+        for code in codes_in(module_code):
             same_place = code.co_firstlineno == wanted.co_firstlineno
             if same_place and code.co_name == wanted.co_name:
                 if code.co_freevars != wanted.co_freevars:
@@ -144,6 +145,8 @@ class Outcome:
     arguments: list
     accident: bool = False
     """An exception that no `raise` statement asked for: the arguments make no sense."""
+    trail: int = 0
+    """Stands for the values that the changed expression had on the way."""
 
     def differs_from(self, other):
         if self.verb != other.verb:
@@ -173,17 +176,19 @@ def _alike(a, b):
 class Experiment:
     """Calls both versions with the same arguments and compares what happens."""
 
-    def __init__(self, target, twin, lines):
-        self.target, self.twin = target, twin
-        self._codes = set(codes_in(target.function.__code__))
+    def __init__(self, target, original, changed, lines, follower):
+        self.target = target
+        self._original, self._changed = original, changed
+        self._codes = set(codes_in(original.__code__))
         self._lines = lines
+        self._follower = follower
         self._hit = False
 
     def original(self, arguments):
         """(outcome, whether the changed statement was executed)"""
         self._hit = False
         previous = sys.gettrace()
-        with self.target.installed(self.target.function):
+        with self.target.installed(self._original):
             sys.settrace(self._trace)
             try:
                 outcome = self._observe(arguments)
@@ -192,7 +197,7 @@ class Experiment:
         return outcome, self._hit
 
     def changed(self, arguments):
-        with self.target.installed(self.twin):
+        with self.target.installed(self._changed):
             return self._observe(arguments)
 
     def _trace(self, frame, _event, _argument):
@@ -206,6 +211,12 @@ class Experiment:
         return self._trace_lines
 
     def _observe(self, arguments):
+        self._follower.trail = 0
+        outcome = self._outcome(arguments)
+        outcome.trail = self._follower.trail
+        return outcome
+
+    def _outcome(self, arguments):
         given = copy.deepcopy(arguments)
         names = {f"_{i}": value for i, value in enumerate(given)}
         call = self.target.expression(arguments, list(names))
@@ -243,26 +254,26 @@ def _is_accident(error):
 
 
 class Search:
-    def __init__(self, experiment, recorded, constants, note):
-        self.experiment, self.recorded, self.constants = experiment, recorded, constants
+    def __init__(self, experiment, recorded, note):
+        self.experiment, self.recorded = experiment, recorded
+        self.constants, self.samples = hints_from(experiment.target.function)
         self.note = note
         self.best = None
-        self.tried = 0
-        """Inputs that execute the changed statement without making a difference."""
+        self.swallowed = 0
+        """Inputs for which the changed expression came out differently, and not the result."""
         self._pools = [_distinct(call[i] for call in recorded) for i in range(len(recorded[0]))]
         self._deadline = time.monotonic() + _SECONDS
 
     def run(self):
-        reaching, others = [], []
+        waiting, seen, order = [], set(), itertools.count()
         for number, arguments in enumerate(self.recorded):
-            reaches = self._try(arguments, 0, number)
-            (reaching if reaches else others).append((arguments, 0))
+            interest = self._try(arguments, 0, number)
+            heapq.heappush(waiting, (0, -interest, next(order), arguments))
+            seen.add(repr(arguments))
         if self.best is not None:
             return  # nothing beats a call that a test already makes
-        queue = collections.deque(reaching + others)
-        seen = {repr(arguments) for arguments in self.recorded}
-        while queue:
-            base, distance = queue.popleft()
+        while waiting:
+            distance, _, _, base = heapq.heappop(waiting)
             if self.best is not None and self.best[0] < (False, False, 0, distance + 1):
                 return  # everything from here on is further away from the calls of the tests
             for arguments in self._neighbours(base):
@@ -272,21 +283,24 @@ class Search:
                 if len(seen) > _MOST_INPUTS or time.monotonic() > self._deadline:
                     return
                 seen.add(key)
-                if self._try(arguments, distance + 1, None):
-                    queue.append((arguments, distance + 1))
+                interest = self._try(arguments, distance + 1, None)
+                if interest:
+                    heapq.heappush(waiting, (distance + 1, -interest, next(order), arguments))
 
     def _neighbours(self, base):
         for i, value in enumerate(base):
             parameter = self.experiment.target.parameters[i : i + 1]
-            values = itertools.chain(self._pools[i], variants(value, self.constants))
+            varied = variants(value, self.constants, self.samples)
+            values = itertools.chain(self._pools[i], varied)
             if value is None:
                 values = itertools.chain(self._pools[i], _instead_of_none(parameter))
             for other in values:
                 yield [*base[:i], other, *base[i + 1 :]]
 
     def _try(self, arguments, distance, number):
-        """Compare both versions. True when the changed statement was executed.
+        """Compare both versions and say how promising it is to vary these arguments further.
 
+        0: the changed statement does not run. 1: it runs. 2: the change has an effect on the spot.
         `distance` is the number of arguments that no test has used in this combination, and
         `number` says which of the recorded calls this is.
         """
@@ -296,18 +310,19 @@ class Search:
             self.note(self)
             before, reached = self.experiment.original(arguments)
             if not reached or (before.accident and number is None):
-                return False
+                return 0
             self.note(self, call, before.told(), number)
             after = self.experiment.changed(arguments)
             self.note(self)
             again, _ = self.experiment.original(arguments)
+            if before.differs_from(again):
+                return 0  # depends on something else, such as the time
+            if not before.differs_from(after):
+                has_effect = before.trail != after.trail
+                self.swallowed += has_effect
+                return 2 if has_effect else 1
         except (NotPlain, RecursionError, MemoryError):
-            return False
-        if before.differs_from(again):
-            return False  # depends on something else, such as the time
-        if not before.differs_from(after):
-            self.tried += 1
-            return True
+            return 0
         found = {
             "call": call,
             "original": before.told(after),
@@ -324,7 +339,7 @@ class Search:
         rank = (both_raise, before.verb == "raises", unusual, distance, length)
         if length < 3 * _LONGEST_SHOWN and (self.best is None or rank < self.best[0]):
             self.best = (rank, found)
-        return True
+        return 2
 
 
 def _distinct(values):
@@ -339,10 +354,12 @@ def _instead_of_none(parameter):
             yield value
 
 
-def constants_of(function):
-    """Numbers and short strings that the function or its global tables mention."""
-    found, namespace = [], function.__globals__
+def hints_from(function):
+    """Numbers and short strings that the function or its global tables mention, and values of the
+    types that it mentions."""
+    found, types_named, namespace = [], [], function.__globals__
     for code in codes_in(function.__code__):
+        types_named += code.co_names
         for constant in code.co_consts:
             found += constant if isinstance(constant, (tuple, frozenset)) else [constant]
         for name in code.co_names:
@@ -352,7 +369,8 @@ def constants_of(function):
             else:
                 found.append(value)
     plain = [c for c in found if type(c) in (int, float) or (type(c) is str and len(c) < 40)]
-    return [c for c in _distinct_constants(plain) if c != function.__doc__][:30]
+    constants = [c for c in _distinct_constants(plain) if c != function.__doc__][:30]
+    return constants, samples_of(types_named)
 
 
 def _distinct_constants(values):
@@ -360,7 +378,7 @@ def _distinct_constants(values):
 
 
 def search(spec, guard):
-    """{} when this function cannot be examined, else the number of inputs and the best find."""
+    """{} when this function cannot be examined, else what came of it."""
     sys.path[:] = spec["path"]
     module = importlib.import_module(spec["module"])
     target = locate(module, spec["line"], spec["name"])
@@ -376,22 +394,28 @@ def search(spec, guard):
     needed = [target.raw if target.owner is module else target.owner, *names.values()]
     if not all(purity.allows(value) for value in needed if not inspect.ismodule(value)):
         return {}
+    filename = target.function.__code__.co_filename
+    with open(filename, "rb") as file:
+        original = file.read()
     with open(spec["changed"], "rb") as file:
-        twin = target.changed(file.read())
-    if twin is None:
+        changed = file.read()
+    follower = Follower(original, changed, filename)
+    vars(module).update(follower.names)
+    versions = target.version(follower.original), target.version(follower.changed)
+    if None in versions:
         return {}
     recorded = [[eval(text, dict(names)) for text in call["arguments"]] for call in spec["calls"]]
 
     lines = range(spec["statement"][0], spec["statement"][1] + 1)
-    experiment = Experiment(target, twin, lines)
+    experiment = Experiment(target, *versions, lines, follower)
     before = purity.fingerprint()
     journal = _Journal(spec["result"] + ".now")
-    looking = Search(experiment, recorded, constants_of(target.function), journal)
+    looking = Search(experiment, recorded, journal)
     with guard:
         looking.run()
     if purity.fingerprint() != before:
         return {}  # the function remembers its calls, so comparing them proves nothing
-    return {"tried": looking.tried, **(looking.best[1] if looking.best else {})}
+    return {"swallowed": looking.swallowed, **(looking.best[1] if looking.best else {})}
 
 
 class _Journal:
@@ -402,7 +426,7 @@ class _Journal:
 
     def __call__(self, search, call=None, original=None, number=None):
         faulthandler.dump_traceback_later(_CALL_SECONDS, exit=True, file=_NOWHERE)
-        entry = {"tried": search.tried, **(search.best[1] if search.best else {})}
+        entry = search.best[1] if search.best else {}
         if call is not None and search.best is None:
             endless = f"does not return within {_CALL_SECONDS:.0f} seconds"
             entry = {"call": call, "original": original, "changed": endless, "number": number}

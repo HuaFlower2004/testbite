@@ -17,8 +17,8 @@ from testbite.workspace import Box
 
 _TIME_LIMIT = 30.0
 """For the process as a whole. It limits the search and every single call by itself."""
-_ENOUGH = 50
-"""From this many inputs without any difference on, a mutant is reported as maybe equivalent."""
+_ENOUGH = 2
+"""So many times a change has to come to nothing before it is reported as maybe equivalent."""
 
 
 class WitnessSearch:
@@ -93,8 +93,8 @@ class WitnessSearch:
                 test="" if test.startswith("fixture ") else test,
             )
             return replace(result, witness=witness)
-        tried = found.get("tried", 0)
-        return replace(result, probed=tried) if tried >= _ENOUGH else result
+        swallowed = found.get("swallowed", 0)
+        return replace(result, swallowed=swallowed) if swallowed >= _ENOUGH else result
 
     def _function_of(self, mutant: Mutant) -> dict | None:
         """The outermost function around the mutant that the tests called with plain arguments."""

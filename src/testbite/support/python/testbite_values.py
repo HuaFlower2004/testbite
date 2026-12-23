@@ -53,6 +53,9 @@ def _source(value, names, depth):
     def inner(item):
         return _source(item, names, depth + 1)
 
+    if kind in (collections.Counter, collections.OrderedDict):
+        names[kind.__name__] = ("collections", kind.__name__)
+        return f"{kind.__name__}({_source(dict(value), names, depth)})"
     if kind in (list, tuple, dict, set, frozenset, collections.deque):
         if len(value) > _MOST_ITEMS:
             raise NotPlain
@@ -122,12 +125,39 @@ def _class_name(kind, names):
     return name
 
 
-def variants(value, constants):
+_SAMPLES = {
+    **{"int": 3, "float": 2.5, "str": "ab", "bytes": b"ab", "bool": True, "list": [1, 2]},
+    **{"tuple": (1, 2), "set": {1, 2}, "frozenset": frozenset({1}), "dict": {"a": 1}},
+    **{"Mapping": {"a": 1}, "Sequence": [1, 2], "Counter": collections.Counter("a")},
+    **{"Decimal": decimal.Decimal("1.5"), "Fraction": fractions.Fraction(1, 2)},
+    **{"OrderedDict": collections.OrderedDict(a=1), "deque": collections.deque([1, 2])},
+}
+
+
+def samples_of(names):
+    """A value for every type that the code under test mentions, since it may ask for it."""
+    return [_SAMPLES[name] for name in dict.fromkeys(names) if name in _SAMPLES]
+
+
+def variants(value, constants, samples=()):
     """Values that are likely to take another path. The nearest come first.
 
-    They are of the same kind, except that a fraction may stand in for a whole number.
-    `constants` are the numbers and strings that the code under test compares with.
+    `constants` are the numbers and strings that the code under test compares with, and `samples`
+    are values of the types that it asks for.
     """
+    yield from _same_kind(value, constants)
+    yield from (sample for sample in samples if type(sample) is not type(value))
+    if type(value) in (list, tuple):
+        for i in range(min(3, len(value))):
+            for sample in samples:
+                yield type(value)([*value[:i], sample, *value[i + 1 :]])
+    elif type(value) is dict:
+        for key in list(value)[:4]:
+            for sample in samples:
+                yield {**value, key: sample}
+
+
+def _same_kind(value, constants):
     kind = type(value)
     numbers = [c for c in constants if type(c) in (int, float)]
     texts = [c for c in constants if type(c) is str]
@@ -153,13 +183,13 @@ def variants(value, constants):
     elif kind in (list, tuple):
         yield from (kind(), value[:1], value[1:], value + value, value[::-1])
         for i, item in enumerate(value[:3]):
-            for other in _some(variants(item, constants)):
+            for other in _some(_same_kind(item, constants)):
                 yield kind([*value[:i], other, *value[i + 1 :]])
     elif kind is dict:
         yield {}
         for key, item in list(value.items())[:4]:
             yield {k: v for k, v in value.items() if k != key}
-            for other in _some(variants(item, constants)):
+            for other in _some(_same_kind(item, constants)):
                 yield {**value, key: other}
     elif kind in (set, frozenset):
         yield kind()
@@ -168,7 +198,7 @@ def variants(value, constants):
         yield from kind
     elif dataclasses.is_dataclass(kind):
         for field in dataclasses.fields(kind):
-            for other in _some(variants(getattr(value, field.name), constants)):
+            for other in _some(_same_kind(getattr(value, field.name), constants)):
                 try:
                     yield dataclasses.replace(value, **{field.name: other})
                 except Exception:  # the class rejects it

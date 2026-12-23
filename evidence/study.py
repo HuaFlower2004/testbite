@@ -225,7 +225,7 @@ class Suite:
 def _short(mutant: dict) -> dict:
     kept = ("id", "line", "function", "operator", "removed", "added", "advice")
     found = {key: mutant[key] for key in kept}
-    found["may_be_equivalent"] = "inputs_without_effect" in mutant
+    found["may_be_equivalent"] = mutant.get("may_be_equivalent", False)
     return found
 
 

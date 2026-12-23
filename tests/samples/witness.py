@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 import re
 import subprocess
+from collections import Counter
 from dataclasses import dataclass, field
 from enum import Enum
 from functools import lru_cache
@@ -147,6 +148,22 @@ def run_command(name, dry=True):
 
 def through_a_helper(name, dry=True):
     return run_command(name, dry)
+
+
+def excerpt(text):
+    if len(text) * 2 > 900:
+        return ""
+    return text[:500]
+
+
+def later(a, b):
+    return a if a > b else b
+
+
+def merged(first, second):
+    if isinstance(first, Counter) and isinstance(second, Counter):
+        return first + second
+    return second
 
 
 def tail(text):

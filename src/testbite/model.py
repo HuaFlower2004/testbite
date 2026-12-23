@@ -134,9 +134,9 @@ class Result:
     detail: str = ""
     """How it was caught ("timeout", "crash") or why it is invalid."""
     witness: Witness | None = None
-    probed: int = 0
-    """Inputs that execute the changed statement and for which both versions behave the same.
-    Only filled in when there are so many that the mutant may be equivalent."""
+    swallowed: int = 0
+    """Inputs for which the changed expression came out differently and the result was the same.
+    More than one of them, and no witness, is a sign that the mutant is equivalent."""
 
 
 FEWEST_CHANCES = 3

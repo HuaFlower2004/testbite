@@ -80,6 +80,7 @@ def _mutant(result: Result, report: Report) -> dict:
             "changed": result.witness.changed,
             "from_tests": result.witness.from_tests,
         }
-    if result.probed:
-        found["inputs_without_effect"] = result.probed
+    if result.swallowed:
+        found["may_be_equivalent"] = True
+        found["swallowed_differences"] = result.swallowed
     return found

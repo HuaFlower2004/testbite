@@ -31,7 +31,8 @@ w.discount(w.Tier.BASIC, 10)
 w.drop_empty([1, 0, 2]), list(w.pairs([1, 2, 3])), w.defaults()
 w.largest([3, 1, 2]), w.shuffled([1, 2, 3])
 w.remember("a"), w.save(MARKER, ""), w.run_command("x"), w.through_a_helper("x")
-w.tail("abc")
+w.tail("abc"), w.excerpt("abc"), w.later(1, 2)
+w.merged({"a": 1}, {"a": 2}), w.merged([1], [2])
 """
 
 RECORD = """
@@ -133,6 +134,14 @@ def probe(search: WitnessSearch, box: Box, tmp_path: Path, function: str, old: s
         ),
         ("discount", "* 0.8", "* 1.8", "discount(Tier.GOLD, 10)", "returns 8.0", "returns 18.0"),
         ("largest", "best = item\n", "best = 0\n", "largest([1, 2])", "returns 2", "returns 0"),
+        (
+            "merged",
+            "and",
+            "or",
+            "merged(Counter({'a': 1}), [2])",
+            "returns [2]",
+            "raises TypeError: unsupported operand type(s) for +: 'Counter' and 'list'",
+        ),
     ],
 )
 def test_finds_an_input_that_no_test_uses(
@@ -221,16 +230,29 @@ def test_prefers_a_call_that_a_test_already_makes(
     assert result.witness == Witness(call, original, changed, from_tests=True, test="test_it")
 
 
-def test_counts_the_inputs_that_make_no_difference(search, box, tmp_path):
-    result = probe(search, box, tmp_path, "largest", "item > best", "item >= best")
+@pytest.mark.parametrize(
+    ("function", "old", "new"),
+    [("largest", "item > best", "item >= best"), ("later", "a > b", "a >= b")],
+)
+def test_notes_when_a_difference_never_gets_out(search, box, tmp_path, function, old, new):
+    result = probe(search, box, tmp_path, function, old, new)
     assert result.witness is None
-    assert result.probed >= 50
+    assert result.swallowed >= 2
 
 
-def test_inputs_that_never_reach_the_change_prove_nothing(search, box, tmp_path):
-    result = probe(search, box, tmp_path, "tail", "[-100:]", "[-101:]")
-    assert result.witness is None  # no argument of the search is that long
-    assert result.probed == 0
+@pytest.mark.parametrize(
+    ("function", "old", "new"),
+    [
+        ("tail", "[-100:]", "[-101:]"),  # never runs, since no argument of the search is that long
+        ("excerpt", "[:500]", "[:501]"),  # always runs, but the text is the same every time
+        ("excerpt", "* 2 > 900", "* 3 > 900"),  # another number, but the same decision
+    ],
+)
+def test_draws_no_conclusion_from_inputs_that_say_nothing(
+    search, box, tmp_path, function, old, new
+):
+    result = probe(search, box, tmp_path, function, old, new)
+    assert (result.witness, result.swallowed) == (None, 0)
 
 
 @pytest.mark.parametrize(
@@ -245,6 +267,6 @@ def test_inputs_that_never_reach_the_change_prove_nothing(search, box, tmp_path)
 )
 def test_leaves_functions_with_side_effects_alone(search, box, tmp_path, function, old, new):
     result = probe(search, box, tmp_path, function, old, new)
-    assert (result.witness, result.probed) == (None, 0)
+    assert (result.witness, result.swallowed) == (None, 0)
     assert not (box.root / "marker").exists()
     assert list(tmp_path.iterdir()) == []  # nothing of the search itself stays behind either
