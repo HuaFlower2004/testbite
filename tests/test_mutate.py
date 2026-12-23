@@ -316,6 +316,8 @@ def test_very_long_chains_do_not_hit_the_recursion_limit() -> None:
         ("const x = !a;", ["equality: !a -> a"]),
         ("if (a) b.run();", ["branch-off: a -> false", "branch-on: a -> true"]),
         ("return a.b;", ["return: a.b -> undefined"]),
+        ("return -1;", ["constant: 1 -> 2"]),
+        ("module.exports = { a };", []),
         ("await a.save();", ["await: await a.save() -> a.save()", "remove: await a.save(); -> "]),
         ("const x = a.trim();", ["unwrap: a.trim() -> a"]),
         ("const x = Math.max(a, b);", ["function: max -> min"]),

@@ -51,7 +51,7 @@ class Finished:
 
 
 def run(
-    command: Sequence[str | Path],
+    command: str | Sequence[str | Path],
     *,
     cwd: Path,
     env: Mapping[str, str],
@@ -63,12 +63,14 @@ def run(
 ) -> Finished:
     """Run to the end, to the timeout or to cancellation, then kill whatever is left of the tree.
 
+    A command in one piece is a Windows command line whose quoting has to stay as it is.
     `stalled` is asked regularly and ends the run like a timeout does.
     """
+    words = command if isinstance(command, str) else [str(part) for part in command]
     # A file instead of a pipe: a grandchild that survives would keep a pipe open and block us.
     with tempfile.TemporaryFile(dir=scratch) as sink:
         started = time.monotonic()
-        tree = _Tree([str(part) for part in command], cwd, dict(env), sink, memory)
+        tree = _Tree(words, cwd, dict(env), sink, memory)
         try:
             code: int | None = None
             while True:
@@ -146,7 +148,7 @@ if sys.platform == "win32":
 
     class _Tree:
         def __init__(
-            self, command: list[str], cwd: Path, env: dict[str, str], sink, memory: int
+            self, command: str | list[str], cwd: Path, env: dict[str, str], sink, memory: int
         ) -> None:
             self.peak_memory = 0
             self._job = _kernel32.CreateJobObjectW(None, None)
@@ -190,7 +192,7 @@ else:
 
     class _Tree:
         def __init__(
-            self, command: list[str], cwd: Path, env: dict[str, str], sink, memory: int
+            self, command: str | list[str], cwd: Path, env: dict[str, str], sink, memory: int
         ) -> None:
             self.peak_memory = 0
             self.process = subprocess.Popen(

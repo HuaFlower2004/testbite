@@ -64,10 +64,9 @@ class CommandRunner(Runner):
 
     def _run(self, box: Box, logs: Path, timeout: float, cancelled: Callable[[], bool]) -> Finished:
         text = " ".join([self.command, *map(_quote, self.extra)])
-        if sys.platform == "win32":
-            shell = [os.environ.get("COMSPEC", "cmd.exe"), "/d", "/s", "/c", text]
-        else:
-            shell = ["/bin/sh", "-c", text]
+        shell: str | list[str] = ["/bin/sh", "-c", text]
+        if sys.platform == "win32":  # /s: strip the outer quotes and leave all the others alone
+            shell = f'"{os.environ.get("COMSPEC", "cmd.exe")}" /d /s /c "{text}"'
         return run(
             shell,
             cwd=self.directory(box),

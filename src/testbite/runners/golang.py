@@ -259,7 +259,7 @@ class GoRunner(Runner):
                     failed.append(name)
         if failed or done.code:
             hung = "panic: test timed out after" in outcome.log
-            crashed = not failed and "panic:" in outcome.log
+            crashed = "panic:" in outcome.log and len(ran) < len(chosen)
             detail = "timeout" if hung else "crash" if crashed else ""
             return Verdict(Status.CAUGHT, tuple(ran), tuple(failed), detail)
         return Verdict(Status.SURVIVED, tuple(ran))

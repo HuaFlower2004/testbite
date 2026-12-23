@@ -31,7 +31,7 @@ def write(root: Path, files: dict[str, str]) -> Path:
     return root
 
 
-def bite(root: Path, *paths: str, observer: Observer | None = None, **options) -> Report:
+def bite(root: Path, /, *paths: str, observer: Observer | None = None, **options) -> Report:
     options.setdefault("python", sys.executable)
     options.setdefault("workers", 2)
     options.setdefault("probe", False)

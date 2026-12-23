@@ -59,10 +59,9 @@ include = ["src", "tests", "README.md", "README.zh-CN.md", "CHANGELOG.md", "LICE
 testpaths = ["tests"]
 addopts = "-ra"
 markers = [
-    "node: needs Node.js and installs vitest and jest into a cache directory (deselected unless --run-node)",
-    "go: needs a Go toolchain (skipped when `go` is not on PATH)",
-    "rust: needs cargo (skipped when `cargo` is not on PATH)",
-    "java: needs a JDK and Maven (skipped when they are not on PATH)",
+    "node: needs Node.js, skipped without it",
+    "npm: installs vitest or jest from the network, skipped unless --run-node is given",
+    "go: needs a Go toolchain, skipped without it",
 ]
 
 [tool.ruff]
@@ -72,7 +71,7 @@ extend-exclude = ["tests/samples", "tests/projects", "evidence/modules"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RET", "PTH", "RUF"]
-per-file-ignores = { "src/testbite/support/*" = ["PTH", "UP"] } # runs on old interpreters, at every start
+per-file-ignores = { "src/testbite/support/*" = ["PTH", "UP", "B905", "SIM905"] } # runs on Python 3.8 as well
 ignore = [
     "RUF001", # the reports use the multiplication sign and arrows on purpose
     "RUF002",

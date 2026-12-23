@@ -1,0 +1,172 @@
+"""Whole runs on JavaScript, TypeScript and Go projects whose surviving mutants are known.
+
+Each expected survivor was checked by hand against the tests of the project.
+"""
+
+from __future__ import annotations
+
+import sys
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+from helpers import bite, copy_project, find, outcomes, snapshot, write
+
+from testbite.engine import Report
+from testbite.model import Status, UserError
+
+
+def places(report: Report, status: Status) -> set[str]:
+    return {
+        f"{Path(r.mutant.path).name}:{r.mutant.line} {r.mutant.operator}"
+        for r in report.having(status)
+    }
+
+
+def toothless(report: Report) -> set[str]:
+    return {t.test.partition("::")[2] for t in report.teeth if t.toothless}
+
+
+@pytest.mark.node
+def test_node_test_runner(tmp_path: Path) -> None:
+    root = copy_project("node-text", tmp_path)
+    before = snapshot(root)
+    report = bite(root, "text.js", every_test=True)
+    assert snapshot(root) == before
+    assert outcomes(report, Status.SURVIVED) == {
+        "1 constant",
+        "2 unwrap",  # equivalent: the filter behind it drops the empty words as well
+        "5 branch-off",
+        "5 boundary",
+        "5 arithmetic",
+        "16 branch-on",
+        "18 constant",
+    }
+    assert outcomes(report, Status.UNREACHED) == {"5 loop", "22 return", "22 string"}
+    assert len(report.having(Status.CAUGHT)) == 14
+    assert report.suites[0].tests == 6
+    assert "slug > is a string" not in toothless(report)  # it notices when nothing is returned
+    kilobytes = find(report, 16, "branch-off")
+    assert set(kilobytes.failed) == {
+        "text.test.js::sizes",
+        "text.test.js::sizes > kilobytes",
+    }
+
+
+@pytest.mark.npm
+def test_vitest(installed: Callable[[str], Path]) -> None:
+    root = installed("vitest-queue")
+    report = bite(root, "src", root=str(root), every_test=True)
+    assert places(report, Status.SURVIVED) == {
+        "backoff.ts:9 branch-off",
+        "backoff.ts:9 boundary",
+        "backoff.ts:12 branch-off",
+        "backoff.ts:13 nullish",
+        "queue.ts:8 constant",
+        "queue.ts:11 return",
+        "queue.ts:17 boundary",
+        "queue.ts:17 loop",
+        "queue.ts:21 equality",  # removes every other job, and only the number of jobs is checked
+        "queue.ts:22 handler",
+        "queue.ts:23 arithmetic",
+        "queue.ts:24 remove",
+        "queue.ts:24 arithmetic",
+    }
+    assert places(report, Status.UNREACHED) == {
+        "backoff.ts:9 constant",
+        "backoff.ts:12 string",
+        "backoff.ts:16 arithmetic",
+    }
+    assert toothless(report) == {"Queue survives a failing handler"}
+    not_awaited = find(report, 19, "await")
+    assert not_awaited.detail == "an error outside of any test"
+
+
+@pytest.mark.npm
+def test_jest(installed: Callable[[str], Path]) -> None:
+    root = installed("jest-store")
+    report = bite(root, "src", root=str(root), every_test=True)
+    assert places(report, Status.SURVIVED) == {
+        "store.js:11 return",
+        "store.js:14 constant",
+        "store.js:19 arithmetic",
+        "store.js:26 equality",
+        "store.js:27 branch-off",
+        "store.js:28 arithmetic",
+    }
+    assert places(report, Status.UNREACHED) == set()
+    assert report.suites[0].runner.startswith("jest ")
+
+
+@pytest.mark.node
+def test_a_script_project_without_a_known_runner(tmp_path: Path) -> None:
+    root = write(tmp_path, {"package.json": "{}", "a.js": "export const f = (x) => x + 1;\n"})
+    with pytest.raises(UserError, match="--cmd"):
+        bite(root, "a.js")
+
+
+@pytest.mark.go
+def test_go(tmp_path: Path) -> None:
+    root = copy_project("go-ledger", tmp_path)
+    before = snapshot(root)
+    report = bite(root, "ledger.go", "money", every_test=True)
+    assert snapshot(root) == before
+    assert places(report, Status.SURVIVED) == {
+        "ledger.go:34 branch-off",
+        "ledger.go:56 remove",  # the failed transfer keeps its first half
+        "ledger.go:57 error",
+        "money.go:8 branch-off",
+        "money.go:8 boundary",
+    }
+    assert places(report, Status.UNREACHED) == {
+        "ledger.go:35 arithmetic",
+        "ledger.go:53 error",
+        "ledger.go:67 remove",
+        "money.go:9 string",
+        "money.go:10 arithmetic",
+    }
+    assert places(report, Status.INVALID) == set()
+    panics = find(report, 42, "boundary")
+    assert panics.detail == "crash"
+    assert (
+        len(panics.failed) == 3
+    )  # each test got its turn, although the first one ends the process
+
+
+@pytest.mark.go
+def test_go_code_that_does_not_compile(tmp_path: Path) -> None:
+    root = write(
+        tmp_path,
+        {
+            "go.mod": "module example.com/x\n\ngo 1.21\n",
+            "x.go": "package x\n\nfunc F() int { return missing }\n",
+            "x_test.go": 'package x\n\nimport "testing"\n\nfunc TestF(t *testing.T) { F() }\n',
+        },
+    )
+    with pytest.raises(UserError, match="undefined: missing"):
+        bite(root, "x.go")
+
+
+@pytest.mark.node
+def test_any_command(tmp_path: Path) -> None:
+    root = copy_project("node-text", tmp_path)
+    report = bite(root, "text.js", command="node --test")
+    (suite,) = report.suites
+    assert not suite.per_test
+    assert suite.teeth == []
+    # Without coverage, lines that never run cannot be told from lines that are not checked.
+    assert len(report.having(Status.SURVIVED)) == 10
+    assert report.having(Status.UNREACHED) == []
+
+
+def test_a_command_that_fails_from_the_start(tmp_path: Path) -> None:
+    root = write(tmp_path, {"app.py": "def f():\n    return 1\n"})
+    with pytest.raises(UserError, match="have to pass before the code is changed, but exit 3 fail"):
+        bite(root, "app.py", command="exit 3")
+
+
+def test_a_command_can_judge_a_language_without_a_runner(tmp_path: Path) -> None:
+    root = write(tmp_path, {"lib.rs": "pub fn f(a: i32) -> i32 { a + 1 }\n"})
+    find_plus = f"""{sys.executable} -c "assert 'a + 1' in open('lib.rs').read()\""""
+    report = bite(root, "lib.rs", command=find_plus)
+    assert outcomes(report, Status.CAUGHT) == {"1 arithmetic"}

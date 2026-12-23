@@ -37,6 +37,8 @@ _TUNING_CALL = re.compile(
     r"(?:^|\.)(?:sleep|setTimeout|setInterval|exit|seed|timeout|namedtuple|TypeVar|getLogger|open)$"
 )
 
+_EXPORT = re.compile(r"(?:module\.)?exports\b|__all__$|__slots__$")
+
 _INERT_CONDITION = re.compile(
     r"__name__|TYPE_CHECKING|import\.meta\.(?:main|vitest)|require\.main|NODE_ENV|__DEV__|\bDEBUG\b|"
     r"version_info|sys\.platform|\bos\.name\b|platform\.system|process\.platform|runtime\.GOOS"
@@ -87,6 +89,11 @@ def is_tuning_name(name: str) -> bool:
 
 def is_tuning_call(callee: str) -> bool:
     return bool(_TUNING_CALL.search(callee))
+
+
+def is_export(target: str) -> bool:
+    """True for names that say what a module offers. Without them its tests do not even load."""
+    return bool(_EXPORT.match(target))
 
 
 def is_inert_condition(condition: str) -> bool:

@@ -91,6 +91,7 @@ _WRAPPERS = {
     "parenthesized_expression",
     "expression_list",
     "unary_operator",
+    "unary_expression",
     "as_expression",
     "satisfies_expression",
     "non_null_expression",

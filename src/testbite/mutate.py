@@ -393,7 +393,7 @@ class Mutator(Walker):
                 self.add("await", outer, outer.named()[0].text, late)
         elif role == "assign":
             target = self.stored_in(inner)
-            if not target:
+            if not target or noise.is_export(target):
                 return
             hint = f"Check `{brief(target)}` afterwards."
         elif self.role(place) == "delete":
@@ -579,8 +579,8 @@ class Mutator(Walker):
             self.add("string", place, keep + empty, "Compare the exact text.")
 
     def on_collection(self, place: Place) -> None:
-        use, _ = self.use(place)
-        if use not in ("return", "assign", "default", "branch"):
+        use, name = self.use(place)
+        if use not in ("return", "assign", "default", "branch") or noise.is_export(name):
             return
         contents = place.get("body") if place.type == "composite_literal" else place  # Go: T{...}
         if contents is None or not contents.named():
