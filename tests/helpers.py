@@ -47,6 +47,12 @@ def verdicts(report: Report) -> dict[str, tuple[Status, tuple[str, ...]]]:
     return {r.mutant.id: (r.status, tuple(sorted(r.failed))) for r in report.results}
 
 
+def silent(report: Report) -> set[str]:
+    """Names of the tests that had all of their chances and never failed, however few there were."""
+    quiet = [t.test for t in report.teeth if t.judged and t.reached and not t.caught]
+    return {name.partition("::")[2] or name for name in quiet}
+
+
 def find(report: Report, line: int, operator: str) -> Result:
     (found,) = [r for r in report.results if (r.mutant.line, r.mutant.operator) == (line, operator)]
     return found

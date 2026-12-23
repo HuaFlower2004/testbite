@@ -19,6 +19,7 @@ export default async function* report(source) {
         fullName: [...names.slice(0, data.nesting), data.name].join(" > "),
         status: data.skip !== undefined || data.todo !== undefined ? "pending" : failed ? "failed" : "passed",
         duration: data.details?.duration_ms ?? 0,
+        location: { line: data.line },
         failureMessages: failed ? [String(error?.cause?.stack ?? error?.cause ?? error)] : [],
       });
     }

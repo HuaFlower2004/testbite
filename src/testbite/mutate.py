@@ -74,10 +74,22 @@ def mutate(path: str, source: bytes, dialect: Dialect) -> list[Mutant]:
                 import_time=scope.import_time,
                 catch=change.catch,
                 statement=statement,
+                definition=_definition(scope.function, dialect),
                 shown=change.shown,
+                scored=change.scored,
             )
         )
     return sorted(mutants, key=lambda m: (m.start, m.end, m.replacement))
+
+
+def _definition(function: Place | None, dialect: Dialect) -> tuple[int, int]:
+    if function is None:
+        return 0, 0
+    outer = [up for up in function.ancestors() if dialect.roles.get(up.type) == "function"]
+    whole = outer[-1] if outer else function
+    if whole.up is not None and whole.up.type == "decorated_definition":
+        whole = whole.up
+    return whole.node.start_point[0] + 1, whole.node.end_point[0] + 1
 
 
 class Mutator(Walker):
@@ -138,17 +150,16 @@ class Mutator(Walker):
         chained = alternative is not None and (
             self.role(alternative) == "if" or any(self.role(p) == "if" for p in alternative.named())
         )
-        # Always taking a guard is caught by any normal call, and only the last condition of a
-        # chain has a side of its own when it is false.
-        if chained or (alternative is None and self.exits(body)):
-            return
+        # Only the last condition of a chain has a side of its own when it is false.
         binds = re.search(r":=|[^=!<>]=[^=>]", text) or "let_condition" in node_types(condition)
-        if not binds:
+        guards = "" if alternative else self.exit_of(body)
+        if not chained and not binds and guards != "throw":
             self.add(
                 "branch-on",
                 condition,
                 self.dialect.always.format(text),
                 f"Add a case where `{brief(text)}` is false and check the result.",
+                scored=not guards,  # any normal call notices when it does not get past a guard
             )
 
     def on_ternary(self, place: Place) -> None:

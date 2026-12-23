@@ -17,20 +17,20 @@ _TOOL = 4  # 0, 1, 2 and 5 are reserved for debuggers, coverage, profilers and o
 class Recorder:
     """Collects executed lines per context: a test, a shared fixture, or "" for imports."""
 
-    def __init__(self, targets, box, on_call=None):
+    def __init__(self, targets, box, test_files=()):
         self.targets = targets
         """Maps the normalized names of source files to their keys in the report."""
         self.box = normalize(box) + os.sep
-        """Everything else below this directory is test code."""
-        self.on_call = on_call
+        self.test_files = {normalize(os.path.join(box, name)) for name in test_files}
+        self.on_call = None
         self.context = ""
         self.lines = {}
         self.calls = {}
-        """Per context, the source files with a function that test code called itself."""
+        """Per context, the functions that test code called itself, as (key, first line)."""
         self.stream = None
         """When set, each new line is written at once: a forked child never runs exit hooks."""
         self._keys = {}
-        self._is_test = {}
+        self._kinds = {}
 
     def key_for(self, filename):
         """The report key of a code object's file, or None when it is not traced."""
@@ -57,20 +57,26 @@ class Recorder:
     def record_call(self, key, frame):
         """Note a call that comes straight from a test. True when there is no more to learn."""
         known = self.calls.setdefault(self.context, set())
-        if key in known or frame.f_code.co_name == "<module>":
+        function = key, frame.f_code.co_firstlineno
+        if function in known or frame.f_code.co_name == "<module>":
             return True
         caller = frame.f_back
         while caller is not None:
-            filename = caller.f_code.co_filename
-            if self.key_for(filename) is not None:
-                return False  # called by other source code, but the next call may be direct
-            if filename not in self._is_test:
-                self._is_test[filename] = normalize(filename).startswith(self.box)
-            if self._is_test[filename]:
-                known.add(key)
+            kind = self._kind_of(caller.f_code.co_filename)
+            if kind == "source":
+                return False  # but the next call may be direct
+            if kind == "test":
+                known.add(function)
                 return True
             caller = caller.f_back  # a library in between, such as an event loop or a test client
         return False
+
+    def _kind_of(self, filename):
+        if filename not in self._kinds:
+            path = normalize(filename)
+            inside = "source" if path.startswith(self.box) else "library"
+            self._kinds[filename] = "test" if path in self.test_files else inside
+        return self._kinds[filename]
 
     def start(self):
         if HAS_MONITORING:

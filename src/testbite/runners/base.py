@@ -54,11 +54,19 @@ class Selection:
     """Tests that only load the changed file. They run last and only while the mutant survives,
     because a cached value can hide that a test depends on a line it did not execute itself."""
     unproven: frozenset[str] = frozenset()
-    """Tests that have not caught anything yet, and that run even after another one has failed."""
+    """Tests that still have to show that they can fail. They run even after another one has."""
 
     @property
     def everything(self) -> tuple[str, ...]:
         return self.reaching + self.confirming
+
+    def without(self, tests: tuple[str, ...]) -> Selection:
+        """What is left to run after some tests have had their turn."""
+        return Selection(
+            tuple(name for name in self.reaching if name not in tests),
+            tuple(name for name in self.confirming if name not in tests),
+            self.unproven.difference(tests),
+        )
 
 
 @dataclass(frozen=True)
@@ -82,6 +90,8 @@ class Runner(ABC):
     max_workers = 8
     only: frozenset[str] = frozenset()
     """When filled, the only test files that get to judge."""
+    test_files: frozenset[str] = frozenset()
+    """All tests of the project and what supports them, such as conftest.py."""
     probes = False
     """Whether `probe` will be asked, so that the baseline run can prepare for it."""
 

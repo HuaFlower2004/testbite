@@ -19,8 +19,9 @@ def pytest_collection_modifyitems(config, items):
     if selected is not None:
         config.hook.pytest_deselected(items=[i for i in items if i.nodeid not in selected])
         items[:] = [i for i in items if i.nodeid in selected]
-        # Tests that execute the changed line go first. The rest only confirm that it survives.
-        items.sort(key=lambda item: item.nodeid not in session_log.reaching)
+        # The tests that are most likely to fail are named first.
+        position = {test: i for i, test in enumerate(session_log.spec["tests"])}
+        items.sort(key=lambda item: position[item.nodeid])
     if session_log.spec["reverse"]:
         items.reverse()
     session_log.emit("collected", n=len(items))
@@ -42,7 +43,8 @@ def pytest_runtest_protocol(item, nextitem):
     if not session_log.wants(item.nodeid):
         return True
     _reports[item.nodeid] = []
-    session_log.begin(item.nodeid, str(getattr(item, "path", None) or item.fspath))
+    path = str(getattr(item, "path", None) or item.fspath)
+    session_log.begin(item.nodeid, path, (item.location[1] or 0) + 1)
     return None
 
 

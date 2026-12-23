@@ -1,8 +1,8 @@
-"""Which tests get to judge a mutant, and what each test has achieved so far."""
+"""Which tests get to judge a mutant, in which order, and what each test has achieved so far."""
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 
 from testbite.model import Mutant, Result, Status, Teeth
@@ -12,6 +12,13 @@ _CONFIRMING_SECONDS = 5.0
 """How much extra test time a survivor may cost to make sure that it is one."""
 _SLOW_TEST = 1.0
 """A test slower than this does not run again after another test has caught the mutant."""
+_CROWD = 30
+"""Code that more tests than this run through is infrastructure to them, not what they test."""
+_SHORTCUT_SECONDS = 1.5
+"""From this much test time on it pays to try a few promising tests first."""
+_PROMISING = 8
+ENOUGH_CHANCES = 40
+"""A test that has let this many changes pass is not going to notice the next one either."""
 
 
 class Reach:
@@ -30,9 +37,19 @@ class Reach:
         self.order = {name: i for i, name in enumerate(first.tests)}
         self.duration = {name: test.duration for name, test in first.tests.items()}
         self.files = {name: test.file for name, test in first.tests.items()}
+        self.calls: dict[str, dict[str, set[int] | None]] = defaultdict(dict)
+        """Per test, what it calls itself. See `TestInfo.calls`."""
         self.imported: dict[str, set[int]] = defaultdict(set)
         self.together: set[str] = set()
         """Test files whose tests depend on each other and have to run as a whole."""
+        self.asked: set[str] | None = None
+        """The tests that were changed or named, when there are any: their teeth are in question."""
+        self.patient = False
+        """Whether every test gets to run against every mutant it reaches."""
+        self._breadth: Counter[str] = Counter()
+        """How many lines each test executes. A narrow test is about those lines."""
+        self._catches: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
+        """Per function, how many of its mutants each test has caught."""
         self._by_line: dict[tuple[str, int], set[str]] = defaultdict(set)
         self._by_file: dict[str, set[str]] = defaultdict(set)
         for run in runs:
@@ -45,8 +62,12 @@ class Reach:
             for name, test in run.tests.items():
                 if name not in self.order:
                     continue
+                for path, starts in test.calls.items():
+                    known = self.calls[name].get(path) or set()
+                    self.calls[name][path] = None if starts is None else known | starts
                 for path, lines in test.lines.items():
                     self._by_file[path].add(name)
+                    self._breadth[name] += len(lines)
                     for line in lines:
                         self._by_line[path, line].add(name)
 
@@ -80,7 +101,44 @@ class Reach:
             self.imported.get(mutant.path, ())
         )
 
-    def select(self, mutant: Mutant, unproven: set[str], patient: bool = False) -> Selection | None:
+    def chances(self, mutant: Mutant) -> set[str]:
+        """The tests about which this mutant can say something when they do not notice it.
+
+        Usually a test has to call the changed function itself. One that only gets there through
+        other code may have good reasons not to look at the details.
+        """
+        direct = self.tests_on(mutant)
+        if self.asked is not None:
+            direct &= self.asked
+        if self.patient:
+            return direct
+        if self.asked is None and len(direct) > _CROWD:
+            return set()
+        return {name for name in direct if self._calls_into(name, mutant)}
+
+    def _calls_into(self, name: str, mutant: Mutant) -> bool:
+        if mutant.path not in self.calls[name]:
+            return False
+        starts, (first, last) = self.calls[name][mutant.path], mutant.definition
+        return starts is None or not last or any(first <= line <= last for line in starts)
+
+    def learn(self, result: Result) -> None:
+        self._catches[result.mutant.path, result.mutant.function].update(result.failed)
+
+    def shortcut(self, mutant: Mutant, selection: Selection) -> Selection | None:
+        """A few tests that will probably settle the matter, when running all of them takes long."""
+        judges = selection.reaching
+        if sum(self.duration[name] for name in judges) < _SHORTCUT_SECONDS or self.together:
+            return None
+        catches = self._catches[mutant.path, mutant.function]
+        promising = sorted(judges, key=lambda name: (-catches[name], self._breadth[name]))
+        chosen = dict.fromkeys(promising[:_PROMISING])
+        chosen |= dict.fromkeys(name for name in judges if name in selection.unproven)
+        if len(chosen) > len(judges) / 2:
+            return None
+        return Selection(tuple(chosen), unproven=selection.unproven)
+
+    def select(self, mutant: Mutant, unproven: set[str]) -> Selection | None:
         """The judges for a mutant, or None when no test executes its line.
 
         Unproven tests run even after another test has caught the mutant, unless they are slow and
@@ -110,7 +168,11 @@ class Reach:
         return Selection(
             tuple(sorted(reaching, key=self.order.__getitem__)),
             tuple(sorted(confirming, key=self.order.__getitem__)),
-            frozenset(n for n in direct & unproven if patient or self.duration[n] <= _SLOW_TEST),
+            frozenset(
+                name
+                for name in self.chances(mutant) & unproven
+                if self.patient or self.duration[name] <= _SLOW_TEST
+            ),
         )
 
     def _loading(self, path: str) -> set[str]:
@@ -136,7 +198,7 @@ def judge_tests(
     ran: dict[str, set[str]] = defaultdict(set)
     caught: dict[str, set[str]] = defaultdict(set)
     for mutant in mutants:
-        for name in reach.tests_on(mutant):
+        for name in reach.chances(mutant):
             chances[name].add(mutant.id)
     for result in results:
         if result.status is Status.INVALID:
@@ -153,7 +215,9 @@ def judge_tests(
             # Whoever notices a change depends on it, also when no executed line says so.
             reached=len((ran[name] & chances[name]) | caught[name]),
             caught=len(caught[name]),
-            judged=chances[name] <= ran[name],
+            judged=bool(caught[name])
+            or chances[name] <= ran[name]
+            or len(ran[name]) >= ENOUGH_CHANCES,
         )
         for name in names
     ]

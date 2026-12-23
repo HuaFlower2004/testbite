@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from helpers import bite, commit_all, find, outcomes, verdicts, write
+from helpers import bite, commit_all, find, outcomes, silent, verdicts, write
 
 from testbite.engine import Engine, Observer, Options
 from testbite.model import Status, UserError
@@ -60,12 +60,24 @@ def test_only_changed_lines_are_broken(project: Path) -> None:
 def test_changed_tests_are_asked_what_they_notice(project: Path) -> None:
     commit_all(project)
     path = project / "tests/test_names.py"
-    path.write_text(path.read_text() + "\n")
+    path.write_text(path.read_text().replace('short("ab")', 'short("abc")').replace("True", "1"))
     report = bite(project)
     assert report.scope == "the code that 1 changed test file calls"
     assert {r.mutant.path for r in report.results} == {"app/names.py"}
     assert outcomes(report, Status.SURVIVED) == {"2 constant"}
     assert report.suites[0].idle_tests == ["tests/test_names.py::test_nothing"]
+
+
+def test_a_new_test_in_an_old_file_is_asked_alone(project: Path) -> None:
+    commit_all(project)
+    path = project / "tests/test_prices.py"
+    path.write_text(
+        path.read_text() + "\n\ndef test_new():\n    from app.names import short\n    short('ab')\n"
+    )
+    report = bite(project)
+    assert {r.mutant.path for r in report.results} == {"app/names.py"}
+    assert [t.test for t in report.teeth] == ["tests/test_prices.py::test_new"]
+    assert silent(report) == {"test_new"}
 
 
 def test_named_tests_are_the_only_judges(project: Path) -> None:
@@ -146,7 +158,7 @@ def test_unittest_suites(tmp_path: Path) -> None:
     assert report.suites[0].runner.startswith("unittest, Python 3.")
     (result,) = report.having(Status.CAUGHT)
     assert set(result.failed) == {"test_app.Prices.test_net", "test_app.Prices.test_many"}
-    assert [t.test for t in report.teeth if t.toothless] == ["test_app.Prices.test_blind"]
+    assert silent(report) == {"test_app.Prices.test_blind"}
 
 
 def _without_pytest(folder: Path) -> Path:
@@ -205,9 +217,9 @@ def test_code_that_runs_in_another_process(tmp_path: Path) -> None:
             """,
         },
     )
-    report = bite(root, "tool.py")
+    report = bite(root, "tool.py", every_test=True)
     assert outcomes(report, Status.CAUGHT) == {"4 arithmetic"}
-    assert [t.test for t in report.teeth if t.toothless] == ["test_tool.py::test_blind"]
+    assert silent(report) == {"test_blind"}
 
 
 def test_paths_with_spaces_and_other_alphabets(tmp_path: Path) -> None:
@@ -228,12 +240,69 @@ def test_paths_with_spaces_and_other_alphabets(tmp_path: Path) -> None:
     assert result.failed == ("test_预算.py::test_价格",)
 
 
+def test_a_test_about_the_other_side_of_a_guard_has_teeth(tmp_path: Path) -> None:
+    root = write(
+        tmp_path,
+        {
+            "app.py": """
+                def pick(ready, name):
+                    if ready:
+                        return name
+                    return None
+            """,
+            "test_app.py": """
+                from app import pick
+
+                def test_ready():
+                    assert pick(True, "a") == "a"
+
+                def test_not_ready():
+                    assert pick(False, "a") is None
+
+                def test_nothing():
+                    pick(False, "a")
+            """,
+        },
+    )
+    report = bite(root, "app.py")
+    # The only scored mutant cannot fail test_not_ready, so it is asked about `if True:` as well.
+    assert {r.mutant.operator for r in report.results} == {"branch-off"}
+    assert silent(report) == {"test_nothing"}
+
+
+def test_a_changed_test_may_be_about_unchanged_lines(tmp_path: Path) -> None:
+    source = """
+        def shipping(weight, express):
+            cost = 5 + weight
+            if express:
+                cost = cost * 2
+            return cost
+    """
+    tests = """
+        from app import shipping
+
+        def test_normal():
+            assert shipping(3, False) == 8
+
+        def test_express():
+            shipping(3, True)
+    """
+    root = write(tmp_path, {"app.py": source, "test_app.py": ""})
+    commit_all(root)
+    write(root, {"app.py": source.replace("cost * 2", "cost * 3"), "test_app.py": tests})
+    report = bite(root)
+    assert outcomes(report, Status.SURVIVED) == {"4 arithmetic"}
+    # test_normal never runs the changed line, but it has teeth for the rest of the function.
+    assert silent(report) == {"test_express"}
+
+
 def test_a_mutant_that_does_not_compile_is_reported_as_such(project: Path) -> None:
     class Clumsy(Engine):
         def _mutants(self, sources, files):
             from dataclasses import replace
 
-            return [replace(m, replacement="*/ (") for m in super()._mutants(sources, files)][:1]
+            chosen, _ = super()._mutants(sources, files)
+            return [replace(chosen[0], replacement="*/ (")], []
 
     options = Options(start=project, paths=("app/prices.py",), python=sys.executable, probe=False)
     report = Clumsy(options).run()

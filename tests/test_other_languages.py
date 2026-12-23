@@ -11,7 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from helpers import bite, copy_project, find, outcomes, snapshot, write
+from helpers import bite, commit_all, copy_project, find, outcomes, snapshot, write
 
 from testbite.engine import Report
 from testbite.model import Status, UserError
@@ -53,6 +53,17 @@ def test_node_test_runner(tmp_path: Path) -> None:
         "text.test.js::sizes",
         "text.test.js::sizes > kilobytes",
     }
+
+
+@pytest.mark.node
+def test_changed_javascript_tests_are_asked_alone(tmp_path: Path) -> None:
+    root = copy_project("node-text", tmp_path)
+    commit_all(root)
+    path = root / "text.test.js"
+    path.write_text(path.read_text().replace('"AL"', '"A" + "L"'))
+    report = bite(root)
+    assert {r.mutant.line for r in report.results} == {11}  # only what `initials` calls
+    assert [t.test for t in report.teeth] == ["text.test.js::initials"]
 
 
 @pytest.mark.npm
@@ -133,6 +144,20 @@ def test_go(tmp_path: Path) -> None:
     assert (
         len(panics.failed) == 3
     )  # each test got its turn, although the first one ends the process
+
+
+@pytest.mark.go
+def test_changed_go_tests_are_asked_alone(tmp_path: Path) -> None:
+    root = copy_project("go-ledger", tmp_path)
+    commit_all(root)
+    path = root / "ledger_test.go"
+    path.write_text(
+        path.read_text().replace('l.Transfer("a", "b", 50)\n}', 'l.Transfer("a", "b", 51)\n}')
+    )
+    report = bite(root)
+    assert [t.test for t in report.teeth] == ["ledger_test.go::TestTransferRuns"]
+    functions = {r.mutant.function for r in report.results}
+    assert "Ledger.Transfer" in functions and "Ledger.Statement" not in functions
 
 
 @pytest.mark.go

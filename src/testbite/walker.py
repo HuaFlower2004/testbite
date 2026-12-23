@@ -99,6 +99,7 @@ _WRAPPERS = {
 
 _TEXT_FUNCTIONS = {"str", "repr", "join", "format", "String", "toString", "Sprintf", "chr"}
 _TEXT_TYPES = {"string", "String", "str", "&str"}
+_ENDS_THE_PROGRAM = re.compile(r"^panic$|(?:^|\.)_?[eE]xit$")
 _GO_ERROR_CHECK = re.compile(r"\w*[eE]rr\w*\s*!=\s*nil")
 
 
@@ -113,6 +114,7 @@ class Change:
     text: str
     catch: str
     shown: str | None = None
+    scored: bool = True
 
 
 @dataclass(frozen=True)
@@ -170,9 +172,16 @@ class Walker:
                     stack.append((child, inner if child.field == "body" else head, statement))
 
     def add(
-        self, operator: str, place: Place, text: str, catch: str, shown: str | None = None
+        self,
+        operator: str,
+        place: Place,
+        text: str,
+        catch: str,
+        shown: str | None = None,
+        scored: bool = True,
     ) -> None:
-        self.found.append(Change(operator, place, place.start, place.end, text, catch, shown))
+        change = Change(operator, place, place.start, place.end, text, catch, shown, scored)
+        self.found.append(change)
 
     def role(self, place: Place) -> str | None:
         return self.dialect.roles.get(place.type)
@@ -246,18 +255,16 @@ class Walker:
 
     # Branches
 
-    def exits(self, body: Place) -> bool:
-        """True when control never leaves the block through its end."""
+    def exit_of(self, body: Place) -> str:
+        """How control leaves a block: "return", "throw", ... or "" when it runs to the end."""
         last = (statements(body) or [body])[-1]
-        leaves = ("return", "throw", "break", "continue")
-        if self.role(last) in leaves:
-            return True
         inner = last.first()
-        if self.role(last) != "statement" or inner is None:
-            return False
-        if self.role(inner) == "call":
-            return bool(re.search(r"^panic$|(?:^|\.)_?[eE]xit$", callee(inner)))
-        return self.role(inner) in leaves
+        if self.role(last) == "statement" and inner is not None:
+            last = inner
+        if self.role(last) == "call" and _ENDS_THE_PROGRAM.search(callee(last)):
+            return "throw"
+        role = self.role(last)
+        return role if role in ("return", "throw", "break", "continue") else ""
 
     def can_force(self, branch: Place) -> bool:
         """False when the body needs names that the condition binds, or for a Go error check.
@@ -270,7 +277,7 @@ class Walker:
             return False
         if "let_condition" in node_types(condition):
             return False
-        return not (self.is_error_check(condition) and self.exits(body))
+        return not (self.is_error_check(condition) and self.exit_of(body))
 
     def is_error_check(self, condition: Place) -> bool:
         return self.dialect.name == "go" and bool(_GO_ERROR_CHECK.fullmatch(condition.text))

@@ -63,8 +63,8 @@ class Session:
             return test in self.unproven and test in self.reaching
         return True
 
-    def begin(self, test, filename):
-        self.emit("start", t=test, f=self.relative(filename))
+    def begin(self, test, filename, line):
+        self.emit("start", t=test, f=self.relative(filename), l=line)
         os.environ["TESTBITE_TEST"] = test
         self.allow(self.spec["limits"].get(test, self.spec["default_limit"]))
         if self.recorder is not None:
@@ -97,7 +97,8 @@ class Session:
         from testbite_trace import Recorder
 
         if self.spec["trace"]:
-            self.recorder = Recorder(self.spec["trace"], self.spec["box"])
+            box, tests = self.spec["box"], self.spec["test_files"]
+            self.recorder = Recorder(self.spec["trace"], box, tests)
             if self.spec["examples"]:
                 from testbite_calls import CallLog
 
@@ -113,8 +114,11 @@ class Session:
             self.recorder.stop()
             for context, files in self.recorder.lines.items():
                 self.emit("lines", c=context, f={k: sorted(v) for k, v in files.items()})
-            for context, keys in self.recorder.calls.items():
-                self.emit("calls", c=context, f=sorted(keys))
+            for context, calls in self.recorder.calls.items():
+                files = {}
+                for key, line in sorted(calls):
+                    files.setdefault(key, []).append(line)
+                self.emit("calls", c=context, f=files)
             for test, contexts in shared.items():
                 self.emit("shares", t=test, c=contexts)
             if self.recorder.on_call is not None:

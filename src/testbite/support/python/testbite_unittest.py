@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import sys
 import time
 import traceback
@@ -24,7 +25,7 @@ class Result(unittest.TestResult):
     def startTest(self, test):
         super().startTest(test)
         self._outcome, self._message, self._started = "passed", "", time.perf_counter()
-        session_log.begin(test.id(), source_file(test))
+        session_log.begin(test.id(), source_file(test), first_line(test))
 
     def stopTest(self, test):
         super().stopTest(test)
@@ -96,6 +97,11 @@ def shared_key(test):
     return "class " + unittest.util.strclass(test.__class__)
 
 
+def first_line(test):
+    method = inspect.unwrap(getattr(type(test), test._testMethodName, None))
+    return getattr(getattr(method, "__code__", None), "co_firstlineno", 0)
+
+
 def source_file(test):
     return getattr(sys.modules.get(type(test).__module__), "__file__", None) or ""
 
@@ -116,7 +122,8 @@ def main():
         tests = [t for t in tests if session_log.relative(source_file(t)) in only]
     if session_log.selected is not None:
         tests = [t for t in tests if t.id() in session_log.selected]
-        tests.sort(key=lambda t: t.id() not in session_log.reaching)
+        position = {test: i for i, test in enumerate(session_log.spec["tests"])}
+        tests.sort(key=lambda t: position[t.id()])
     if session_log.spec["reverse"]:
         tests.reverse()
     session_log.emit("collected", n=len(tests))

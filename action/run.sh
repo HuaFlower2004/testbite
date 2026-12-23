@@ -2,7 +2,9 @@
 # The step of the GitHub Action: run testbite, show the result, and pass its verdict on.
 set -uo pipefail
 
-report="$(mktemp -d)/report.md"
+folder="$(mktemp -d)"
+trap 'rm -rf "$folder"' EXIT
+report="$folder/report.md"
 base="${INPUT_BASE:-}"
 if [ -z "$base" ] && [ -n "${GITHUB_BASE_REF:-}" ]; then
   base="origin/$GITHUB_BASE_REF"

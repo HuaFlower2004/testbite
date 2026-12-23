@@ -20,8 +20,8 @@ _DEFAULT_BRANCHES = ("origin/HEAD", "origin/main", "origin/master", "main", "mas
 class Scope:
     files: dict[str, set[int] | None] = field(default_factory=dict)
     """Source files to mutate, with the lines that count. None stands for the whole file."""
-    tests: set[str] = field(default_factory=set)
-    """Test files that were changed or named."""
+    tests: dict[str, set[int] | None] = field(default_factory=dict)
+    """Test files that were changed or named, with the lines that changed or None for all."""
     judges_only: bool = False
     """True when the named test files are the only ones that get to judge."""
     follow_tests: bool = False
@@ -62,7 +62,7 @@ def from_paths(root: Path, start: Path, paths: Iterable[str]) -> Scope:
         found = _files_below(root, name) if path.is_dir() else [name]
         if path.is_file() and dialect_for(name) is None:
             raise UserError(f"{given} is not in a language that testbite can change.")
-        scope.tests.update(f for f in found if noise.looks_like_test_module(f))
+        scope.tests.update((f, None) for f in found if noise.looks_like_test_module(f))
         named = path.is_file()
         scope.files.update((f, None) for f in found if _is_target(f) or (named and _is_source(f)))
     if not scope.files and not scope.tests:
@@ -175,22 +175,30 @@ def _diff(root: Path, commit: str) -> str:
 
 def _parse_diff(diff: str) -> Scope:
     scope = Scope()
-    path, inside = "", 0
+    path, number, inside = "", 0, 0
     for line in diff.split("\n"):
+        is_test = noise.looks_like_test_module(path) and dialect_for(path) is not None
         if inside:  # an added line may look like a header, such as "+++ i" for "++ i"
             inside -= not line.startswith("\\")  # "\ No newline at end of file"
+            if line.startswith("+"):
+                if line[1:].strip():
+                    _add_line(scope.tests if is_test else scope.files, path, number)
+                number += 1
         elif line.startswith("+++ "):
             path = _unquoted(line[4:].rstrip("\t\r")).removeprefix("b/")
-            if noise.looks_like_test_module(path) and dialect_for(path):
-                scope.tests.add(path)
         elif hunk := _HUNK.match(line):
-            removed, start, added = (int(n) if n else 1 for n in hunk.groups())
+            removed, number, added = (int(n) if n else 1 for n in hunk.groups())
             inside = removed + added
-            if added and _is_target(path):
-                lines = scope.files.setdefault(path, set())
-                assert lines is not None
-                lines.update(range(start, start + added))
+            if is_test and not added:  # a test that has only lost its assertion has changed too
+                _add_line(scope.tests, path, number)
+    scope.files = {path: lines for path, lines in scope.files.items() if _is_target(path)}
     return scope
+
+
+def _add_line(files: dict[str, set[int] | None], path: str, number: int) -> None:
+    known = files.setdefault(path, set())
+    assert known is not None
+    known.add(number)
 
 
 def _unquoted(path: str) -> str:
@@ -206,7 +214,7 @@ def _with_untracked(root: Path, scope: Scope) -> Scope:
         new += git(root, "ls-files", "-z", "--cached") or ""
     for path in filter(None, new.split("\0")):
         if noise.looks_like_test_module(path) and dialect_for(path):
-            scope.tests.add(path)
+            scope.tests[path] = None
         elif _is_target(path) and (root / path).is_file():
             count = (root / path).read_bytes().count(b"\n") + 1
             scope.files[path] = set(range(1, count + 1))

@@ -15,10 +15,11 @@ from testbite.mutate import mutate
 SAMPLES = Path(__file__).parent / "samples"
 
 
-def mutants(code: str, name: str = "m.py") -> list[Mutant]:
+def mutants(code: str, name: str = "m.py", scored: bool = True) -> list[Mutant]:
     dialect = dialect_for(name)
     assert dialect is not None
-    return mutate(name, textwrap.dedent(code).strip("\n").encode(), dialect)
+    found = mutate(name, textwrap.dedent(code).strip("\n").encode(), dialect)
+    return [m for m in found if m.scored is scored]
 
 
 def described(code: str, name: str = "m.py") -> list[str]:
@@ -109,6 +110,19 @@ def test_a_guard_is_only_switched_off() -> None:
         return b.c
     """)
     assert described(code) == ["branch-off: a is None -> False", "return: b.c -> None"]
+
+
+def test_the_other_side_of_a_guard_only_serves_to_question_tests() -> None:
+    code = """
+        def f(a):
+            if a:
+                return 1
+            return g(a)
+    """
+    (other,) = mutants(code, scored=False)
+    assert (other.operator, other.replacement) == ("branch-on", "True")
+    # Even a test without any assertion fails when the function always raises.
+    assert mutants(code.replace("return 1", "raise ValueError"), scored=False) == []
 
 
 def test_only_the_last_condition_of_a_chain_is_forced_on() -> None:

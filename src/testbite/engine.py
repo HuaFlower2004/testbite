@@ -3,25 +3,25 @@
 from __future__ import annotations
 
 import os
-import queue
 import shlex
 import threading
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from testbite import noise
 from testbite import scope as scopes
+from testbite.changed import changed_tests
 from testbite.detect import Detector
 from testbite.dialects import dialect_for
+from testbite.judging import Judges
 from testbite.model import Mutant, Result, Status, Teeth, UserError
 from testbite.mutate import mutate
 from testbite.process import Cancelled
 from testbite.reach import Reach, judge_tests
-from testbite.runners.base import Baseline, Runner, Selection, Verdict
-from testbite.schedule import Schedule
+from testbite.runners.base import Baseline, Runner, Selection
 from testbite.workspace import Box, Workspace
 
 IGNORE_MARK = b"testbite: ignore"
@@ -128,6 +128,8 @@ class Observer:
 
     def result(self, result: Result, done: int, total: int, seconds_left: float) -> None: ...
 
+    def questioning(self, tests: int) -> None: ...
+
     def notice(self, text: str) -> None: ...
 
 
@@ -136,7 +138,7 @@ class _Part:
     """The share of the scope that one runner is responsible for."""
 
     files: dict[str, set[int] | None] = field(default_factory=dict)
-    tests: set[str] = field(default_factory=set)
+    tests: dict[str, set[int] | None] = field(default_factory=dict)
 
     @property
     def follows_tests(self) -> bool:
@@ -219,9 +221,11 @@ class Engine:
         parts: dict[Runner, _Part] = {}
         for path, lines in sorted(scope.files.items()):
             parts.setdefault(detector.runner_for(path), _Part()).files[path] = lines
-        for path in sorted(scope.tests):
-            parts.setdefault(detector.runner_for(path), _Part()).tests.add(path)
+        for path, lines in sorted(scope.tests.items()):
+            parts.setdefault(detector.runner_for(path), _Part()).tests[path] = lines
+        tests = frozenset(path for path in space.inventory.files if noise.is_test_file(path))
         for runner, part in parts.items():
+            runner.test_files = tests
             runner.probes = self.options.probe
             if scope.judges_only:
                 runner.only = frozenset(part.tests)
@@ -233,18 +237,19 @@ class Engine:
         box = space.box(0)
         files = part.files or self._followable(space, runner)
         reach, first = self._baseline(report, runner, space, files)
+        reach.patient = self.options.every_test
+        asked = changed_tests(
+            first.tests.values(), part.tests, lambda path: (box.root / path).read_bytes()
+        )
+        if part.tests:
+            reach.asked = asked
         if part.follows_tests:
-            called = {
-                path
-                for name, test in first.tests.items()
-                if test.file in part.tests
-                for path in test.calls
-            }
+            called = {path for name in asked for path in reach.calls[name]}
             files = {path: None for path in files if path in called}
         report.sources.update((path, (box.root / path).read_bytes()) for path in files)
-        mutants = self._mutants(report.sources, files)
+        mutants, others = self._mutants(report.sources, files)
         if part.follows_tests:
-            mutants = _in_called_functions(mutants, reach, part.tests)
+            mutants = _in_called_functions(mutants, reach, asked)
         if self.options.only:
             mutants = [m for m in mutants if m.id in self.options.only]
 
@@ -262,16 +267,55 @@ class Engine:
                 pending.append(mutant)
         for i, result in enumerate(suite.results, 1):
             self.observer.result(result, i, len(mutants), 0)
-        if pending:
-            self._judge_all(suite, space, runner, reach, report.sources, pending)
-        judged = {result.mutant.id for result in suite.results}
-        suite.results += [Result(m, Status.SKIPPED) for m in mutants if m.id not in judged]
+        judges = Judges(
+            space,
+            runner,
+            reach,
+            report.sources,
+            workers=self.options.workers or default_workers(),
+            probe=self.options.probe,
+            stop=self._stop,
+            out_of_time=self._out_of_time,
+        )
+        try:
+            if pending:
+                self._judge(suite, judges, pending)
+            if runner.per_test and not self.options.only:
+                wanted = [name for name in reach.order if not part.tests or name in asked]
+                self._judge_tests(suite, judges, reach, wanted, mutants, others)
+                if part.follows_tests:
+                    suite.idle_tests = [name for name in wanted if not reach.calls[name]]
+        finally:
+            judged = {result.mutant.id for result in suite.results}
+            suite.results += [Result(m, Status.SKIPPED) for m in mutants if m.id not in judged]
 
-        if runner.per_test:
-            wanted = [n for n in reach.order if not part.tests or reach.files[n] in part.tests]
-            suite.teeth = judge_tests(wanted, mutants, suite.results, reach)
-            if part.follows_tests:
-                suite.idle_tests = [n for n in wanted if not first.tests[n].calls]
+    def _judge(self, suite: Suite, judges: Judges, pending: list[Mutant]) -> None:
+        self.observer.judging(len(pending), min(judges.workers, len(pending)))
+        before, started = len(suite.results), time.monotonic()
+        total = before + len(pending)
+        for result in judges.judge(pending):
+            suite.results.append(result)
+            done = len(suite.results)
+            pace = (time.monotonic() - started) / (done - before)
+            self.observer.result(result, done, total, pace * (total - done))
+
+    def _judge_tests(
+        self,
+        suite: Suite,
+        judges: Judges,
+        reach: Reach,
+        wanted: list[str],
+        mutants: list[Mutant],
+        others: list[Mutant],
+    ) -> None:
+        """Find the tests that notice nothing, whatever happens to the functions they call."""
+        failed = {name for result in suite.results for name in result.failed}
+        silent = [name for name in wanted if name not in failed]
+        more = []
+        if silent:
+            self.observer.questioning(len(silent))
+            more = list(judges.question(silent, others))
+        suite.teeth = judge_tests(wanted, [*mutants, *others], [*suite.results, *more], reach)
 
     def _followable(self, space: Workspace, runner: Runner) -> dict[str, set[int] | None]:
         """Every source file of the package: which of them count is known after the baseline."""
@@ -355,17 +399,20 @@ class Engine:
 
     def _mutants(
         self, sources: dict[str, bytes], files: dict[str, set[int] | None]
-    ) -> list[Mutant]:
-        found = []
+    ) -> tuple[list[Mutant], list[Mutant]]:
+        """The mutants in question, and all others in the same files."""
+        chosen: list[Mutant] = []
+        others: list[Mutant] = []
         scope = scopes.Scope(files)
         for path in files:
             source, dialect = sources[path], dialect_for(path)
             assert dialect is not None
             lines = source.split(b"\n")
             for mutant in mutate(path, source, dialect):
-                if scope.holds(mutant) and IGNORE_MARK not in lines[mutant.line - 1]:
-                    found.append(mutant)
-        return found
+                if IGNORE_MARK not in lines[mutant.line - 1]:
+                    in_scope = mutant.scored and scope.holds(mutant)
+                    (chosen if in_scope else others).append(mutant)
+        return chosen, others
 
     def _measure_coverage(
         self, suite: Suite, reach: Reach, files: dict, mutants: list[Mutant], part: _Part
@@ -378,130 +425,8 @@ class Engine:
             suite.covered += covered
             suite.statements += statements
 
-    # Workers
-
     def _out_of_time(self) -> bool:
         return self._stop.is_set() or time.monotonic() > self._deadline
-
-    def _judge_all(
-        self,
-        suite: Suite,
-        space: Workspace,
-        runner: Runner,
-        reach: Reach,
-        sources: dict[str, bytes],
-        pending: list[Mutant],
-    ) -> None:
-        schedule, unproven = Schedule(pending), set(reach.order)
-        workers = min(self.options.workers or default_workers(), runner.max_workers, len(pending))
-        logs, lock = space.folder("logs"), threading.Lock()
-        patient = self.options.every_test
-        finished: queue.Queue[Result | Exception | None] = queue.Queue()
-
-        def work(box: Box) -> None:
-            try:
-                while not self._out_of_time():
-                    with lock:
-                        mutant = schedule.next()
-                        selection = reach.select(mutant, unproven, patient) if mutant else None
-                    if mutant is None or selection is None:
-                        break
-                    source = sources[mutant.path]
-                    finished.put(
-                        self._judge_one(box, logs, runner, reach, mutant, source, selection)
-                    )
-            except Cancelled:
-                pass
-            except Exception as error:
-                finished.put(error)
-            finally:
-                finished.put(None)
-
-        self.observer.judging(len(pending), workers)
-        space.prepare(workers)
-        before, started = len(suite.results), time.monotonic()
-        total = before + len(pending)
-        for index in range(workers):
-            threading.Thread(target=work, args=(space.box(index),), daemon=True).start()
-        active, interrupted = workers, False
-        while active:
-            try:
-                item = finished.get(timeout=0.2)  # without a timeout Ctrl-C is ignored on Windows
-            except queue.Empty:
-                continue
-            except KeyboardInterrupt:
-                self._stop.set()
-                interrupted = True
-                continue
-            if item is None:
-                active -= 1
-            elif isinstance(item, Exception):
-                self._stop.set()
-                raise item
-            else:
-                with lock:
-                    schedule.learn(item)
-                    if not patient:
-                        unproven.difference_update(item.failed)
-                suite.results.append(item)
-                done = len(suite.results)
-                pace = (time.monotonic() - started) / (done - before)
-                self.observer.result(item, done, total, pace * (total - done))
-        if interrupted:
-            raise KeyboardInterrupt
-
-    def _judge_one(
-        self,
-        box: Box,
-        logs: Path,
-        runner: Runner,
-        reach: Reach,
-        mutant: Mutant,
-        source: bytes,
-        selection: Selection,
-    ) -> Result:
-        started = time.monotonic()
-        box.write(mutant.path, mutant.apply(source))
-        verdict = runner.judge(box, logs, mutant.path, selection, self._out_of_time)
-        if runner.single_tests:
-            verdict = self._give_every_test_its_turn(box, logs, runner, mutant, selection, verdict)
-        box.write(mutant.path, source)
-        direct = reach.tests_on(mutant)
-        result = Result(
-            mutant,
-            verdict.status,
-            ran=verdict.ran,
-            reaching=tuple(name for name in verdict.ran if name in direct),
-            failed=verdict.failed,
-            seconds=time.monotonic() - started,
-            detail=verdict.detail,
-        )
-        if verdict.status is Status.SURVIVED and self.options.probe:
-            return runner.probe(box, logs, result, self._out_of_time)
-        return result
-
-    def _give_every_test_its_turn(
-        self,
-        box: Box,
-        logs: Path,
-        runner: Runner,
-        mutant: Mutant,
-        selection: Selection,
-        verdict: Verdict,
-    ) -> Verdict:
-        """Run the tests that lost their turn because an earlier one crashed or hung."""
-        for _ in range(3):
-            left = tuple(n for n in selection.reaching if n in selection.unproven - {*verdict.ran})
-            if not left or verdict.detail not in ("crash", "timeout"):
-                break
-            again = Selection(left, unproven=frozenset(left))
-            more = runner.judge(box, logs, mutant.path, again, self._out_of_time)
-            if not more.ran:
-                break
-            verdict = replace(
-                verdict, ran=verdict.ran + more.ran, failed=verdict.failed + more.failed
-            )
-        return verdict
 
 
 def default_workers() -> int:
@@ -510,12 +435,11 @@ def default_workers() -> int:
 
 
 def _in_called_functions(mutants: list[Mutant], reach: Reach, tests: set[str]) -> list[Mutant]:
-    """Mutants in functions that these test files execute, at least in part."""
-    judges = {name for name, file in reach.files.items() if file in tests}
+    """Mutants in functions that these tests execute, at least in part."""
     called = {
         (mutant.path, mutant.function)
         for mutant in mutants
-        if not judges.isdisjoint(reach.tests_on(mutant))
+        if not tests.isdisjoint(reach.tests_on(mutant))
     }
     return [m for m in mutants if (m.path, m.function) in called]
 

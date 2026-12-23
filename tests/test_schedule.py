@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from testbite.model import Mutant, Result, Status, TestInfo
 from testbite.reach import Reach, judge_tests
-from testbite.runners.base import Baseline
+from testbite.runners.base import Baseline, Selection
 from testbite.schedule import Schedule
 
 
@@ -26,6 +28,10 @@ def mutant(name: str, operator: str = "constant", function: str = "f", line: int
         catch="",
         statement=(line, line),
     )
+
+
+CALLS = {"app.py": None}
+"""What `TestInfo.calls` says when a runner only knows the file."""
 
 
 def order(schedule: Schedule, survivors: str = "") -> str:
@@ -59,10 +65,10 @@ def test_a_function_with_a_survivor_waits_for_the_others() -> None:
 def reach() -> Reach:
     """Line 1 runs in `direct` only. Line 9 is measured but never runs. `loads` imports the file."""
     tests = {
-        "direct": TestInfo("direct", "test_a.py", 0.1, {"app.py": {1, 2}}),
-        "loads": TestInfo("loads", "test_a.py", 0.1, {"app.py": {2}}),
-        "slow": TestInfo("slow", "test_b.py", 60.0, {"app.py": {2}}),
-        "elsewhere": TestInfo("elsewhere", "test_c.py", 0.1, {"other.py": {1}}),
+        "direct": TestInfo("direct", "test_a.py", 0.1, 1, {"app.py": {1, 2}}, CALLS),
+        "loads": TestInfo("loads", "test_a.py", 0.1, 5, {"app.py": {2}}, CALLS),
+        "slow": TestInfo("slow", "test_b.py", 60.0, 1, {"app.py": {2}}, CALLS),
+        "elsewhere": TestInfo("elsewhere", "test_c.py", 0.1, 1, {"other.py": {1}}),
     }
     return Reach(
         Baseline(
@@ -95,6 +101,57 @@ def test_without_coverage_data_everyone_judges() -> None:
     assert reach.select(mutant("m"), set()).reaching == ("all",)
 
 
+def many(count: int, seconds: float) -> Reach:
+    """Tests that all run line 1. The higher their number, the more other lines they run."""
+    tests = {
+        f"t{i}": TestInfo(f"t{i}", "test_a.py", seconds, 1, {"app.py": set(range(1, i + 2))}, CALLS)
+        for i in range(count)
+    }
+    return Reach(Baseline(tests=tests, known={"app.py": set(range(1, count + 2))}))
+
+
+def test_a_line_that_a_crowd_runs_says_nothing_about_single_tests() -> None:
+    assert len(many(30, 0.01).chances(mutant("m"))) == 30
+    crowded = many(31, 0.01)
+    assert crowded.chances(mutant("m")) == set()
+    crowded.patient = True
+    assert len(crowded.chances(mutant("m"))) == 31
+    crowded.asked = {"t3"}
+    assert crowded.chances(mutant("m")) == {"t3"}
+
+
+def test_a_test_that_only_passes_by_is_not_blamed(reach: Reach) -> None:
+    changed = replace(mutant("m", line=2), definition=(1, 4))
+    reach.calls = {
+        "direct": {"app.py": {1}},  # calls the function that starts in line 1
+        "loads": {"app.py": {7}},  # calls another one, which calls the first
+        "slow": {},
+    }
+    assert reach.chances(changed) == {"direct"}
+    assert reach.chances(replace(changed, definition=(0, 0))) == {"direct", "loads"}
+    reach.patient = True
+    assert reach.chances(changed) == {"direct", "loads", "slow"}
+
+
+def test_a_long_run_starts_with_the_most_promising_tests() -> None:
+    reach, everyone = many(100, 0.1), set()
+    changed = mutant("m")
+    first = reach.shortcut(changed, reach.select(changed, everyone))
+    assert first.reaching == tuple(f"t{i}" for i in range(8))  # those that run the least else
+
+    reach.learn(Result(mutant("other"), Status.CAUGHT, failed=("t70",)))
+    first = reach.shortcut(changed, reach.select(changed, everyone))
+    assert first.reaching[:2] == ("t70", "t0")  # it has already caught something in there
+
+    quick = many(100, 0.001)
+    assert quick.shortcut(changed, quick.select(changed, everyone)) is None
+
+
+def test_what_is_left_after_a_first_try() -> None:
+    selection = Selection(("a", "b"), ("c",), frozenset({"a", "b"}))
+    assert selection.without(("a",)) == Selection(("b",), ("c",), frozenset({"b"}))
+
+
 def test_tests_that_depend_on_each_other_stay_together(reach: Reach) -> None:
     reach.together = {"test_a.py"}
     selection = reach.select(mutant("m", line=1), set())
@@ -117,8 +174,16 @@ def test_silence_only_counts_when_a_test_had_all_of_its_chances(reach: Reach) ->
 
     survived = Result(first, Status.SURVIVED, ran=("direct",))
     (direct, *_) = judge_tests(names, [first, second], [caught, survived], reach)
-    assert direct.toothless
+    assert direct.judged
     assert (direct.reached, direct.caught) == (2, 0)
+    assert not direct.toothless  # two chances are too few to say so in a report
+
+
+def test_a_test_without_teeth_has_let_several_changes_pass(reach: Reach) -> None:
+    changes = [mutant(name, line=1) for name in "abc"]
+    results = [Result(m, Status.SURVIVED, ran=("direct",)) for m in changes]
+    (direct,) = judge_tests(["direct"], changes, results, reach)
+    assert direct.toothless
 
 
 def test_a_mutant_that_does_not_compile_gives_nobody_a_chance(reach: Reach) -> None:

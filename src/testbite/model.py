@@ -41,8 +41,12 @@ class Mutant:
     """What a test would have to do to notice the change."""
     statement: tuple[int, int]
     """First and last line of the statement, or of the header part, that holds the change."""
+    definition: tuple[int, int] = (0, 0)
+    """First and last line of the outermost function around it, with its decorators."""
     shown: str | None = None
     """Text for the report when the applied text has scaffolding that only pleases a compiler."""
+    scored: bool = True
+    """False for a change that is easy to notice. It only serves to see whether a test has teeth."""
 
     def apply(self, source: bytes) -> bytes:
         return source[: self.start] + self.replacement.encode() + source[self.end :]
@@ -94,10 +98,13 @@ class TestInfo:
     id: str
     file: str
     duration: float = 0.0
+    line: int = 0
+    """Where the test starts in its file, or 0 when the runner does not say."""
     lines: dict[str, set[int]] = field(default_factory=dict)
     """Executed lines per source file. Empty when the runner cannot tell."""
-    calls: set[str] = field(default_factory=set)
-    """Source files with a function that the test calls itself, not through other project code."""
+    calls: dict[str, set[int] | None] = field(default_factory=dict)
+    """Source files with a function that the test calls itself, not through other project code,
+    and the lines where those functions start, or None when only the file is known."""
 
 
 @dataclass
@@ -132,6 +139,10 @@ class Result:
     Only filled in when there are so many that the mutant may be equivalent."""
 
 
+FEWEST_CHANCES = 3
+"""One or two changes may be equivalent, or have nothing to do with what a test is about."""
+
+
 @dataclass(frozen=True)
 class Teeth:
     """What one test achieved over the whole run."""
@@ -141,8 +152,8 @@ class Teeth:
     """Mutants in code this test executes, counted only when the test really ran against them."""
     caught: int
     judged: bool
-    """False when the test missed some of the mutants it reaches, so silence proves nothing."""
+    """False when the test has not had all of its chances, so that its silence proves nothing."""
 
     @property
     def toothless(self) -> bool:
-        return self.judged and self.reached > 0 and self.caught == 0
+        return self.judged and self.reached >= FEWEST_CHANCES and self.caught == 0

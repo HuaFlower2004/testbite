@@ -374,7 +374,8 @@ class NodeRunner(Runner):
         for path, name, test in self._tests(box, results):
             if test["status"] == "passed":
                 seconds = (test.get("duration") or 0) / 1000
-                found.tests.setdefault(name, TestInfo(name, path)).duration += seconds
+                line = (test.get("location") or {}).get("line") or 0
+                found.tests.setdefault(name, TestInfo(name, path, 0.0, line)).duration += seconds
             elif test["status"] == "failed":
                 found.failures[name] = "\n".join(test.get("failureMessages") or [])[-2000:]
             else:
@@ -432,7 +433,8 @@ class NodeRunner(Runner):
         for test in found.tests.values():
             if test.file not in imports:
                 imports[test.file] = imported_files(self.root, test.file)
-            test.calls = imports[test.file] & {path for path, seen in test.lines.items() if seen}
+            executed = {path for path, seen in test.lines.items() if seen}
+            test.calls = dict.fromkeys(imports[test.file] & executed)
 
     def _read_verdict(
         self, box: Box, done: Finished, events: list[dict], results: dict | None
@@ -477,6 +479,7 @@ class VitestRunner(NodeRunner):
             f"--outputFile={report}",
             "--coverage.enabled=false",
             "--retry=0",
+            *(["--includeTaskLocation"] if int(self._version().partition(".")[0]) >= 2 else []),
             *(["--bail=1"] if bail else []),
             *chosen,
         ]
@@ -492,7 +495,7 @@ class JestRunner(NodeRunner):
     def arguments(self, files: list[str], report: Path, *, bail: bool) -> list[str]:
         # A cache of our own: the default one would keep an entry per temporary copy forever.
         shared = ["--ci", "--coverage=false", "--watchAll=false"]
-        shared += ["--json", f"--outputFile={report}"]
+        shared += ["--json", f"--outputFile={report}", "--testLocationInResults"]
         shared += [f"--cacheDirectory={report.parent / 'jest'}", *self.script.options]
         if bail:
             shared.append("--bail")

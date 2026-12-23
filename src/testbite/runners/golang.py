@@ -33,8 +33,8 @@ class Package:
     """Relative to the project root."""
     imports: set[str] = field(default_factory=set)
     """Everything that its tests are linked with, directly or not."""
-    tests: dict[str, str] = field(default_factory=dict)
-    """Test functions and the files they are in."""
+    tests: dict[str, tuple[str, int]] = field(default_factory=dict)
+    """Test functions with the file and the line where they start."""
 
 
 class GoRunner(Runner):
@@ -76,13 +76,13 @@ class GoRunner(Runner):
         found = Baseline(seconds=done.seconds, memory=done.peak_memory, output=done.output)
         ran = _read_events(done.output)
         for package in self._packages.values():
-            for name, file in package.tests.items():
+            for name, (file, line) in package.tests.items():
                 outcome = ran.tests.get((package.path, name))
                 identity = f"{file}::{name}"
                 if outcome is None or not self._may_judge(identity):
                     continue
                 if outcome.action == "pass":
-                    found.tests[identity] = TestInfo(identity, file, outcome.seconds)
+                    found.tests[identity] = TestInfo(identity, file, outcome.seconds, line)
                     self._home[identity] = package
                     self._durations[identity] = outcome.seconds
                 elif outcome.action == "fail":
@@ -100,7 +100,7 @@ class GoRunner(Runner):
         return found
 
     def _ids(self, package: Package) -> list[str]:
-        return [f"{file}::{name}" for name, file in package.tests.items()]
+        return [f"{file}::{name}" for name, (file, _) in package.tests.items()]
 
     def _may_judge(self, identity: str) -> bool:
         return not self.only or identity.partition("::")[0] in self.only
@@ -126,9 +126,10 @@ class GoRunner(Runner):
             for file in (*(entry.get("TestGoFiles") or ()), *(entry.get("XTestGoFiles") or ())):
                 path = file if folder == "." else f"{folder}/{file}"
                 source = (box.root / path).read_text(encoding="utf-8", errors="replace")
-                for name in _TEST_FUNCTION.findall(source):
-                    if name != "TestMain":
-                        package.tests[name] = path
+                for match in _TEST_FUNCTION.finditer(source):
+                    if match.group(1) != "TestMain":
+                        line = source.count("\n", 0, match.start()) + 1
+                        package.tests[match.group(1)] = path, line
             self._packages[package.path] = package
 
     def _one_by_one(
@@ -168,10 +169,10 @@ class GoRunner(Runner):
                     executed = blocks.read(profile)
                     for name in group:
                         info = first.tests[name]
-                        test = TestInfo(name, info.file, info.duration, executed)
+                        test = TestInfo(name, info.file, info.duration, info.line, executed)
                         # A test calls the package it sits in. Everything else is a detail of that.
                         test.calls = {
-                            path
+                            path: None
                             for path, spots in executed.items()
                             if spots and PurePosixPath(path).parent.as_posix() == package.folder
                         }

@@ -70,8 +70,15 @@ def test_when_only_tests_changed_the_code_they_call_is_in_scope(repo: Path) -> N
     write(repo, {"tests/test_app.py": "def test_b():\n    pass\n"})
     scope = from_git(repo, None)
     assert scope.follow_tests
-    assert (scope.files, scope.tests) == ({}, {"tests/test_app.py"})
+    assert (scope.files, scope.tests) == ({}, {"tests/test_app.py": {1}})
     assert scope.title == "the code that 1 changed test file calls"
+
+
+def test_a_test_that_lost_a_line_has_changed(repo: Path) -> None:
+    write(repo, {"tests/test_app.py": "def test_a():\n    x = 1\n    assert x\n"})
+    commit_all(repo)
+    write(repo, {"tests/test_app.py": "def test_a():\n    x = 1\n", "tests/test_new.py": "\n"})
+    assert from_git(repo, None).tests == {"tests/test_app.py": {2}, "tests/test_new.py": None}
 
 
 def test_a_renamed_file_counts_only_where_it_changed(repo: Path) -> None:
@@ -119,11 +126,11 @@ def test_outside_of_a_repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 def test_named_paths(repo: Path) -> None:
     write(repo, {"lib/one.py": "a = 1\n", "lib/test_one.py": "def test(): pass\n", "a.txt": ""})
     scope = from_paths(repo, repo, ["lib"])
-    assert (scope.files, scope.tests) == ({"lib/one.py": None}, {"lib/test_one.py"})
+    assert (scope.files, scope.tests) == ({"lib/one.py": None}, {"lib/test_one.py": None})
     assert not scope.judges_only  # the tests in there were not named
 
     scope = from_paths(repo, repo / "lib", ["one.py", "../tests"])
-    assert (scope.files, scope.tests) == ({"lib/one.py": None}, {"tests/test_app.py"})
+    assert (scope.files, scope.tests) == ({"lib/one.py": None}, {"tests/test_app.py": None})
     assert scope.judges_only
 
     scope = from_paths(repo, repo, ["tests/test_app.py"])

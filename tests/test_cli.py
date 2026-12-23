@@ -20,6 +20,8 @@ FILES = {
             return n * 2
 
         def triple(n):
+            if n > 100:
+                n = 0
             return n * 3
     """,
     "test_app.py": """
@@ -49,13 +51,13 @@ def run(project: Path, *arguments: str) -> subprocess.CompletedProcess:
 def test_a_run_from_start_to_finish(project: Path) -> None:
     done = run(project, "app.py", "--python", sys.executable)
     assert done.returncode == 0, done.stderr
-    assert "SURVIVED  app.py:5  triple(): the computed value is not checked" in done.stdout
+    assert "SURVIVED  app.py:7  triple(): the computed value is not checked" in done.stdout
     assert (
         "test_triple already runs this call, but nothing asserts the outcome: triple(4) returns "
         "12," in " ".join(done.stdout.split())
     )
-    assert "bite score 50%" in done.stdout
-    assert "test_app.py::test_triple  caught 0 of the 1 mutant it ran" in done.stdout
+    assert "bite score 17%" in done.stdout  # only `n * 2` is caught, and 5 others are not
+    assert "test_app.py::test_triple  caught 0 of the 4 mutants it ran" in done.stdout
 
 
 def test_reports_in_files_and_the_exit_status(project: Path, tmp_path: Path) -> None:
@@ -66,15 +68,15 @@ def test_reports_in_files_and_the_exit_status(project: Path, tmp_path: Path) -> 
         *("--json", str(files[0]), "--markdown", str(files[1])),
     )
     assert done.returncode == 1
-    assert done.stdout.startswith("testbite: bite score 50% (1 caught, 1 survived")
+    assert done.stdout.startswith("testbite: bite score 17% (1 caught, 4 survived, 1 not run")
     data = json.loads(files[0].read_text(encoding="utf-8"))
-    assert data["counts"]["survived"] == 1
+    assert data["counts"]["survived"] == 4
     assert "### testbite" in files[1].read_text(encoding="utf-8")
 
 
 def test_json_on_stdout_is_nothing_but_json(project: Path) -> None:
     done = run(project, "app.py", "--python", sys.executable, "--json", "-")
-    assert json.loads(done.stdout)["score"] == 0.5
+    assert json.loads(done.stdout)["score"] == pytest.approx(1 / 6, abs=0.001)
 
 
 def test_arguments_for_the_test_runner(project: Path) -> None:

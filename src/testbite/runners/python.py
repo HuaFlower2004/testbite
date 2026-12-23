@@ -232,6 +232,7 @@ class PythonRunner(Runner):
             "original": str(self.root),
             "box": str(box.root),
             "events": str(events),
+            "test_files": sorted(self.test_files),
             "examples": False,
             "tests": None,
             "reaching": [],
@@ -345,17 +346,18 @@ def _read_events(path: Path) -> list[dict]:
 def _read_baseline(events: list[dict], done: Finished) -> Baseline:
     found = Baseline(seconds=done.seconds, memory=done.peak_memory, output=done.output)
     contexts: dict[str, dict[str, set[int]]] = {}
-    calls: dict[str, set[str]] = {}
+    calls: dict[str, dict[str, set[int]]] = {}
     shares: dict[str, list[str]] = {}
-    files: dict[str, str] = {}
+    places: dict[str, tuple[str, int]] = {}
     finished = False
     for event in events:
         match event["e"]:
             case "start":
-                files[event["t"]] = event["f"]
+                places[event["t"]] = event["f"], event["l"]
             case "end" if event["o"] == "passed":
                 name = event["t"]
-                found.tests[name] = TestInfo(name, files.get(name, ""), event["d"])
+                file, line = places.get(name, ("", 0))
+                found.tests[name] = TestInfo(name, file, event["d"], line)
             case "end" if event["o"] == "failed":
                 found.failures[event["t"]] = event["m"]
             case "end":
@@ -367,7 +369,9 @@ def _read_baseline(events: list[dict], done: Finished) -> Baseline:
                 for path, numbers in event["f"].items():
                     lines.setdefault(path, set()).update(numbers)
             case "calls":
-                calls.setdefault(event["c"], set()).update(event["f"])
+                called = calls.setdefault(event["c"], {})
+                for path, starts in event["f"].items():
+                    called.setdefault(path, set()).update(starts)
             case "shares":
                 shares[event["t"]] = event["c"]
             case "known":
@@ -384,7 +388,8 @@ def _read_baseline(events: list[dict], done: Finished) -> Baseline:
     found.imported = contexts.pop("", {})
     for name, test in found.tests.items():
         for context in (name, *shares.get(name, ())):
-            test.calls |= calls.get(context, set())
+            for path, starts in calls.get(context, {}).items():
+                test.calls[path] = (test.calls.get(path) or set()) | starts
             for path, numbers in contexts.get(context, {}).items():
                 test.lines.setdefault(path, set()).update(numbers)
     if not found.problem and not found.failures:

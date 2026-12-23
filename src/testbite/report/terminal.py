@@ -102,6 +102,9 @@ class Terminal(Observer):
         left = f", about {_duration(seconds_left)} left" if seconds_left > 2 else ""
         self._status(f"{done} of {total} mutants, {self._survived} survived{left}")
 
+    def questioning(self, tests: int) -> None:
+        self._status(f"looking for changes that {count(tests, 'silent test')} would notice ...")
+
     def _survivor(self, result: Result) -> None:
         style, mutant = self.style, result.mutant
         diff = shared.diff_of(mutant, self._sources[mutant.path])
