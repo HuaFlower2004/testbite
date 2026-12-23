@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import os
 import stat
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 import pytest
+from helpers import git, snapshot
 
 from testbite import workspace
 from testbite.model import UserError
@@ -35,22 +35,6 @@ def put(root: Path, name: str, text: str = "x") -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return path
-
-
-def git(root: Path, *arguments: str) -> None:
-    identity = ("-c", "user.name=t", "-c", "user.email=t@example.com")
-    subprocess.run(["git", *identity, *arguments], cwd=root, check=True, capture_output=True)
-
-
-def snapshot(root: Path) -> dict[str, tuple[int, bytes | None]]:
-    """Every path with its time stamp and content. Links are not followed."""
-    seen: dict[str, tuple[int, bytes | None]] = {}
-    for folder, folders, files in os.walk(root):
-        for name in folders + files:
-            path = Path(folder) / name
-            content = path.read_bytes() if name in files else None
-            seen[str(path.relative_to(root))] = (path.lstat().st_mtime_ns, content)
-    return seen
 
 
 def test_a_box_holds_what_the_tests_need_and_nothing_else(project: Path) -> None:
