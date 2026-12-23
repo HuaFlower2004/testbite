@@ -9,6 +9,8 @@ from __future__ import annotations
 import os
 import sys
 
+_OURS = os.path.dirname(os.path.abspath(__file__))
+
 
 def _inside(path, root):
     path, root = os.path.normcase(os.path.abspath(path)), os.path.normcase(root)
@@ -20,6 +22,8 @@ def moved(path, original, box):
     if not isinstance(path, str) or not path or not _inside(path, original):
         return None
     if _inside(path, sys.prefix):  # an environment that lives in the project directory
+        return None
+    if _inside(path, _OURS):  # testbite is being tested with itself
         return None
     relative = os.path.relpath(os.path.abspath(path), original)
     target = os.path.normpath(os.path.join(box, relative))
