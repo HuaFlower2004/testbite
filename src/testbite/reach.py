@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 
 from testbite.model import Mutant, Result, Status, Teeth
 from testbite.runners.base import Baseline, Selection
@@ -23,17 +23,23 @@ class Reach:
 
     def __init__(self, *runs: Baseline) -> None:
         first = runs[0]
+        self.known: dict[str, set[int]] = {}
+        self.statements: dict[str, set[int]] = {}
+        self.spots: dict[str, Callable[[Mutant], set[int]]] = {}
+        self.loaded_by: dict[str, set[str]] = {}
         self.order = {name: i for i, name in enumerate(first.tests)}
         self.duration = {name: test.duration for name, test in first.tests.items()}
         self.files = {name: test.file for name, test in first.tests.items()}
-        self.known = first.known
-        self.statements = first.statements
         self.imported: dict[str, set[int]] = defaultdict(set)
         self.together: set[str] = set()
         """Test files whose tests depend on each other and have to run as a whole."""
         self._by_line: dict[tuple[str, int], set[str]] = defaultdict(set)
         self._by_file: dict[str, set[str]] = defaultdict(set)
         for run in runs:
+            self.known |= run.known
+            self.statements |= run.statements
+            self.spots |= run.spots
+            self.loaded_by |= run.loaded_by
             for path, lines in run.imported.items():
                 self.imported[path] |= lines
             for name, test in run.tests.items():
@@ -54,6 +60,8 @@ class Reach:
 
     def lines_of(self, mutant: Mutant) -> set[int]:
         """The lines whose execution counts as reaching this mutant."""
+        if mutant.path in self.spots:
+            return self.spots[mutant.path](mutant)
         known = self.known.get(mutant.path, set())
         own = known.intersection(range(mutant.line, mutant.end_line + 1))
         first, last = mutant.statement
@@ -80,11 +88,15 @@ class Reach:
         """
         direct = self.tests_on(mutant)
         reaching, loading = direct, self._by_file.get(mutant.path, set())
-        if not direct:
-            if not self.runs_while_loading(mutant) or mutant.path not in self.imported:
+        if not self.known:  # no coverage data at all
+            reaching = set(self.order)
+        elif not direct:
+            measured = not self.lines_of(mutant).isdisjoint(self.known.get(mutant.path, ()))
+            loaded = mutant.path in self.imported and self.runs_while_loading(mutant)
+            if measured and not loaded:
                 return None
             # Whoever uses the module may depend on it, and importing a name leaves no trace.
-            reaching, loading = loading, set(self.order)
+            reaching, loading = loading, self._loading(mutant.path)
         if self.together:
             whole = {self.files[name] for name in reaching} & self.together
             reaching = reaching | {n for n, file in self.files.items() if file in whole}
@@ -100,6 +112,12 @@ class Reach:
             tuple(sorted(confirming, key=self.order.__getitem__)),
             frozenset(n for n in direct & unproven if patient or self.duration[n] <= _SLOW_TEST),
         )
+
+    def _loading(self, path: str) -> set[str]:
+        """Tests in files that load a module, or all tests when nobody knows."""
+        if path not in self.loaded_by:
+            return set(self.order)
+        return {name for name, file in self.files.items() if file in self.loaded_by[path]}
 
     def coverage(self, path: str, lines: set[int] | None) -> tuple[int, int]:
         """(executed, all) statements of a file, limited to the given lines."""

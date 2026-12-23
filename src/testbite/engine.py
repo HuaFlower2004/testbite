@@ -269,6 +269,8 @@ class Engine:
                     f"{(broken.get(name) or second.problem).strip()}"
                 )
             self._keep_together(report, runner, box, logs, reach, suspects)
+        if second.note:
+            self._notice(report, second.note)
         lost = first.tests.keys() - second.tests.keys() - second.failures.keys()
         if lost:
             reach.forget(lost)

@@ -59,8 +59,12 @@ def run(
     scratch: Path,
     memory: int = 0,
     cancelled: Callable[[], bool] = lambda: False,
+    stalled: Callable[[], bool] = lambda: False,
 ) -> Finished:
-    """Run to the end, to the timeout or to cancellation, then kill whatever is left of the tree."""
+    """Run to the end, to the timeout or to cancellation, then kill whatever is left of the tree.
+
+    `stalled` is asked regularly and ends the run like a timeout does.
+    """
     # A file instead of a pipe: a grandchild that survives would keep a pipe open and block us.
     with tempfile.TemporaryFile(dir=scratch) as sink:
         started = time.monotonic()
@@ -71,7 +75,7 @@ def run(
                 if cancelled():
                     raise Cancelled
                 left = started + timeout - time.monotonic()
-                if left <= 0:
+                if left <= 0 or stalled():
                     break
                 try:
                     code = tree.process.wait(min(_POLL, left))

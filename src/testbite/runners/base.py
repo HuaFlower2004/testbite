@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from testbite.model import Result, Status, TestInfo
+from testbite.model import Mutant, Result, Status, TestInfo
 from testbite.workspace import Box
 
 if TYPE_CHECKING:
@@ -33,10 +33,16 @@ class Baseline:
     seconds: float = 0.0
     memory: int = 0
     known: dict[str, set[int]] = field(default_factory=dict)
-    """Per file, the lines that the coverage data can speak about."""
+    """Per file, the lines that the coverage data can speak about. See `spots` for other units."""
     statements: dict[str, set[int]] = field(default_factory=dict)
     imported: dict[str, set[int]] = field(default_factory=dict)
     """Lines that ran while the tests were being loaded, outside of any single test."""
+    loaded_by: dict[str, set[str]] = field(default_factory=dict)
+    """Per file, the test files that load it. Empty when the runner cannot tell."""
+    spots: dict[str, Callable[[Mutant], set[int]]] = field(default_factory=dict)
+    """Per file, how to find a mutant in the coverage data when that does not count in lines."""
+    note: str = ""
+    """Something the user should know about how the tests were run."""
     problem: str = ""
     """Why there is no usable result at all, in one sentence."""
     output: str = ""
