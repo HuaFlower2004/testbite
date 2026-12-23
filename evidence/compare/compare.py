@@ -1,9 +1,10 @@
-"""Runs testbite, cosmic-ray and fermut on the same file with the same tests.
+"""Runs testbite, mutmut, cosmic-ray and fermut on the same file with the same tests.
 
 The file is `timeparse.py` of pytimeparse 1.1.10 and the tests are the ones that its authors wrote.
 Every tool gets a fresh copy of the project and its default settings, with at most four processes.
 
-    uv run --with cosmic-ray==8.9.0 --with fermut==0.10.0 python evidence/compare/compare.py
+    uv run --with mutmut==3.10.0 --with cosmic-ray==8.9.0 --with fermut==0.10.0 \\
+        python evidence/compare/compare.py
 
 Writes `results.json` with every mutant of every tool, and prints a table and the survivors.
 """
@@ -11,6 +12,7 @@ Writes `results.json` with every mutant of every tool, and prints a table and th
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -54,6 +56,36 @@ def testbite(project: Path) -> list[dict]:
     ]
 
 
+def mutmut(project: Path) -> list[dict]:
+    (project / "setup.cfg").write_text(f"[mutmut]\nsource_paths={MODULE}\n")
+    run(project, "mutmut", "run")
+    source, found = (project / MODULE).read_text(encoding="utf-8"), []
+    for entry in run(project, "mutmut", "results", "--all", "true").splitlines():
+        name, _, status = entry.strip().partition(": ")
+        line, change = 0, name
+        if status == "survived":  # a diff takes a second, and only survivors are compared
+            function = re.search(r"\.x_(\w+)__mutmut_\d+$", name)[1]
+            line, change = _first_change(run(project, "mutmut", "show", name))
+            line += source[: source.index(f"def {function}(")].count("\n")
+        found.append({"line": line, "change": change, "status": status})
+    return found
+
+
+def _first_change(diff: str) -> tuple[int, str]:
+    """The number of the first line that differs, and what becomes of it."""
+    line, removed = 0, ""
+    for row in diff.splitlines():
+        if header := re.match(r"@@ -(\d+)", row):
+            line = int(header[1])
+        elif line and row.startswith("-"):
+            removed = row[1:].strip()
+        elif line and row.startswith("+"):
+            return line, f"{removed} -> {row[1:].strip()}"
+        elif line:
+            line += 1
+    return 0, ""
+
+
 def cosmic_ray(project: Path) -> list[dict]:
     command = f'"{Path(sys.executable).as_posix()}" -m pytest -x -q {TESTS}'
     (project / "cosmic-ray.toml").write_text(
@@ -93,7 +125,7 @@ def fermut(project: Path) -> list[dict]:
 
 def main() -> None:
     results = {}
-    for tool in (testbite, cosmic_ray, fermut):
+    for tool in (testbite, mutmut, cosmic_ray, fermut):
         with tempfile.TemporaryDirectory() as folder:
             project = Path(folder, "project")
             shutil.copytree(HERE / "project", project)
