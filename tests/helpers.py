@@ -1,4 +1,4 @@
-"""Running testbite on throwaway copies of the fixture projects."""
+"""Shared by the tests: small projects, runs of testbite on them, and shorter ways to ask."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 from textwrap import dedent
 
 from testbite.engine import Engine, Observer, Options, Report
-from testbite.model import Result, Status
+from testbite.model import Mutant, Result, Status
 
 PROJECTS = Path(__file__).parent / "projects"
 
@@ -36,6 +36,25 @@ def bite(root: Path, /, *paths: str, observer: Observer | None = None, **options
     options.setdefault("workers", 2)
     options.setdefault("probe", False)
     return Engine(Options(start=root, paths=paths, **options), observer).run()
+
+
+def mutant(name: str, *, line: int = 1, operator: str = "constant", function: str = "f") -> Mutant:
+    """A change on one line of app.py, for tests that do not care what it does."""
+    return Mutant(
+        id=name,
+        path="app.py",
+        language="python",
+        operator=operator,
+        start=line,
+        end=line + 1,
+        replacement="x",
+        line=line,
+        end_line=line,
+        function=function,
+        import_time=False,
+        catch="",
+        statement=(line, line),
+    )
 
 
 def outcomes(report: Report, status: Status) -> set[str]:

@@ -31,13 +31,13 @@ def render(report: Report, *, limit: int = 10) -> str:
         blocks.append("\n".join(["NOT RUN: no test executes these lines", *lines]))
     if toothless or idle:
         lines = [
-            f"T{i} {t.test} (ran {count(t.reached, 'mutant')})"
+            f"T{i} {t.test} {shared.passed_for(t)}"
             for i, t in enumerate(sorted(toothless, key=lambda t: t.test)[:limit], 1)
         ]
         lines += [f"{name} (runs no project code)" for name in sorted(idle)[:limit]]
         if len(toothless) > limit:
             lines.append(f"{len(toothless) - limit} more")
-        blocks.append("\n".join(["NO TEETH: these tests never failed for any mutant", *lines]))
+        blocks.append("\n".join([_NO_TEETH, *lines]))
     blocks.append(_next_step(report, shown, bool(groups or toothless or idle)))
     return "\n\n".join(blocks)
 
@@ -46,14 +46,19 @@ def _summary(report: Report) -> str:
     score = report.score
     if score is None:
         return f"testbite: nothing to break in {report.scope}"
-    numbers = [f"{len(report.having(status))} {name}" for status, name in _COUNTED]
-    lines = [f"testbite: bite score {percent(score)} ({', '.join(numbers)}) for {report.scope}"]
+    numbers = ", ".join(f"{len(report.having(status))} {name}" for status, name in _COUNTED)
+    title = "repeated mutants" if report.repeats else f"bite score {percent(score)}"
+    lines = [f"testbite: {title} ({numbers}) for {report.scope}"]
     if report.stopped:
         lines.append(f"incomplete: {report.stopped}")
     lines += [f"note: {notice}" for notice in report.notices]
     return "\n".join(lines)
 
 
+_NO_TEETH = (
+    "NO TEETH: these tests never failed. Let them check more, or leave them if they guard against "
+    "something that none of the mutants does"
+)
 _COUNTED = (
     (Status.CAUGHT, "caught"),
     (Status.SURVIVED, "survived"),

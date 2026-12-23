@@ -36,6 +36,8 @@ _COMMUTATIVE = re.compile(
     r"isinstance|issubclass|hasattr|getattr|setattr|delattr|open|cast|zip|merge|zip_longest|dot|"
     r"map|filter|reduce|partial)$"
 )
+_GO_NOTHING = re.compile(r"\[\][\w.*\[\]]+(?:\(nil\)|\{\})")
+_SPREADS = {"list_splat", "dictionary_splat", "spread_element"}
 _NAME_OR_FIELD = re.compile(r"[A-Za-z_$][\w$]*(?:\.[\w$]+)*")
 _NUMBER_SUFFIX = r"(?:[iu](?:8|16|32|64|128|size)|f32|f64|[nlLfFdD])?"
 _INTEGER = re.compile(rf"^(\d[\d_]*)({_NUMBER_SUFFIX})$")
@@ -129,7 +131,10 @@ class Mutator(Walker):
             case "string":
                 self.on_string(place)
             case "collection":
+                self.on_spread(place)
                 self.on_collection(place)
+            case "subscript":
+                self.on_slice(place)
             case "break" | "continue":
                 self.on_loop_exit(place, role)
 
@@ -489,6 +494,10 @@ class Mutator(Walker):
                     neutral = "0" if callee(place).startswith("math.") else '""'
                     text, shown = f"({kept} + {callee(place)}({neutral}))", kept
                 self.add("unwrap", place, text, hint, shown)
+        elif name in self.dialect.clones or name in self.dialect.containers:
+            self.on_copy(place, name, given)
+        elif self.dialect.name == "go" and name in ("append", "Clone"):
+            self.on_go_copy(place, given)
         self.swap_arguments(callee(place), given)
 
     def makes_choice(self, call: Place, name: str, given: list[Place]) -> bool:
@@ -514,6 +523,65 @@ class Mutator(Walker):
             return ""  # split() without arguments ignores surrounding whitespace anyway
         chained = function is not None and function.get("optional_chain") is not None
         return "" if chained or (given and name != "sort") else owner.text
+
+    # Copies
+
+    def on_copy(self, call: Place, name: str, given: list[Place]) -> None:
+        """copy.deepcopy(x), x.copy(), list(x)"""
+        function, makes_copies = call.get("function"), name in self.dialect.clones
+        owner = function.get("object") if function else None
+        if makes_copies and owner is not None and not given:
+            self.drop_copy(call, owner)
+        elif len(given) == 1 and name != "slice" and (makes_copies or self.is_shared(given[0])):
+            self.drop_copy(call, given[0])
+
+    def on_go_copy(self, call: Place, given: list[Place]) -> None:
+        """append([]T(nil), x...) and slices.Clone(x)"""
+        texts = [argument.text for argument in given]
+        if len(texts) == 2 and _GO_NOTHING.fullmatch(texts[0]) and texts[1].endswith("..."):
+            self.drop_copy(call, given[1].first() or given[1])
+        elif callee(call) == "slices.Clone" and len(texts) == 1:
+            self.drop_copy(call, given[0], f"slices.Clip({texts[0]})")  # keeps the package in use
+
+    def on_slice(self, place: Place) -> None:
+        """Python: x[:]"""
+        original = place.get("value")
+        if original is not None and place.field != "left" and place.text.endswith("[:]"):
+            self.drop_copy(place, original)
+
+    def on_spread(self, place: Place) -> None:
+        """[...x], {...x, key: 1} and the same in Python: {**x, "key": 1}"""
+        entries = place.named()
+        if not entries or entries[0].type not in _SPREADS:
+            return
+        original = entries[0].first()
+        if original is None or not self.is_shared(original):
+            return
+        if len(entries) == 1:
+            self.drop_copy(place, original)
+        elif place.type in ("object", "dictionary"):
+            rest = "{ " + place.text[entries[1].start - place.start :].lstrip()
+            merged = f"Object.assign({original.text}, {rest})"
+            if self.dialect.name == "python":
+                rest = "{" + rest[2:]
+                merged = f"({original.text}.update({rest}) or {original.text})"
+            self.drop_copy(place, original, merged)
+
+    def drop_copy(self, place: Place, original: Place, text: str = "") -> None:
+        name = brief(original.text)
+        hint = f"Check that `{name}` is unchanged afterwards."
+        if place.up is not None and self.role(place.up) == "return":
+            hint = f"Change the result and check that `{name}` stays the same."
+        self.add("alias", place, text or enclosed(original, place), hint)
+
+    def is_shared(self, value: Place) -> bool:
+        """True for what somebody else holds as well: parameters, fields and entries."""
+        if value.type in ("attribute", "member_expression") or self.role(value) == "subscript":
+            return True
+        function = self.scope.function
+        parameters = function.get("parameters", "parameter") if function else None
+        names = [p.first() or p for p in parameters.named()] if parameters else []
+        return value.text in [name.text for name in names]
 
     def swap_arguments(self, name: str, given: list[Place]) -> None:
         if len(given) < 2 or _COMMUTATIVE.search(name):

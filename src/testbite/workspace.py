@@ -150,6 +150,9 @@ class Box:
         self._original = original
         self._clock = 0
 
+    def read(self, path: str) -> bytes:
+        return (self.root / path).read_bytes()
+
     def write(self, path: str, data: bytes) -> None:
         """Replace a file and give it a time stamp that no build cache can mistake for an old one.
 

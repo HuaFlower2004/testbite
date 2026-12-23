@@ -21,8 +21,7 @@ class Schedule:
         for mutant in sorted(mutants, key=lambda m: (m.rank, m.path, m.start)):
             self._queues[mutant.path, mutant.function].append(mutant)
         self._turns: dict[tuple[str, str], int] = defaultdict(int)
-        self._ready = [(0, key) for key in sorted(self._queues)]
-        heapq.heapify(self._ready)
+        self._ready = sorted((0, key) for key in self._queues)  # which makes it a heap
 
     def next(self) -> Mutant | None:
         while self._ready:

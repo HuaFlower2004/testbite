@@ -74,6 +74,18 @@ def in_function(body: str) -> str:
         ("x = min(a, b)", ["function: min -> max"]),
         ("x = a.startswith(b)", ["function: startswith -> endswith"]),
         ("x = abs(a - b)", ["unwrap: abs(a - b) -> a - b", "arithmetic: - -> +"]),
+        ("x = list(xs)", ["alias: list(xs) -> xs"]),
+        ("x = xs[:]", ["alias: xs[:] -> xs"]),
+        ("x = a.rows.copy()", ["alias: a.rows.copy() -> a.rows"]),
+        ("x = copy.deepcopy(xs[a])", ["alias: copy.deepcopy(xs[a]) -> xs[a]"]),
+        ("x = [*xs]", ["alias: [*xs] -> xs", "collection: [*xs] -> []"]),
+        (
+            "x = {**a, 'k': b}",
+            [
+                "alias: {**a, 'k': b} -> (a.update({'k': b}) or a)",
+                "collection: {**a, 'k': b} -> {}",
+            ],
+        ),
         (
             "x = 2 * abs(a - b)",
             ["arithmetic: * -> /", "unwrap: abs(a - b) -> (a - b)", "arithmetic: - -> +"],
@@ -190,6 +202,8 @@ def test_a_boundary_that_does_make_a_difference_is_kept() -> None:
         "x = a + b + str(c)",
         "x = a + tuple(b)",
         "x = map(a, b)",
+        "x = list(c)",  # nobody else knows this local
+        "x = set(c for c in xs)",
     ],
 )
 def test_python_noise_is_left_alone(body: str) -> None:
@@ -266,6 +280,8 @@ def test_an_empty_handler_is_not_emptied_again() -> None:
         ("return -1", "constant", "Check that this returns exactly -1."),
         ("x = a.strip()", "unwrap", "Use an input with surrounding whitespace."),
         ("return a.b", "return", "Assert on what `f()` returns."),
+        ("x = a.copy()", "alias", "Check that `a` is unchanged afterwards."),
+        ("return a.copy()", "alias", "Change the result and check that `a` stays the same."),
     ],
 )
 def test_hint_names_the_missing_case(body: str, operator: str, hint: str) -> None:
@@ -342,6 +358,19 @@ def test_very_long_chains_do_not_hit_the_recursion_limit() -> None:
         ("module.exports = { a };", []),
         ("await a.save();", ["await: await a.save() -> a.save()", "remove: await a.save(); -> "]),
         ("const x = a.trim();", ["unwrap: a.trim() -> a"]),
+        ("const x = xs.slice();", ["alias: xs.slice() -> xs"]),
+        ("const x = xs.slice(a);", []),
+        ("const x = structuredClone(a.b);", ["alias: structuredClone(a.b) -> a.b"]),
+        ("const x = Array.from(xs);", ["alias: Array.from(xs) -> xs"]),
+        ("const x = [...new Set(xs)];", ["collection: [...new Set(xs)] -> []"]),
+        ("const x = [...xs];", ["alias: [...xs] -> xs", "collection: [...xs] -> []"]),
+        (
+            "const x = { ...a, b };",
+            [
+                "alias: { ...a, b } -> Object.assign(a, { b })",
+                "collection: { ...a, b } -> {}",
+            ],
+        ),
         ("const x = Math.max(a, b);", ["function: max -> min"]),
         ("const x = xs.some(a);", ["function: some -> every"]),
         (
@@ -420,6 +449,22 @@ def test_go_conversions_keep_their_package_in_use() -> None:
     code = 'package p\nfunc f(a string) string { return strings.TrimSpace(a) + "!" }'
     (m,) = [m for m in mutants(code, "m.go") if m.operator == "unwrap"]
     assert (m.replacement, m.shown) == ('(a + strings.TrimSpace(""))', "a")
+
+
+@pytest.mark.parametrize(
+    ("copied", "applied"),
+    [
+        ("append([]int(nil), a...)", "a"),
+        ("append([]*T{}, l.items...)", "l.items"),
+        ("slices.Clone(a)", "slices.Clip(a)"),
+        ("append(a, b...)", ""),
+        ("strings.Clone(s)", ""),
+    ],
+)
+def test_go_copies(copied: str, applied: str) -> None:
+    code = f"package p\nfunc f(a, b []int) []int {{ c := {copied}; return c }}"
+    found = [m.replacement for m in mutants(code, "m.go") if m.operator == "alias"]
+    assert found == ([applied] if applied else [])
 
 
 def test_go_conditions_keep_their_variables_in_use() -> None:

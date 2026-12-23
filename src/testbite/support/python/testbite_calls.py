@@ -61,20 +61,29 @@ class CallLog:
 
 
 def _arguments(code, local):
-    """The values that a person would have to write down to repeat this call."""
-    names = code.co_varnames
-    count = code.co_argcount + code.co_kwonlyargcount
-    extra = bool(code.co_flags & _VARARGS) + bool(code.co_flags & _VARKEYWORDS)
-    if any(local.get(name) for name in names[count : count + extra]):
-        raise NotPlain
+    """The values that a person would have to write down to repeat this call.
+
+    They come in the order of the signature: `*args` stands before the parameters that follow it.
+    """
+    by_position, by_name = code.co_argcount, code.co_kwonlyargcount
+    count = by_position + by_name
+    takes_more = bool(code.co_flags & _VARARGS)
+    more = code.co_varnames[count : count + takes_more]
+    rest = code.co_varnames[count + takes_more :][: bool(code.co_flags & _VARKEYWORDS)]
+    names = [
+        *code.co_varnames[:by_position],
+        *more,
+        *code.co_varnames[by_position:count],
+        *rest,
+    ]
     if code.co_name not in ("__init__", "__post_init__"):
-        return [local[name] for name in names[:count]]
+        return [local[name] for name in names]
     # The object is still being made, so what counts is the call of its class.
     kind = type(local[names[0]])
     if getattr(vars(kind).get(code.co_name), "__code__", None) is not code:
         raise NotPlain  # called by a subclass that may take other arguments
     if code.co_name == "__init__":
-        return [local[name] for name in names[1:count]]
-    if count > 1:
+        return [local[name] for name in names[1:]]
+    if len(names) > 1:
         raise NotPlain
     return [getattr(local[names[0]], f.name) for f in dataclasses.fields(kind) if f.init]

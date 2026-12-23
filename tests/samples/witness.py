@@ -156,6 +156,14 @@ def excerpt(text):
     return text[:500]
 
 
+def longest(first, *others, key=len, **names):
+    best = first
+    for other in others:
+        if key(other) > key(best):
+            best = other
+    return names.get(best, best)
+
+
 def later(a, b):
     return a if a > b else b
 

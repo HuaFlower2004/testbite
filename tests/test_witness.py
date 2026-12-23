@@ -33,6 +33,7 @@ w.largest([3, 1, 2]), w.shuffled([1, 2, 3])
 w.remember("a"), w.save(MARKER, ""), w.run_command("x"), w.through_a_helper("x")
 w.tail("abc"), w.excerpt("abc"), w.later(1, 2)
 w.merged({"a": 1}, {"a": 2}), w.merged([1], [2])
+w.longest("a"), w.longest("a", "bcd", "ef"), w.longest("a", a="A")
 """
 
 RECORD = """
@@ -134,6 +135,7 @@ def probe(search: WitnessSearch, box: Box, tmp_path: Path, function: str, old: s
         ),
         ("discount", "* 0.8", "* 1.8", "discount(Tier.GOLD, 10)", "returns 8.0", "returns 18.0"),
         ("largest", "best = item\n", "best = 0\n", "largest([1, 2])", "returns 2", "returns 0"),
+        ("longest", " > ", " >= ", "longest('a', 'cd', 'ef')", "returns 'cd'", "returns 'ef'"),
         (
             "merged",
             "and",
@@ -213,6 +215,15 @@ def test_finds_an_input_that_no_test_uses(
         ),
         ("pairs", "[1:]", "[2:]", "pairs([1, 2, 3])", "yields [(1, 2), (2, 3)]", "yields [(1, 3)]"),
         ("defaults", "3", "4", "defaults()", "returns {'retries': 3}", "returns {'retries': 4}"),
+        ("longest", " > ", " < ", "longest('a', 'bcd', 'ef')", "returns 'bcd'", "returns 'a'"),
+        (
+            "longest",
+            "names.get(best, best)",
+            "best",
+            "longest('a', a='A')",
+            "returns 'A'",
+            "returns 'a'",
+        ),
         (
             "halvings",
             "n = n // 2",

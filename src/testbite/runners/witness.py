@@ -53,7 +53,7 @@ class WitnessSearch:
             return result
         calls, names = _with_consistent_names(function["x"])
         changed, answer = spec_file.with_suffix(".changed"), spec_file.with_suffix(".answer")
-        changed.write_bytes(mutant.apply((box.root / mutant.path).read_bytes()))
+        changed.write_bytes(mutant.apply(box.read(mutant.path)))
         spec |= {
             "path": [str(box.root / entry) for entry in self._path],
             "module": calls[0]["module"],

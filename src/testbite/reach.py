@@ -63,8 +63,9 @@ class Reach:
                 if name not in self.order:
                     continue
                 for path, starts in test.calls.items():
-                    known = self.calls[name].get(path) or set()
-                    self.calls[name][path] = None if starts is None else known | starts
+                    known = self.calls[name].get(path, set())
+                    vague = known is None or starts is None
+                    self.calls[name][path] = None if vague else known | starts
                 for path, lines in test.lines.items():
                     self._by_file[path].add(name)
                     self._breadth[name] += len(lines)
@@ -108,6 +109,9 @@ class Reach:
         other code may have good reasons not to look at the details.
         """
         direct = self.tests_on(mutant)
+        if mutant.import_time and mutant.definition[1]:
+            # A default value is read once, when the function is made, but calls depend on it.
+            direct = {name for name in self.order if self._calls_into(name, mutant)}
         if self.asked is not None:
             direct &= self.asked
         if self.patient:

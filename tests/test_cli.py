@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import time
@@ -72,6 +73,21 @@ def test_reports_in_files_and_the_exit_status(project: Path, tmp_path: Path) -> 
     data = json.loads(files[0].read_text(encoding="utf-8"))
     assert data["counts"]["survived"] == 4
     assert "### testbite" in files[1].read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("options", "listed", "heading"),
+    [
+        (("--max", "0"), 4, "SURVIVED  "),
+        (("--max", "0", "--agent"), 4, r"S\d app"),
+        (("--max", "1", "--agent"), 1, r"S\d app"),
+    ],
+)
+def test_how_many_survivors_to_show(
+    project: Path, options: tuple[str, ...], listed: int, heading: str
+) -> None:
+    done = run(project, "app.py", "--python", sys.executable, "--no-probe", *options)
+    assert len(re.findall(f"^{heading}", done.stdout, re.MULTILINE)) == listed
 
 
 def test_json_on_stdout_is_nothing_but_json(project: Path) -> None:

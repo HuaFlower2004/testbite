@@ -157,9 +157,10 @@ class Terminal(Observer):
         caught = len(report.having(Status.CAUGHT))
         survived = len(report.having(Status.SURVIVED))
         missed = len(report.having(Status.UNREACHED))
-        filled = round(score * 24)
-        bar = self.style.bar[0] * filled + self.style.dim(self.style.bar[1] * (24 - filled))
-        self._line(f"{self.style.bold('bite score ' + percent(score))}  {bar}")
+        if not report.repeats:
+            filled = round(score * 24)
+            bar = self.style.bar[0] * filled + self.style.dim(self.style.bar[1] * (24 - filled))
+            self._line(f"{self.style.bold('bite score ' + percent(score))}  {bar}")
         total = caught + survived + missed
         parts = [f"{caught} of {count(total, 'mutant')} caught", f"{survived} survived"]
         doubtful = sum(1 for result in report.having(Status.SURVIVED) if result.swallowed)
@@ -188,7 +189,8 @@ class Terminal(Observer):
         for teeth in shown[:limit]:
             name = teeth.test if teeth.caught else self.style.bold(teeth.test)
             caught = f"caught {teeth.caught} of the {count(teeth.reached, 'mutant')} it ran"
-            self._line(f"{'':10}{name}  {self.style.dim(caught)}")
+            told = caught if teeth.caught else shared.passed_for(teeth)
+            self._line(f"{'':10}{name}  {self.style.dim(told)}")
         if len(shown) > limit:
             self._line(f"{'':10}and {len(shown) - limit} more: --tests --max 0 shows all of them")
         idle = [name for suite in report.suites for name in suite.idle_tests]

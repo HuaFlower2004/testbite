@@ -93,6 +93,15 @@ class Place:
         ]
 
 
+def node_at(root: Node, source: bytes, line: int) -> Node | None:
+    """The innermost node at the first character of a line."""
+    rows = source.split(b"\n")
+    if not 0 < line <= len(rows):
+        return None
+    place = line - 1, len(rows[line - 1]) - len(rows[line - 1].lstrip())
+    return root.descendant_for_point_range(place, place)
+
+
 def flat(text: str) -> str:
     return " ".join(text.split())
 

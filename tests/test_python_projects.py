@@ -62,8 +62,8 @@ def test_a_cached_function_counts_for_every_test_that_needs_it(shop_report: Repo
 def test_tests_without_teeth_are_named(shop_report: Report) -> None:
     toothless = {t.test: t.reached for t in shop_report.teeth if t.toothless}
     assert toothless == {
-        "tests/test_shop.py::test_bulk_runs": 12,
-        "tests/test_shop.py::test_member_runs": 12,
+        "tests/test_shop.py::test_bulk_runs": 13,
+        "tests/test_shop.py::test_member_runs": 13,
     }
     assert all(t.caught <= t.reached for t in shop_report.teeth)
 

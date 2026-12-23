@@ -7,6 +7,7 @@ from collections.abc import Callable, Iterable, Mapping
 
 from testbite.dialects import dialect_for, parse
 from testbite.model import TestInfo
+from testbite.syntax import node_at
 
 
 def changed_tests(
@@ -35,13 +36,10 @@ def changed_tests(
 def _starts_around(file: str, source: bytes, lines: set[int], starts: set[int]) -> set[int]:
     dialect = dialect_for(file)
     assert dialect is not None
-    root, rows = parse(source, dialect).root_node, source.split(b"\n")
+    root = parse(source, dialect).root_node
     hit: set[int] = set()
     for line in lines:
-        if line > len(rows):
-            continue
-        place = line - 1, len(rows[line - 1]) - len(rows[line - 1].lstrip())
-        node = root.descendant_for_point_range(place, place)
+        node = node_at(root, source, line)
         while node is not None and node.parent is not None:
             first, last = node.start_point[0] + 1, node.end_point[0] + 1
             inside = {start for start in starts if first <= start <= last}

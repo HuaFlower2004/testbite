@@ -42,6 +42,7 @@ _INFIX = {
     **{"__gt__": ">", "__ge__": ">="},
 }
 _BY_BUILTIN = ("len", "bool", "str", "repr", "int", "float", "abs", "hash")
+_VARIADIC = (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
 _ACCIDENTS = (TypeError, AttributeError, NameError, RecursionError)
 
 
@@ -57,11 +58,27 @@ class Target:
             parameters = list(inspect.signature(owner).parameters.values())
         elif self.is_constructor:
             parameters = parameters[1:]
-        variadic = (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
-        self.parameters = [p for p in parameters if p.kind not in variadic]
+        self.parameters = parameters
 
-    def expression(self, arguments, texts):
-        """The call as a person would write it, with the given texts for its arguments."""
+    def shown(self, arguments):
+        """The call as a person would write it."""
+        texts = []
+        for parameter, value in zip(self.parameters, arguments):
+            if parameter.kind is parameter.VAR_POSITIONAL:
+                texts.append(", ".join(source_of(item, {}) for item in value))
+            elif parameter.kind is parameter.VAR_KEYWORD:
+                texts.append(", ".join(f"{k}={source_of(v, {})}" for k, v in value.items()))
+            else:
+                texts.append(source_of(value, {}))
+        return self._expression(arguments, texts)
+
+    def called_with(self, arguments, names):
+        """The same call, with a variable for each argument."""
+        stars = {inspect.Parameter.VAR_POSITIONAL: "*", inspect.Parameter.VAR_KEYWORD: "**"}
+        texts = [stars.get(p.kind, "") + name for p, name in zip(self.parameters, names)]
+        return self._expression(arguments, texts)
+
+    def _expression(self, arguments, texts):
         name = self.attribute
         if self.is_constructor:
             return f"{self.owner.__name__}({self._listed(0, arguments, texts)})"
@@ -80,7 +97,16 @@ class Target:
     def _listed(self, start, arguments, texts):
         """Everything that differs from its default, and flags by name."""
         parts, by_name = [], False
-        for parameter, value, text in list(zip(self.parameters, arguments, texts))[start:]:
+        given = list(zip(self.parameters, arguments, texts))
+        # What stands in front of `*args` can only be given by position.
+        in_a_row = any(p.kind is p.VAR_POSITIONAL and value for p, value, _ in given)
+        for parameter, value, text in given[start:]:
+            if parameter.kind in _VARIADIC:
+                parts += [text] if value else []
+                continue
+            if in_a_row and parameter.kind is not parameter.KEYWORD_ONLY:
+                parts.append(text)
+                continue
             default = parameter.default
             if type(default) is type(value) and default == value:
                 by_name = True
@@ -219,7 +245,7 @@ class Experiment:
     def _outcome(self, arguments):
         given = copy.deepcopy(arguments)
         names = {f"_{i}": value for i, value in enumerate(given)}
-        call = self.target.expression(arguments, list(names))
+        call = self.target.called_with(arguments, names)
         try:
             result = eval(call, vars(self.target.module), names)
             verb = "returns"
@@ -288,13 +314,13 @@ class Search:
                     heapq.heappush(waiting, (distance + 1, -interest, next(order), arguments))
 
     def _neighbours(self, base):
-        for i, value in enumerate(base):
-            parameter = self.experiment.target.parameters[i : i + 1]
+        for i, (parameter, value) in enumerate(zip(self.experiment.target.parameters, base)):
             varied = variants(value, self.constants, self.samples)
-            values = itertools.chain(self._pools[i], varied)
             if value is None:
-                values = itertools.chain(self._pools[i], _instead_of_none(parameter))
-            for other in values:
+                varied = _instead_of_none(parameter)
+            for other in itertools.chain(self._pools[i], varied):
+                if parameter.kind in _VARIADIC and type(other) is not type(value):
+                    continue
                 yield [*base[:i], other, *base[i + 1 :]]
 
     def _try(self, arguments, distance, number):
@@ -305,8 +331,7 @@ class Search:
         `number` says which of the recorded calls this is.
         """
         try:
-            texts = [source_of(value, {}) for value in arguments]
-            call = self.experiment.target.expression(arguments, texts)
+            call = self.experiment.target.shown(arguments)
             self.note(self)
             before, reached = self.experiment.original(arguments)
             if not reached or (before.accident and number is None):
@@ -348,7 +373,7 @@ def _distinct(values):
 
 def _instead_of_none(parameter):
     """Values for an optional argument that no test passes, guided by its annotation."""
-    annotation = str(getattr(parameter[0], "annotation", "")) if parameter else ""
+    annotation = str(parameter.annotation)
     for value in (0, 1, 2.5, "", "a", True):
         if re.search(rf"\b{type(value).__name__}\b", annotation):
             yield value

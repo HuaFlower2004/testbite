@@ -57,6 +57,10 @@ class Dialect:
     """Functions whose confusion is a classic bug, keyed by the last part of the callee."""
     conversions: Mapping[str, str]
     """Calls that can be dropped, mapped to the kind of input that shows the difference."""
+    clones: frozenset[str] = field(default_factory=frozenset)
+    """Functions and methods that exist to make a copy."""
+    containers: frozenset[str] = field(default_factory=frozenset)
+    """Functions that make a copy when they get a container of their own kind."""
     never: str = "false && ({})"
     always: str = "true || ({})"
     """Compiled languages keep the original condition so that its variables still count as used."""
@@ -156,6 +160,8 @@ _PYTHON = Dialect(
         "round": "more decimals than are kept",
         "sorted": "items that are not in order yet",
     },
+    clones=frozenset({"copy", "deepcopy"}),
+    containers=frozenset({"dict", "list", "set"}),
     never="False",
     always="True",
     drop="pass",
@@ -257,6 +263,8 @@ def _script(name: str, suffixes: tuple[str, ...], grammar: tuple[str, str]) -> D
             "sort": "items that are not in order yet",
             "reverse": "more than one item",
         },
+        clones=frozenset({"structuredClone", "cloneDeep", "clone", "slice"}),
+        containers=frozenset({"from"}),
         never="false",
         always="true",
         drop=";",

@@ -39,9 +39,7 @@ def render(report: Report) -> str:
     toothless = [t for t in report.teeth if t.toothless]
     if toothless:
         parts.append("#### Tests that never failed for any change")
-        parts.append(
-            "\n".join(f"- `{t.test}` (ran {count(t.reached, 'mutant')})" for t in toothless)
-        )
+        parts.append("\n".join(f"- `{t.test}` {shared.passed_for(t)}" for t in toothless))
     return "\n\n".join(parts)
 
 

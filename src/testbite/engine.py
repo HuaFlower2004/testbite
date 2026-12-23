@@ -8,11 +8,12 @@ import threading
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from testbite import noise
 from testbite import scope as scopes
+from testbite.assertions import asserts_nothing
 from testbite.changed import changed_tests
 from testbite.detect import Detector
 from testbite.dialects import dialect_for
@@ -93,6 +94,8 @@ class Report:
     seconds: float = 0.0
     stopped: str = ""
     """Why the run ended early: "budget" or "interrupted"."""
+    repeats: bool = False
+    """Only some mutants of an earlier report were tried, which says nothing about a score."""
 
     @property
     def results(self) -> list[Result]:
@@ -159,6 +162,7 @@ class Engine:
         root = scopes.find_root(self.options.start, self.options.root)
         scope = self._scope(root)
         report = Report(scope.title, root, self.options.scope_arguments)
+        report.repeats = bool(self.options.only)
         self.observer.started(report)
         with self._workspace(root) as space:
             for runner, part in self._divide(root, scope, space).items():
@@ -238,15 +242,13 @@ class Engine:
         files = part.files or self._followable(space, runner)
         reach, first = self._baseline(report, runner, space, files)
         reach.patient = self.options.every_test
-        asked = changed_tests(
-            first.tests.values(), part.tests, lambda path: (box.root / path).read_bytes()
-        )
+        asked = changed_tests(first.tests.values(), part.tests, box.read)
         if part.tests:
             reach.asked = asked
         if part.follows_tests:
             called = {path for name in asked for path in reach.calls[name]}
             files = {path: None for path in files if path in called}
-        report.sources.update((path, (box.root / path).read_bytes()) for path in files)
+        report.sources.update((path, box.read(path)) for path in files)
         mutants, others = self._mutants(report.sources, files)
         if part.follows_tests:
             mutants = _in_called_functions(mutants, reach, asked)
@@ -283,6 +285,12 @@ class Engine:
             if runner.per_test and not self.options.only:
                 wanted = [name for name in reach.order if not part.tests or name in asked]
                 self._judge_tests(suite, judges, reach, wanted, mutants, others)
+                suite.teeth = [
+                    replace(teeth, asserts=False)
+                    if not teeth.caught and asserts_nothing(first.tests[teeth.test], box.read)
+                    else teeth
+                    for teeth in suite.teeth
+                ]
                 if part.follows_tests:
                     suite.idle_tests = [name for name in wanted if not reach.calls[name]]
         finally:

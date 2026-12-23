@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from textwrap import dedent
 
 from testbite.engine import Report
-from testbite.model import OPERATORS, Mutant, Result, Status, Witness
+from testbite.model import OPERATORS, Mutant, Result, Status, Teeth, Witness
 
 _LONGEST_DIFF = 4
 
@@ -123,6 +123,12 @@ def unrun(report: Report) -> list[Unrun]:
         Unrun(path, function, tuple(sorted({m.line for m in mutants})), tuple(mutants))
         for (path, function), mutants in groups.items()
     ]
+
+
+def passed_for(teeth: Teeth) -> str:
+    """What is wrong with a test that never failed."""
+    text = f"passed for all {teeth.reached} mutants it ran"
+    return text if teeth.asserts else f"{text}, and has no assertion of its own"
 
 
 def percent(share: float) -> str:

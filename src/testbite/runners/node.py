@@ -222,7 +222,7 @@ class NodeRunner(Runner):
         files = sorted({test.file for test in first.tests.values()})
         probes = {}
         for number, path in enumerate(traced):
-            source, dialect = (box.root / path).read_bytes(), dialect_for(path)
+            source, dialect = box.read(path), dialect_for(path)
             assert dialect is not None
             probes[path] = instrument.instrument(source, dialect, number)
         self._prepare_hooks(box, files)
@@ -252,7 +252,7 @@ class NodeRunner(Runner):
     def _prepare_hooks(self, box: Box, files: list[str]) -> None:
         depth = "" if self.workdir == "." else self.workdir + "/"
         for path in files:
-            source, dialect = (box.root / path).read_bytes(), dialect_for(path)
+            source, dialect = box.read(path), dialect_for(path)
             if dialect is None:
                 continue
             up = "../" * (len(PurePosixPath(path).parts) - 1) or "./"

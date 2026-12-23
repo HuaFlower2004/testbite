@@ -63,8 +63,8 @@ def _run(options: argparse.Namespace) -> int:
     from testbite.report.terminal import Terminal
 
     only = frozenset(filter(None, (options.only or "").split(",")))
-    limit = options.max if options.max is not None else (10 if options.agent else 20)
-    terminal = Terminal(sys.stdout, limit=limit or sys.maxsize, tests_first=options.tests)
+    limit = (10 if options.agent else 20) if options.max is None else options.max or sys.maxsize
+    terminal = Terminal(sys.stdout, limit=limit, tests_first=options.tests)
     quiet = options.agent or options.json == "-"
     engine = Engine(
         Options(

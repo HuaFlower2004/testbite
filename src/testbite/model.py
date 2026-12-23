@@ -79,6 +79,7 @@ OPERATORS: dict[str, Operator] = {
     "nullish": Operator(2, "null handling changed", "missing and falsy values are not tested"),
     "function": Operator(2, "opposite function", "the choice of function is not checked"),
     "unwrap": Operator(3, "conversion dropped", "no test input needs this conversion"),
+    "alias": Operator(3, "copy dropped", "no test notices that the original changes as well"),
     "arguments": Operator(3, "arguments swapped", "the argument order is not checked"),
     "await": Operator(3, "await dropped", "nothing checks that this has finished"),
     "constant": Operator(3, "constant off by one", "the value of this constant is not checked"),
@@ -141,6 +142,8 @@ class Result:
 
 FEWEST_CHANCES = 3
 """One or two changes may be equivalent, or have nothing to do with what a test is about."""
+FEWEST_WITH_ASSERTIONS = 6
+"""A test that does assert something may be about a thing that none of a few changes touches."""
 
 
 @dataclass(frozen=True)
@@ -153,7 +156,10 @@ class Teeth:
     caught: int
     judged: bool
     """False when the test has not had all of its chances, so that its silence proves nothing."""
+    asserts: bool = True
+    """False when nothing in its text looks like an assertion."""
 
     @property
     def toothless(self) -> bool:
-        return self.judged and self.reached >= FEWEST_CHANCES and self.caught == 0
+        enough = FEWEST_WITH_ASSERTIONS if self.asserts else FEWEST_CHANCES
+        return self.judged and self.reached >= enough and self.caught == 0

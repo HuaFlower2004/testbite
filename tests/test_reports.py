@@ -58,7 +58,7 @@ def report() -> Report:
     suite = Suite("pytest 9.0, Python 3.12", ".", True, tests=2, seconds=0.5)
     suite.executed, suite.lines = 6, 7
     suite.results = results
-    suite.teeth = [Teeth(tests[0], 3, 0, True), Teeth(tests[1], 3, 1, True)]
+    suite.teeth = [Teeth(tests[0], 3, 0, True, asserts=False), Teeth(tests[1], 3, 1, True)]
     return Report(
         scope="shop.py",
         root=Path("project"),
@@ -107,7 +107,7 @@ bite score 25%  ######..................
 1 of 4 mutants caught, 2 survived, 1 on lines no test executes, in 12 s
 
 NO TEETH  1 of 2 tests never failed for any mutant
-          test_shop.py::test_price  caught 0 of the 3 mutants it ran
+          test_shop.py::test_price  passed for all 3 mutants it ran, and has no assertion of its own
 """
     )
 
@@ -135,7 +135,7 @@ def test_agent(report: Report) -> None:
     assert f"S1 shop.py:2 in price: the exact boundary is not tested [{ids[0]}]" in text
     assert "- if quantity > 10:\n+ if quantity >= 10:\n" in text
     assert "N1 shop.py:8 in label (1 mutant)" in text
-    assert "T1 test_shop.py::test_price (ran 3 mutants)" in text
+    assert "T1 test_shop.py::test_price passed for all 3 mutants it ran, and has no" in text
     assert "testbite --agent shop.py`" in text
     assert "\x1b" not in text
 
@@ -146,6 +146,13 @@ def test_agent_repeats_only_the_survivors_when_nothing_else_is_open(report: Repo
     suite.teeth = []
     ids = ",".join(r.mutant.id for r in suite.results[:2])
     assert f"testbite --agent --only {ids} shop.py`" in render_agent(report)
+
+
+def test_repeated_mutants_are_no_basis_for_a_score(report: Report) -> None:
+    report.repeats = True
+    assert "bite score" not in terminal_text(report)
+    assert "1 of 4 mutants caught, 2 survived" in terminal_text(report)
+    assert render_agent(report).startswith("testbite: repeated mutants (1 caught, 2 survived")
 
 
 def test_agent_with_nothing_left_to_do(report: Report) -> None:

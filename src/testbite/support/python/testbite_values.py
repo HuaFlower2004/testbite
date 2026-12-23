@@ -18,7 +18,9 @@ import fractions
 import itertools
 import re
 import sys
+import types
 
+_NAMED = (type, types.FunctionType, types.BuiltinFunctionType)
 _LONGEST_TEXT = 300
 _MOST_ITEMS = 40
 _DEEPEST = 4
@@ -68,12 +70,12 @@ def _source(value, names, depth):
     if kind in (decimal.Decimal, fractions.Fraction):
         names[kind.__name__] = (kind.__module__, kind.__name__)
         return repr(value)
-    if issubclass(kind, type):
-        return _class_name(value, names)
+    if issubclass(kind, _NAMED):
+        return _global_name(value, names)
     if issubclass(kind, enum.Enum):
         if value.name not in kind.__members__:
             raise NotPlain
-        return f"{_class_name(kind, names)}.{value.name}"
+        return f"{_global_name(kind, names)}.{value.name}"
     if dataclasses.is_dataclass(kind):
         given = []
         for field in dataclasses.fields(kind):
@@ -82,10 +84,10 @@ def _source(value, names, depth):
                 raise NotPlain
             if not _is_default(field, current):
                 given.append(f"{field.name}={inner(current)}")
-        return f"{_class_name(kind, names)}({', '.join(given)})"
+        return f"{_global_name(kind, names)}({', '.join(given)})"
     if issubclass(kind, tuple) and hasattr(kind, "_fields"):
         given = [f"{name}={inner(item)}" for name, item in zip(kind._fields, value)]
-        return f"{_class_name(kind, names)}({', '.join(given)})"
+        return f"{_global_name(kind, names)}({', '.join(given)})"
     raise NotPlain
 
 
@@ -112,13 +114,13 @@ def _is_default(field, value):
     return type(value) is type(field.default) and value == field.default
 
 
-def _class_name(kind, names):
-    """The short name of a class that another process can import."""
-    module, name = kind.__module__, kind.__qualname__
+def _global_name(value, names):
+    """The short name of a class or function that another process can import."""
+    module, name = value.__module__, value.__qualname__
+    if "." in name or getattr(sys.modules.get(module), name, None) is not value:
+        raise NotPlain
     if module == "builtins":
         return name
-    if "." in name or getattr(sys.modules.get(module), name, None) is not kind:
-        raise NotPlain
     if module == "__main__" or names.get(name, (module, name)) != (module, name):
         raise NotPlain
     names[name] = (module, name)
@@ -145,6 +147,8 @@ def variants(value, constants, samples=()):
     `constants` are the numbers and strings that the code under test compares with, and `samples`
     are values of the types that it asks for.
     """
+    if issubclass(type(value), _NAMED):
+        return  # what could take the place of a function?
     yield from _same_kind(value, constants)
     yield from (sample for sample in samples if type(sample) is not type(value))
     if type(value) in (list, tuple):
