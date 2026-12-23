@@ -162,7 +162,7 @@ class Terminal(Observer):
             parts.append(f"{missed} on lines no test executes")
         invalid = len(report.having(Status.INVALID))
         if invalid:
-            parts.append(f"{invalid} did not compile and do not count")
+            parts.append(f"{invalid} not counted because they do not compile")
         self._line(f"{', '.join(parts)}, in {_duration(report.seconds)}")
 
     def _teeth(self, report: Report, limit: int) -> None:

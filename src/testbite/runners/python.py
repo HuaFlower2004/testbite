@@ -107,6 +107,7 @@ def _describe(path: Path) -> Interpreter:
 
 class PythonRunner(Runner):
     languages = ("python",)
+    single_tests = True
     reorders = True
 
     def __init__(

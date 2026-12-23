@@ -392,6 +392,12 @@ def test_go_error_checks_are_mutated_where_the_error_is_returned() -> None:
     assert dropped.catch == "Make this fail and check that `Load` returns the error."
 
 
+def test_go_conversions_keep_their_package_in_use() -> None:
+    code = 'package p\nfunc f(a string) string { return strings.TrimSpace(a) + "!" }'
+    (m,) = [m for m in mutants(code, "m.go") if m.operator == "unwrap"]
+    assert (m.replacement, m.shown) == ('(a + strings.TrimSpace(""))', "a")
+
+
 def test_go_conditions_keep_their_variables_in_use() -> None:
     code = """
         package p

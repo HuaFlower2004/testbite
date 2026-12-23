@@ -79,6 +79,8 @@ class Runner(ABC):
     languages: tuple[str, ...]
     per_test = True
     """Whether single tests can be told apart, in results and in coverage."""
+    single_tests = False
+    """Whether tests can be run one by one, rather than as whole files."""
     reorders = False
     """Whether the second baseline run can use the opposite order."""
     max_workers = 8

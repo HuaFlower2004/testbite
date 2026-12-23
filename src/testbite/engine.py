@@ -8,7 +8,7 @@ import threading
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from testbite import noise
@@ -19,7 +19,7 @@ from testbite.model import Mutant, Result, Status, Teeth, UserError
 from testbite.mutate import mutate
 from testbite.process import Cancelled
 from testbite.reach import Reach, judge_tests
-from testbite.runners.base import Baseline, Runner, Selection
+from testbite.runners.base import Baseline, Runner, Selection, Verdict
 from testbite.schedule import Schedule
 from testbite.workspace import Box, Workspace
 
@@ -409,6 +409,8 @@ class Engine:
         started = time.monotonic()
         box.write(mutant.path, mutant.apply(source))
         verdict = runner.judge(box, logs, mutant.path, selection, self._out_of_time)
+        if runner.single_tests:
+            verdict = self._give_every_test_its_turn(box, logs, runner, mutant, selection, verdict)
         box.write(mutant.path, source)
         direct = reach.tests_on(mutant)
         result = Result(
@@ -423,6 +425,29 @@ class Engine:
         if verdict.status is Status.SURVIVED and self.options.probe:
             return runner.probe(box, logs, result, reach, self._out_of_time)
         return result
+
+    def _give_every_test_its_turn(
+        self,
+        box: Box,
+        logs: Path,
+        runner: Runner,
+        mutant: Mutant,
+        selection: Selection,
+        verdict: Verdict,
+    ) -> Verdict:
+        """Run the tests that lost their turn because an earlier one crashed or hung."""
+        for _ in range(3):
+            left = tuple(n for n in selection.reaching if n in selection.unproven - {*verdict.ran})
+            if not left or verdict.detail not in ("crash", "timeout"):
+                break
+            again = Selection(left, unproven=frozenset(left))
+            more = runner.judge(box, logs, mutant.path, again, self._out_of_time)
+            if not more.ran:
+                break
+            verdict = replace(
+                verdict, ran=verdict.ran + more.ran, failed=verdict.failed + more.failed
+            )
+        return verdict
 
 
 def default_workers() -> int:

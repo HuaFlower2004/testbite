@@ -30,7 +30,7 @@ def diff_of(mutant: Mutant, source: bytes) -> Diff:
         + shown
         + source[mutant.end : end].decode("utf-8", "replace").replace("\r", "")
     )
-    lines = dedent(f"{before}\n\0{after}").split("\n")
+    lines = dedent(f"{before}\n\0{after}".expandtabs(4)).split("\n")
     split = next(i for i, line in enumerate(lines) if "\0" in line)
     removed = _shortened(lines[:split])
     added = _shortened([line.replace("\0", "") for line in lines[split:]])

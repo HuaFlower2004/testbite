@@ -463,7 +463,11 @@ class Mutator(Walker):
             kept = self.unconverted(place, name, given)
             if kept:
                 hint = f"Use an input with {self.dialect.conversions[name]}."
-                self.add("unwrap", place, kept, hint)
+                text, shown = kept, None
+                if self.dialect.name == "go":  # or the package may no longer be used
+                    neutral = "0" if callee(place).startswith("math.") else '""'
+                    text, shown = f"({kept} + {callee(place)}({neutral}))", kept
+                self.add("unwrap", place, text, hint, shown)
         self.swap_arguments(callee(place), given)
 
     def makes_choice(self, call: Place, name: str, given: list[Place]) -> bool:
