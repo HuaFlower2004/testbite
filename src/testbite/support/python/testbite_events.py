@@ -77,6 +77,8 @@ class Session:
         # Compared without case and links, but reported with the original spelling.
         filename = os.path.realpath(filename)
         box = os.path.realpath(self.spec["box"])
+        if normalize(filename) == normalize(box):
+            return "."
         if normalize(filename).startswith(normalize(box) + os.sep):
             filename = filename[len(box) + 1 :]
         return filename.replace(os.sep, "/")
@@ -96,6 +98,10 @@ class Session:
 
         if self.spec["trace"]:
             self.recorder = Recorder(self.spec["trace"], self.spec["box"])
+            if self.spec["examples"]:
+                from testbite_calls import CallLog
+
+                self.recorder.on_call = CallLog(self.recorder)
             self.recorder.start()
 
     def report_lines(self, shared):
@@ -111,6 +117,10 @@ class Session:
                 self.emit("calls", c=context, f=sorted(keys))
             for test, contexts in shared.items():
                 self.emit("shares", t=test, c=contexts)
+            if self.recorder.on_call is not None:
+                for function in self.recorder.on_call.report():
+                    self.emit("examples", **function)
+                self.emit("path", p=[self.relative(entry or os.getcwd()) for entry in sys.path])
             for filename, key in self.spec["trace"].items():
                 try:
                     reported, statements = executable_lines(filename)

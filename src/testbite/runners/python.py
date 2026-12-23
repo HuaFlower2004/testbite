@@ -12,9 +12,10 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from testbite.model import Status, TestInfo, UserError
+from testbite.model import Result, Status, TestInfo, UserError
 from testbite.process import Finished, detached_environment, run
 from testbite.runners.base import Baseline, Runner, Selection, Verdict, last_lines, never
+from testbite.runners.witness import WitnessSearch
 from testbite.workspace import Box
 
 SUPPORT = Path(__file__).resolve().parent.parent / "support" / "python"
@@ -119,7 +120,7 @@ class PythonRunner(Runner):
         self._limits: dict[str, float] = {}
         self._start = 0.0
         self._memory = 0
-        self._bytecode: Path | None = None
+        self._witnesses = WitnessSearch(interpreter.path, SUPPORT / "testbite_probe.py")
 
     def describe(self) -> str:
         return f"{self.tool}, Python {self.interpreter.version} from {self._where()}"
@@ -151,6 +152,7 @@ class PythonRunner(Runner):
             logs,
             {
                 "trace": targets,
+                "examples": self.probes and first is None,
                 "tests": everything,
                 "reaching": everything or [],
                 "reverse": first is not None,
@@ -163,6 +165,7 @@ class PythonRunner(Runner):
         found = _read_baseline(events, done)
         if first is None and not found.problem:
             self._learn(found)
+            self._witnesses.learn(events)
         return found
 
     def _learn(self, found: Baseline) -> None:
@@ -202,6 +205,16 @@ class PythonRunner(Runner):
         )
         return _read_verdict(events, done, changed)
 
+    def probe(
+        self, box: Box, logs: Path, result: Result, cancelled: Callable[[], bool] = never
+    ) -> Result:
+        spec = {"original": str(self.root), "box": str(box.root), "trace": {}}
+        spec_file = logs / f"{uuid.uuid4().hex[:12]}.json"
+        environment = self._environment(box, spec_file)
+        return self._witnesses.look(
+            result, box, spec, spec_file, self.directory(box), environment, cancelled
+        )
+
     def _run(
         self,
         box: Box,
@@ -218,6 +231,7 @@ class PythonRunner(Runner):
             "original": str(self.root),
             "box": str(box.root),
             "events": str(events),
+            "examples": False,
             "tests": None,
             "reaching": [],
             "unproven": [],

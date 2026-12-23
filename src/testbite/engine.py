@@ -188,6 +188,7 @@ class Engine:
         for path in sorted(scope.tests):
             parts.setdefault(detector.runner_for(path), _Part()).tests.add(path)
         for runner, part in parts.items():
+            runner.probes = self.options.probe
             if scope.judges_only:
                 runner.only = frozenset(part.tests)
         return parts
@@ -423,7 +424,7 @@ class Engine:
             detail=verdict.detail,
         )
         if verdict.status is Status.SURVIVED and self.options.probe:
-            return runner.probe(box, logs, result, reach, self._out_of_time)
+            return runner.probe(box, logs, result, self._out_of_time)
         return result
 
     def _give_every_test_its_turn(

@@ -7,13 +7,9 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 from testbite.model import Mutant, Result, Status, TestInfo
 from testbite.workspace import Box
-
-if TYPE_CHECKING:
-    from testbite.reach import Reach
 
 
 def never() -> bool:
@@ -86,6 +82,8 @@ class Runner(ABC):
     max_workers = 8
     only: frozenset[str] = frozenset()
     """When filled, the only test files that get to judge."""
+    probes = False
+    """Whether `probe` will be asked, so that the baseline run can prepare for it."""
 
     def __init__(self, root: Path, workdir: str, extra: Sequence[str] = ()) -> None:
         self.root = root
@@ -131,7 +129,6 @@ class Runner(ABC):
         box: Box,
         logs: Path,
         result: Result,
-        reach: Reach,
         cancelled: Callable[[], bool] = never,
     ) -> Result:
         """Look for an input that shows the difference a surviving mutant makes, if possible."""

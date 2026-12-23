@@ -106,9 +106,12 @@ class Witness:
 
     call: str
     original: str
+    """What the call does, as "returns 3" or "raises ValueError: empty"."""
     changed: str
-    from_tests: bool
-    """True when a test already makes exactly this call and only the assertion is missing."""
+    from_tests: bool = False
+    """True when the tests already make exactly this call and nothing asserts the outcome."""
+    test: str = ""
+    """One of the tests that make it, when that is known."""
 
 
 @dataclass
@@ -125,7 +128,7 @@ class Result:
     """How it was caught ("timeout", "crash") or why it is invalid."""
     witness: Witness | None = None
     probed: int = 0
-    """Inputs for which both versions behaved the same. Many of them hint at an equivalent."""
+    """Inputs that execute the changed statement and for which both versions behave the same."""
 
 
 @dataclass(frozen=True)

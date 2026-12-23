@@ -62,8 +62,8 @@ def advice(result: Result) -> str:
         return explain(result.witness)
     if result.probed:
         return (
-            f"{result.mutant.catch} {result.probed} inputs made no difference, "
-            f"so it may be equivalent."
+            f"{result.mutant.catch} {result.probed} inputs that run this line gave the same "
+            f"result with the change, so it may be equivalent."
         )
     return result.mutant.catch
 
@@ -71,7 +71,8 @@ def advice(result: Result) -> str:
 def explain(witness: Witness) -> str:
     seen = f"{witness.call} {witness.original}, with the change it {witness.changed}."
     if witness.from_tests:
-        return f"A test already runs {seen[:-1]}. Only the assertion is missing."
+        who = test_names([witness.test]) + " already runs" if witness.test else "The tests run"
+        return f"{who} this call, but nothing asserts the outcome: {seen}"
     return seen
 
 
