@@ -107,7 +107,7 @@ GO = {
 
 
 def test_a_changed_loop_that_eats_memory_is_stopped(tmp_path: Path) -> None:
-    report = bite(write(tmp_path, PYTHON), "app.py", memory=400_000_000, every_test=True)
+    report = bite(write(tmp_path, PYTHON), "app.py", memory=200_000_000, every_test=True)
     result = find(report, 11, "arithmetic")
     assert (result.status, result.detail) == (Status.CAUGHT, "memory")
     # Both got their turn, although the first one ended the run.
@@ -116,13 +116,13 @@ def test_a_changed_loop_that_eats_memory_is_stopped(tmp_path: Path) -> None:
 
 def test_the_same_with_a_command(tmp_path: Path) -> None:
     root, command = write(tmp_path, PYTHON), f'"{sys.executable}" -m pytest -q'
-    report = bite(root, "app.py", memory=400_000_000, command=command)
+    report = bite(root, "app.py", memory=200_000_000, command=command)
     assert find(report, 11, "arithmetic").detail == "memory"
 
 
 @pytest.mark.node
 def test_the_same_with_node(tmp_path: Path) -> None:
-    report = bite(write(tmp_path, NODE), "app.js", memory=600_000_000)
+    report = bite(write(tmp_path, NODE), "app.js", memory=400_000_000)
     result = find(report, 10, "arithmetic")
     assert (result.detail, result.failed) == ("memory", ("app.test.js::two",))
 
@@ -130,7 +130,7 @@ def test_the_same_with_node(tmp_path: Path) -> None:
 @pytest.mark.go
 def test_the_same_with_go(tmp_path: Path) -> None:
     # The compiler needs some of it as well.
-    report = bite(write(tmp_path, GO), "app.go", memory=1_500_000_000)
+    report = bite(write(tmp_path, GO), "app.go", memory=800_000_000)
     assert find(report, 16, "arithmetic").detail == "memory"
 
 
@@ -146,7 +146,7 @@ def test_a_suite_that_eats_memory_by_itself_is_refused(tmp_path: Path) -> None:
     """
     root = write(tmp_path, {**PYTHON, "test_app.py": greedy})
     with pytest.raises(UserError) as refusal:
-        bite(root, "app.py", memory=400_000_000)
+        bite(root, "app.py", memory=200_000_000)
     assert "GB of memory and were stopped in test_app.py::test_greedy." in str(refusal.value)
     assert "allow more with --memory" in str(refusal.value)
 

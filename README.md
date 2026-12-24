@@ -252,8 +252,9 @@ its effort on evidence for the few survivors instead of on more mutants.
 - **Printed and logged values are never changed**, so testbite says nothing about tests of output that
   goes through `print` or a logger.
 - **TypeScript is not type-checked.** Some survivors would not compile with `tsc`.
-- **So far it has only been run on Windows 11.** The CI workflow covers Linux and macOS, but it had not
-  run when this was written.
+- **It was written and used on Windows 11.** On Linux only its own tests have run, in a virtual machine
+  with Debian 13, and on macOS nothing has. The CI workflow covers all three, but it had not run when
+  this was written.
 - It is version 0.1.0. Please report survivors that waste your time.
 
 ## Contributing
