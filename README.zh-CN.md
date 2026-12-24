@@ -20,8 +20,8 @@ uvx testbite src/pricing.py     # 单个文件，用整套测试来检验
 uvx testbite init --claude      # 让 Claude Code 自己检查自己写的测试
 ```
 
-从源码安装：`pip install git+https://github.com/HuaFlower2004/testbite`。不想安装的话：
-`uvx --from git+https://github.com/HuaFlower2004/testbite testbite`。
+testbite 还没有上 PyPI。在那之前，先 `pip install git+https://github.com/HuaFlower2004/testbite`，再去掉命令里的 `uvx`；
+或者把 `uvx testbite` 换成 `uvx --from git+https://github.com/HuaFlower2004/testbite testbite`。
 
 运行 testbite 需要 Python 3.10 以上，并且项目现有的测试要能通过。它会自己找到测试框架和虚拟环境，不往项目里装任何东西；
 所有改动都发生在临时副本里，你的文件只会被读取。

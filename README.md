@@ -22,8 +22,9 @@ uvx testbite src/pricing.py     # one file, judged by the whole test suite
 uvx testbite init --claude      # let Claude Code check its own tests
 ```
 
-From source: `pip install git+https://github.com/HuaFlower2004/testbite`, or the same without
-installing anything: `uvx --from git+https://github.com/HuaFlower2004/testbite testbite`.
+testbite is not on PyPI yet. Until it is, install it with
+`pip install git+https://github.com/HuaFlower2004/testbite` and leave out `uvx`, or write
+`uvx --from git+https://github.com/HuaFlower2004/testbite testbite` instead of `uvx testbite`.
 
 testbite needs Python 3.10 or newer to run, and a test suite that passes. It finds your test runner
 and your virtual environment by itself, adds nothing to the project, and works in temporary copies:
