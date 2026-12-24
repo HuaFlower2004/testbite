@@ -141,5 +141,10 @@ class Session:
 
 
 def load():
+    # Our output goes to a file, for which Windows picks an encoding without most characters.
+    # A test that prints a check mark passes in a terminal and has to pass here as well.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     with open(os.environ["TESTBITE_SPEC"], encoding="utf-8") as file:
         return Session(json.load(file))

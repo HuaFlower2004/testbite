@@ -170,6 +170,24 @@ def test_unittest_suites(tmp_path: Path) -> None:
     assert silent(report) == {"test_app.Prices.test_blind"}
 
 
+def test_a_unittest_may_print_anything(tmp_path: Path, monkeypatch) -> None:
+    # The encoding that files get on a Windows for Western Europe. It has no check mark.
+    monkeypatch.setenv("PYTHONIOENCODING", "cp1252")
+    tests = """
+        import unittest
+        import app
+
+        class Prices(unittest.TestCase):
+            def test_net(self):
+                print("\N{CHECK MARK} 价格")
+                self.assertEqual(app.net(5), 10)
+    """
+    files = {"app.py": TWO_MODULES["app/prices.py"], "test_app.py": tests}
+    root = write(tmp_path, files)
+    report = bite(root, "app.py", python=str(_without_pytest(tmp_path / "bare")))
+    assert report.having(Status.CAUGHT)
+
+
 def _without_pytest(folder: Path) -> Path:
     import venv
 

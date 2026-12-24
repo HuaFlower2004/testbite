@@ -48,7 +48,14 @@ def is_beating(folder: Path) -> bool:
 
 
 def test_output_and_exit_code(tmp_path: Path) -> None:
-    done = python("import sys; print('价格'); sys.stderr.write('err'); sys.exit(3)", tmp_path)
+    code = """
+        import sys
+        sys.stdout.buffer.write('价格'.encode())
+        sys.stdout.flush()
+        sys.stderr.write('err')
+        sys.exit(3)
+    """
+    done = python(code, tmp_path)
     assert done.code == 3
     assert "价格" in done.output
     assert "err" in done.output
@@ -116,7 +123,7 @@ def test_enough_memory_is_no_problem(tmp_path: Path) -> None:
 @pytest.mark.skipif(sys.platform != "win32", reason="job objects are a Windows feature")
 def test_a_huge_request_is_refused(tmp_path: Path) -> None:
     done = python("data = b'x' * 1_000_000_000; print('got it')", tmp_path, memory=300_000_000)
-    assert "got it" not in done.output
+    assert "got it" not in done.output.splitlines()  # since 3.14 a traceback shows the code of -c
     # The peak includes what was refused, so testbite may stop the process before it can complain.
     assert done.stopped == "memory" or "MemoryError" in done.output
 
