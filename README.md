@@ -91,7 +91,7 @@ jobs:
   testbite:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # install your project and its test dependencies here
@@ -112,8 +112,8 @@ jobs:
    [docs/mutations.md](docs/mutations.md) shows every kind of change.
 3. For each change it runs the tests that execute this line, four at a time, and stops at the first
    one that fails. A change that makes them crash, hang or eat memory counts as caught. Nothing runs
-   without limits: a changed version may take three times the memory that the tests needed before, but
-   always 2 GB. `--memory 4G` sets a limit of your own.
+   without limits: a changed version may take twice the memory that the tests needed before, and 2 GB
+   at least. `--memory 4G` sets a limit of your own.
 4. For survivors in Python it searches for a call that tells both versions apart. When the changed
    condition comes out differently for several inputs and the result never does, it says that the
    change may be equivalent.
@@ -130,7 +130,87 @@ The bite score is the share of the changes that at least one test noticed.
 | Rust | cargo | no | no | experimental: mutators tested, runner not tested on a real project |
 | Java | Maven, Gradle | no | no | experimental: mutators tested, runner not tested on a real project |
 
-`--cmd` works with all of them.
+unittest, Jest and `node --test` have only run on small projects so far, which are part of the tests of
+testbite. `--cmd` works with all languages in the table.
+
+## Measured
+
+All of this ran on one Windows 11 laptop with 16 cores and 16 GB of memory that was busy with other
+work. The scripts, every single result and what to keep in mind are in [evidence](evidence).
+
+### Tests that models write
+
+Claude Haiku 5.5 and Claude Sonnet 5.6 wrote tests for 14 small modules from released Python packages,
+in one answer and without tools. Means over the modules:
+
+<!-- study -->
+
+| Written by | Suite | Tests | Line coverage | Bite score | Changes caught |
+| --- | --- | --- | --- | --- | --- |
+| Haiku | asked for a test suite | 1360 | 99.9% | 91.1% | 819 of 920 |
+| Haiku | asked for a suite that fails when somebody introduces a bug | 1829 | 99.8% | 91.5% | 823 of 920 |
+| Haiku | the first suite, improved without a report | 2405 | 99.9% | 93.5% | 846 of 920 |
+| Haiku | the first suite, improved with the report of testbite | 1473 | 99.9% | 96.2% | 885 of 920 |
+| Sonnet | asked for a test suite | 1491 | 99.9% | 92.2% | 838 of 920 |
+| Sonnet | asked for a suite that fails when somebody introduces a bug | 2290 | 99.9% | 94.4% | 856 of 920 |
+| Sonnet | the first suite, improved without a report | 2279 | 99.9% | 95.8% | 868 of 920 |
+| Sonnet | the first suite, improved with the report of testbite | 1553 | 99.9% | 96.3% | 890 of 920 |
+
+<!-- /study -->
+
+- For small pure functions, both models write good tests at the first try. The picture at the top is not
+  the rule.
+- Line coverage does not see what is missing. 24 of the 28 first suites run every line, and their bite
+  scores go from 79% to 100%.
+- Asking for a better suite without saying what is missing mostly gives more tests: 1045 more from
+  Haiku for 27 more changes caught, and 788 more from Sonnet for 30. With the report it was 113 more
+  tests for 66 changes, and 62 for 52.
+
+The improved suites are measured with the same changes that the report lists. That shows that a model
+can act on the report, and no more than that. `evidence/study.py` asks for the suites and measures
+them.
+
+### The same file with four tools
+
+`timeparse.py` of pytimeparse with the tests that its authors wrote, at most four processes
+(`evidence/compare/compare.py`):
+
+<!-- comparison -->
+
+| Tool | Changes | Survivors | Visible to a caller | Time |
+| --- | --- | --- | --- | --- |
+| testbite 0.1.0 | 73 | 16 | 5 | 57 s |
+| mutmut 3.10.0 | 136 | 20 | 1 | 2 min 57 s |
+| cosmic-ray 8.9.0 | 285 | 11 | 5 | 8 min 12 s |
+| fermut 0.10.0 | 345 | 34 | 5 | 1 min 57 s |
+
+<!-- /comparison -->
+
+"Visible to a caller" counts the survivors for which one of 11,208 calls of the public function gives
+another answer. There are eight such gaps in these tests, and no tool found more than five of them.
+[The evidence](evidence/README.md#the-same-file-with-four-tools) shows each one and what testbite
+misses. On Linux and macOS, mutmut and fermut fork warm processes and should be faster than here.
+
+### Time for a commit of a real project
+
+`testbite --base HEAD~1 --workers 3` for the three newest commits that change a source file
+and whose own tests pass (`evidence/speed.py`):
+
+<!-- speed -->
+
+| Project | Commit | Tests | Own test run | Changes | Not noticed | testbite |
+| --- | --- | --- | --- | --- | --- | --- |
+| click (Python, pytest) | [7a81527](https://github.com/pallets/click/commit/7a81527) | 2625 | 17.2 s | 31 | 4 | 211 s |
+| click (Python, pytest) | [1ef22c0](https://github.com/pallets/click/commit/1ef22c0) | 2585 | 20.2 s | 25 | 5 | 342 s |
+| click (Python, pytest) | [0ba0f95](https://github.com/pallets/click/commit/0ba0f95) | 2585 | 16.7 s | 88 | 4 | 473 s |
+| ufo (TypeScript, Vitest) | [3c4b43d](https://github.com/unjs/ufo/commit/3c4b43d) | 475 | 32.3 s | 5 | 1 | 26 s |
+| ufo (TypeScript, Vitest) | [7959de5](https://github.com/unjs/ufo/commit/7959de5) | 472 | 6.1 s | 3 | 0 | 26 s |
+| ufo (TypeScript, Vitest) | [4d024df](https://github.com/unjs/ufo/commit/4d024df) | 471 | 6.0 s | 2 | 0 | 20 s |
+| cast (Go) | [6bbc2e0](https://github.com/spf13/cast/commit/6bbc2e0) | 31 | 16.0 s | 37 | 1 | 185 s |
+| cast (Go) | [bced705](https://github.com/spf13/cast/commit/bced705) | 25 | 4.4 s | 4 | 0 | 109 s |
+| cast (Go) | [fa4ea64](https://github.com/spf13/cast/commit/fa4ea64) | 25 | 5.8 s | 16 | 2 | 132 s |
+
+<!-- /speed -->
 
 ## When to use something else
 
@@ -158,7 +238,8 @@ its effort on evidence for the few survivors instead of on more mutants.
   the search gives a reason to. The rest is up to you.
 - **Proof by a call only works for some functions**: Python functions that the tests call with values
   that can be written down (numbers, text, containers, dataclasses, enums, dates) and that have no
-  side effects. testbite never calls anything that touches files, processes or the network.
+  side effects. testbite never calls anything that touches files, processes or the network. In the
+  study above it found a call for 34 of 181 survivors.
 - **It is as slow as your tests.** A change to code that thousands of tests run through takes minutes.
   `--budget` ends a run in time with the most informative results.
 - **Tests that share something outside of the project**, such as a database or a fixed port, get in

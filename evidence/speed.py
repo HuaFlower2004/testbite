@@ -1,13 +1,15 @@
 """How long does testbite take for a commit of a real project?
 
-Takes the three newest commits of click, ufo and cast that change a source file, leaving out merges
-and commits that are about formatting or documentation only (as of 2026-12-21). For each of them it
-runs the tests of the project, and then `testbite --base HEAD~1`.
+Takes the three newest commits of click, ufo and cast that change a source file, leaving out merges,
+commits that are about formatting or documentation only, and one whose own tests fail (as of
+2026-12-21). For each of them it runs the tests of the project, and then `testbite --base HEAD~1`
+with three workers.
 
     uv run python evidence/speed.py D:/somewhere/with/space
 
 Clones and installs the projects into that folder, so it needs git, uv, Node.js, Go and the network.
-Writes `speed.json` and prints a table. Run it on a machine that has nothing else to do.
+Writes `speed.json`. With the name of a project after the folder it only measures that one again.
+Run it on a machine that has nothing else to do.
 """
 
 from __future__ import annotations
@@ -25,6 +27,8 @@ from testbite.process import detached_environment
 
 HERE = Path(__file__).parent
 BIN = "Scripts" if sys.platform == "win32" else "bin"
+LIMITS = {"VITEST_MIN_FORKS": "1", "VITEST_MAX_FORKS": "2"}
+"""Vitest starts a process for every core otherwise, which was too much for the memory."""
 
 
 @dataclass(frozen=True)
@@ -58,7 +62,7 @@ PROJECTS = (
         "cast",
         "Go",
         "https://github.com/spf13/cast",
-        ("6bbc2e0", "bced705", "ed018f4"),
+        ("6bbc2e0", "bced705", "fa4ea64"),
         ("go mod download",),
         "go test -count=1 ./...",
     ),
@@ -74,7 +78,7 @@ def run(command: str, folder: Path) -> tuple[str, float]:
     done = subprocess.run(
         [program, *arguments],
         cwd=folder,
-        env=detached_environment(),  # these projects bring a Python of their own
+        env={**detached_environment(), **LIMITS},  # these projects bring a Python of their own
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -96,44 +100,41 @@ def prepare(project: Project, folder: Path) -> None:
 def measure(project: Project, commit: str, folder: Path) -> dict:
     run(f"git checkout --quiet {commit}", folder)
     _, plain = run(project.test, folder)
-    command = f"{Path(sys.executable).parent.as_posix()}/testbite --base HEAD~1 --json -"
+    command = (
+        f"{Path(sys.executable).parent.as_posix()}/testbite --base HEAD~1 --workers 3 --json -"
+    )
     report = json.loads(run(command, folder)[0])
     counts = report["counts"]
     (suite,) = report["suites"]
     return {
         "project": project.name,
         "language": project.language,
+        "url": project.url,
         "commit": commit,
         "tests": suite["tests"],
         "plain_seconds": round(plain, 1),
-        "mutants": counts["caught"] + counts["survived"] + counts["unreached"],
+        "changes": counts["caught"] + counts["survived"] + counts["unreached"],
         **{key: counts[key] for key in ("caught", "survived", "unreached")},
         "seconds": round(report["seconds"]),
     }
 
 
 def main() -> None:
-    root = Path(sys.argv[1]).resolve()
+    root, chosen = Path(sys.argv[1]).resolve(), sys.argv[2:]
     root.mkdir(parents=True, exist_ok=True)
-    rows = []
-    for project in PROJECTS:
+    file = HERE / "speed.json"
+    rows = json.loads(file.read_text(encoding="utf-8"))["rows"] if file.exists() else []
+    for project in [project for project in PROJECTS if project.name in chosen] or PROJECTS:
         folder = root / project.name
         prepare(project, folder)
+        rows = [row for row in rows if row["project"] != project.name]
         for commit in project.commits:
             rows.append(measure(project, commit, folder))
-            print(rows[-1], file=sys.stderr)
+            print(rows[-1], flush=True)
+    order = [project.name for project in PROJECTS]
+    rows.sort(key=lambda row: order.index(row["project"]))
     result = {"cpus": os.cpu_count(), "platform": sys.platform, "rows": rows}
-    (HERE / "speed.json").write_text(json.dumps(result, indent=1) + "\n", newline="\n")
-    urls = {project.name: project.url for project in PROJECTS}
-    print("| Project | Commit | Tests | Own test run | Mutants | Caught | testbite |")
-    print("| --- | --- | --- | --- | --- | --- | --- |")
-    for row in rows:
-        link = f"[{row['commit']}]({urls[row['project']]}/commit/{row['commit']})"
-        print(
-            f"| {row['project']} ({row['language']}) | {link} "
-            f"| {row['tests']} | {row['plain_seconds']} s | {row['mutants']} | {row['caught']} "
-            f"| {row['seconds']} s |"
-        )
+    file.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

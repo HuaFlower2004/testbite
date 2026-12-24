@@ -1,0 +1,122 @@
+{
+ "coverage": 100.0,
+ "score": 0.8939,
+ "counts": {
+  "caught": 59,
+  "survived": 7,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 84,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "2fa416",
+   "line": 58,
+   "function": "merge_with",
+   "operator": "logic",
+   "removed": [
+    "if len(dicts) == 1 and not isinstance(dicts[0], Mapping):"
+   ],
+   "added": [
+    "if not isinstance(dicts[0], Mapping):"
+   ],
+   "advice": "merge_with(sum) returns {}, with the change it raises IndexError: tuple index out of range.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "4bc721",
+   "line": 58,
+   "function": "merge_with",
+   "operator": "logic",
+   "removed": [
+    "if len(dicts) == 1 and not isinstance(dicts[0], Mapping):"
+   ],
+   "added": [
+    "if len(dicts) == 1:"
+   ],
+   "advice": "merge_with(sum, {'a': 1}) returns {'a': 1}, with the change it raises AttributeError: 'str' object has no attribute 'items'.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "619f0f",
+   "line": 217,
+   "function": "dissoc",
+   "operator": "branch-on",
+   "removed": [
+    "if len(keys) < len(d) * .6:"
+   ],
+   "added": [
+    "if True:"
+   ],
+   "advice": "dissoc({'a': 1, 'b': 2}, 'y', 'x', factory=OrderedDict) returns OrderedDict({'b': 2, 'a': 1}), with the change it returns OrderedDict({'a': 1, 'b': 2}).",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "e7c1dc",
+   "line": 217,
+   "function": "dissoc",
+   "operator": "branch-off",
+   "removed": [
+    "if len(keys) < len(d) * .6:"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "dissoc({'x': 1, 'y': 2, 'z': 3}, 'x', factory=OrderedDict) returns OrderedDict({'y': 2, 'z': 3}), with the change it returns OrderedDict({'z': 3, 'y': 2}).",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "69289c",
+   "line": 217,
+   "function": "dissoc",
+   "operator": "boundary",
+   "removed": [
+    "if len(keys) < len(d) * .6:"
+   ],
+   "added": [
+    "if len(keys) <= len(d) * .6:"
+   ],
+   "advice": "For 2 inputs this part came out differently and the result was still the same, so the change may be equivalent. If it is not: A test where `len(keys) == len(d) * .6` would catch it.",
+   "counterexample": false,
+   "may_be_equivalent": true
+  },
+  {
+   "id": "33204e",
+   "line": 217,
+   "function": "dissoc",
+   "operator": "arithmetic",
+   "removed": [
+    "if len(keys) < len(d) * .6:"
+   ],
+   "added": [
+    "if len(keys) < len(d) / .6:"
+   ],
+   "advice": "dissoc({'a': 1, 'b': 2}, 'y', 'x', factory=OrderedDict) returns OrderedDict({'b': 2, 'a': 1}), with the change it returns OrderedDict({'a': 1, 'b': 2}).",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "23a720",
+   "line": 220,
+   "function": "dissoc",
+   "operator": "branch-on",
+   "removed": [
+    "if key in d2:"
+   ],
+   "added": [
+    "if True:"
+   ],
+   "advice": "dissoc({'x': 1, 'y': 2}, 3) returns {'x': 1, 'y': 2}, with the change it raises KeyError: 3.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 60.31
+}

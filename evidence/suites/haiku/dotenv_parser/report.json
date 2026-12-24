@@ -1,0 +1,34 @@
+{
+ "coverage": 100.0,
+ "score": 0.9846,
+ "counts": {
+  "caught": 64,
+  "survived": 1,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {
+  "the tests cannot be loaded": 1
+ },
+ "tests": 99,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "e9ccec",
+   "line": 138,
+   "function": "parse_value",
+   "operator": "branch-off",
+   "removed": [
+    "elif char in (\"\", \"\\n\", \"\\r\"):"
+   ],
+   "added": [
+    "elif False:"
+   ],
+   "advice": "Add a case where `char in (\"\", \"\\n\", \"\\r\")` is true and check that it returns `\"\"`.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 66.23
+}

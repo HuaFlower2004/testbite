@@ -1,0 +1,47 @@
+{
+ "coverage": 100.0,
+ "score": 0.9259,
+ "counts": {
+  "caught": 25,
+  "survived": 2,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 70,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "58c11a",
+   "line": 93,
+   "function": "parse_timezone",
+   "operator": "constant",
+   "removed": [
+    "hours = int(matches.get(\"tz_hour\", 0))"
+   ],
+   "added": [
+    "hours = int(matches.get(\"tz_hour\", 1))"
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "96fc4e",
+   "line": 137,
+   "function": "parse_date",
+   "operator": "constant",
+   "removed": [
+    "year=int(groups.get(\"year\", 0)),"
+   ],
+   "added": [
+    "year=int(groups.get(\"year\", 1)),"
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 27.11
+}

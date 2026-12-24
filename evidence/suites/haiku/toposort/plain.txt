@@ -1,0 +1,26 @@
+testbite: bite score 93% (50 caught, 4 survived, 0 not run, 0 did not compile, 0 not tried) for toposort.py
+
+S1 toposort.py:6 at module level: the value of this constant is not checked [ecfe28]
+- _NODE_DONE = -2
++ _NODE_DONE = -3
+catch it: Check a result that depends on this -2.
+
+S2 toposort.py:177 in TopologicalSorter.done: the exact boundary is not tested [fe0b2b]
+- if stat >= 0:
++ if stat > 0:
+passed anyway: test_toposort.py::test_done_node_not_yet_passed_out_raises, test_toposort.py::test_done_node_still_blocked_raises_and_leaves_state_intact, test_toposort.py::test_done_twice_raises_already_marked_done and 1 more
+catch it: A test where `stat == 0` would catch it.
+
+S3 toposort.py:206 in TopologicalSorter._find_cycle: nothing checks what this branch does [e64adc]
+- if node in seen:
++ if False:
+passed anyway: test_toposort.py::test_single_node_without_predecessors_is_ready, test_toposort.py::test_predecessor_is_implicitly_added, test_toposort.py::test_add_accumulates_dependencies_across_calls and 61 more
+catch it: Add a case where `node in seen` is true and check that the rest is skipped.
+
+S4 toposort.py:230 in TopologicalSorter._find_cycle: the effect of this statement is not checked [c141f7]
+- itstack.pop()
+passed anyway: test_toposort.py::test_single_node_without_predecessors_is_ready, test_toposort.py::test_predecessor_is_implicitly_added, test_toposort.py::test_add_accumulates_dependencies_across_calls and 50 more
+catch it: Check something that `itstack.pop(...)` changes.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only ecfe28,fe0b2b,e64adc,c141f7 toposort.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

@@ -1,0 +1,72 @@
+testbite: bite score 84% (61 caught, 12 survived, 0 not run, 0 did not compile, 0 not tried) for timeparse.py
+
+S1 timeparse.py:80 at module level: the text is not checked [8ed9dc]
+- re.compile(r"\s*" + timefmt + r"\s*$", re.I) for timefmt in TIMEFORMATS
++ re.compile("" + timefmt + r"\s*$", re.I) for timefmt in TIMEFORMATS
+catch it: Compare the exact text.
+
+S2 timeparse.py:111 in _interpret_as_minutes: no test needs this part of the condition [648bb2]
+- and (("hours" not in mdict) or (mdict["hours"] is None))
+passed anyway: test_timeparse.py::test_minutes_granularity[1:30-5400], test_timeparse.py::test_minutes_granularity[-1:30--5400], test_timeparse.py::test_minutes_granularity[+1:30-5400] and 1 more
+catch it: _interpret_as_minutes(':', {'weeks': None, 'days': None, 'hours': '1', 'mins': '02', 'secs': '03'}) returns {'weeks': None, 'days': None, 'hours': '1', 'mins': '02', 'secs': '03'} and leaves {'weeks': None, 'days': None, 'hours': '1', 'mins': '02', 'secs': '03'}, with the change it returns {'weeks': None, 'days': None, 'hours': '02', 'mins': '03'} and leaves {'weeks': None, 'days': None, 'hours': '02', 'mins': '03'}.
+
+S3 timeparse.py:111 in _interpret_as_minutes: no test needs this part of the condition [c1976c]
+- and (("hours" not in mdict) or (mdict["hours"] is None))
++ and (("hours" not in mdict))
+passed anyway: test_timeparse.py::test_minutes_granularity[1:30-5400], test_timeparse.py::test_minutes_granularity[-1:30--5400], test_timeparse.py::test_minutes_granularity[+1:30-5400] and 1 more
+catch it: _interpret_as_minutes(':', {'weeks': None, 'days': None, 'hours': None, 'mins': '5', 'secs': None}) returns {'weeks': None, 'days': None, 'hours': '5', 'mins': None} and leaves {'weeks': None, 'days': None, 'hours': '5', 'mins': None}, with the change it returns {'weeks': None, 'days': None, 'hours': None, 'mins': '5', 'secs': None} and leaves {'weeks': None, 'days': None, 'hours': None, 'mins': '5', 'secs': None}.
+
+S4 timeparse.py:112 in _interpret_as_minutes: no test needs this part of the condition [257c08]
+- and (("days" not in mdict) or (mdict["days"] is None))
+passed anyway: test_timeparse.py::test_minutes_granularity[1:30-5400], test_timeparse.py::test_minutes_granularity[-1:30--5400], test_timeparse.py::test_minutes_granularity[+1:30-5400] and 1 more
+catch it: A test where only `("days" not in mdict) or (mdict["days"] is None)` is false would catch it.
+
+S5 timeparse.py:112 in _interpret_as_minutes: no test needs this part of the condition [5f99ed]
+- and (("days" not in mdict) or (mdict["days"] is None))
++ and (("days" not in mdict))
+passed anyway: test_timeparse.py::test_minutes_granularity[1:30-5400], test_timeparse.py::test_minutes_granularity[-1:30--5400], test_timeparse.py::test_minutes_granularity[+1:30-5400] and 1 more
+catch it: _interpret_as_minutes(':', {'weeks': None, 'days': None, 'hours': None, 'mins': '5', 'secs': None}) returns {'weeks': None, 'days': None, 'hours': '5', 'mins': None} and leaves {'weeks': None, 'days': None, 'hours': '5', 'mins': None}, with the change it returns {'weeks': None, 'days': None, 'hours': None, 'mins': '5', 'secs': None} and leaves {'weeks': None, 'days': None, 'hours': None, 'mins': '5', 'secs': None}.
+
+S6 timeparse.py:113 in _interpret_as_minutes: no test needs this part of the condition [c60b46]
+- and (("weeks" not in mdict) or (mdict["weeks"] is None))
+passed anyway: test_timeparse.py::test_minutes_granularity[1:30-5400], test_timeparse.py::test_minutes_granularity[-1:30--5400], test_timeparse.py::test_minutes_granularity[+1:30-5400] and 1 more
+catch it: A test where only `("weeks" not in mdict) or (mdict["weeks"] is None)` is false would catch it.
+
+S7 timeparse.py:113 in _interpret_as_minutes: no test needs this part of the condition [e341c9]
+- and (("weeks" not in mdict) or (mdict["weeks"] is None))
++ and (("weeks" not in mdict))
+passed anyway: test_timeparse.py::test_minutes_granularity[1:30-5400], test_timeparse.py::test_minutes_granularity[-1:30--5400], test_timeparse.py::test_minutes_granularity[+1:30-5400] and 1 more
+catch it: _interpret_as_minutes(':', {'weeks': None, 'days': None, 'hours': None, 'mins': '5', 'secs': None}) returns {'weeks': None, 'days': None, 'hours': '5', 'mins': None} and leaves {'weeks': None, 'days': None, 'hours': '5', 'mins': None}, with the change it returns {'weeks': None, 'days': None, 'hours': None, 'mins': '5', 'secs': None} and leaves {'weeks': None, 'days': None, 'hours': None, 'mins': '5', 'secs': None}.
+
+S8 timeparse.py:114 in _interpret_as_minutes: no test needs this part of the condition [1b6186]
+- and (("mins" in mdict and mdict["mins"] is not None))
++ and (("mins" in mdict))
+passed anyway: test_timeparse.py::test_minutes_granularity[1:30-5400], test_timeparse.py::test_minutes_granularity[-1:30--5400], test_timeparse.py::test_minutes_granularity[+1:30-5400] and 1 more
+catch it: _interpret_as_minutes(':', {'weeks': None, 'days': None, 'hours': None, 'mins': None, 'secs': '.'}) returns {'weeks': None, 'days': None, 'hours': None, 'mins': None, 'secs': '.'} and leaves {'weeks': None, 'days': None, 'hours': None, 'mins': None, 'secs': '.'}, with the change it returns {'weeks': None, 'days': None, 'hours': None, 'mins': '.'} and leaves {'weeks': None, 'days': None, 'hours': None, 'mins': '.'}.
+
+S9 timeparse.py:125 in timeparse: the text is not checked [5179e6]
+- def timeparse(sval: str, granularity: str = "seconds") -> Optional[Union[int, float]]:
++ def timeparse(sval: str, granularity: str = "") -> Optional[Union[int, float]]:
+catch it: Compare the exact text.
+
+S10 timeparse.py:170 in timeparse: no test input needs this conversion [56d8ce]
+- if match and match.group(0).strip():
++ if match and match.group(0):
+passed anyway: test_timeparse.py::test_unit_aliases[2{}-w-604800], test_timeparse.py::test_unit_aliases[2{}-wk-604800], test_timeparse.py::test_unit_aliases[2{}-wks-604800] and 167 more
+catch it: Use an input with surrounding whitespace.
+
+S11 timeparse.py:186 in timeparse: no test needs this part of the condition [a26812]
+- "secs" not in mdict
+- or mdict["secs"] is None
++ mdict["secs"] is None
+passed anyway: test_timeparse.py::test_clock_formats[1:24.5-84.5], test_timeparse.py::test_clock_formats[:22.5-22.5], test_timeparse.py::test_clock_formats[1:02:03.5-3723.5] and 28 more
+catch it: A test where only `"secs" not in mdict` is true would catch it.
+
+S12 timeparse.py:203 in timeparse: the value of this constant is not checked [7a9133]
+- + (int(mdict["secs"], 10) if mdict["secs"] else 0)
++ + (int(mdict["secs"], 11) if mdict["secs"] else 0)
+passed anyway: test_timeparse.py::test_decimal_values_and_return_types[1.2 minutes-72], test_timeparse.py::test_decimal_values_and_return_types[4.1m-246], test_timeparse.py::test_decimal_values_and_return_types[1.5h-5400] and 7 more
+catch it: Check a result that depends on this 10.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only 8ed9dc,648bb2,c1976c,257c08,5f99ed,c60b46,e341c9,1b6186,5179e6,56d8ce,a26812,7a9133 timeparse.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

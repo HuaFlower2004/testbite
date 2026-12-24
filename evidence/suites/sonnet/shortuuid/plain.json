@@ -1,0 +1,34 @@
+{
+ "coverage": 100.0,
+ "score": 0.9828,
+ "counts": {
+  "caught": 57,
+  "survived": 1,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {
+  "the tests cannot be loaded": 4
+ },
+ "tests": 78,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "d9e974",
+   "line": 90,
+   "function": "ShortUUID.uuid",
+   "operator": "branch-off",
+   "removed": [
+    "if pad_length is None:"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "Add a case where `pad_length is None` is true and check the effect of `pad_length = self._length`.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 52.25
+}

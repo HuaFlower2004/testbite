@@ -1,0 +1,62 @@
+{
+ "coverage": 100.0,
+ "score": 0.9744,
+ "counts": {
+  "caught": 114,
+  "survived": 3,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 133,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "4f55b3",
+   "line": 116,
+   "function": "floor",
+   "operator": "unwrap",
+   "removed": [
+    "options = sorted(options)"
+   ],
+   "added": [
+    "options = list(options)"
+   ],
+   "advice": "floor(7, [50, 4, 1.5, 25, 2.5]) returns 4, with the change it returns 2.5.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "1340a1",
+   "line": 141,
+   "function": "Bits.__init__",
+   "operator": "branch-on",
+   "removed": [
+    "if type(val) is not int:"
+   ],
+   "added": [
+    "if True:"
+   ],
+   "advice": "For 390 inputs this part came out differently and the result was still the same, so the change may be equivalent. If it is not: Add a case where `type(val) is not int` is false and check the result.",
+   "counterexample": false,
+   "may_be_equivalent": true
+  },
+  {
+   "id": "3c4b31",
+   "line": 146,
+   "function": "Bits.__init__",
+   "operator": "branch-on",
+   "removed": [
+    "if type(val) is str:"
+   ],
+   "added": [
+    "if True:"
+   ],
+   "advice": "test_bad_type_raises_type_error[1.5] already runs this call, but nothing asserts the outcome: Bits(1.5) raises TypeError: initialized with bad type: float, with the change it raises TypeError: object of type 'float' has no len().",
+   "counterexample": true,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 93.8
+}

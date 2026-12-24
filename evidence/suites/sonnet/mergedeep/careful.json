@@ -1,0 +1,32 @@
+{
+ "coverage": 100.0,
+ "score": 0.9787,
+ "counts": {
+  "caught": 46,
+  "survived": 1,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 158,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "29ed2d",
+   "line": 42,
+   "function": "_handle_merge_additive",
+   "operator": "logic",
+   "removed": [
+    "elif isinstance(destination[key], Counter) and isinstance(source[key], Counter):"
+   ],
+   "added": [
+    "elif isinstance(source[key], Counter):"
+   ],
+   "advice": "_handle_merge_additive({'k': {1}}, {'k': Counter({'a': 1})}, 'k') leaves {'k': Counter({'a': 1})}, with the change it leaves {'k': {'a', 1}}.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 67.84
+}

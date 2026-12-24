@@ -1,9 +1,10 @@
-"""The examples in the documentation have to be true."""
+"""The examples, the numbers and the links in the documentation have to be right."""
 
 from __future__ import annotations
 
 import re
 from dataclasses import replace
+from importlib import import_module
 from pathlib import Path
 
 import pytest
@@ -12,7 +13,8 @@ from testbite.dialects import dialect_for
 from testbite.model import OPERATORS
 from testbite.mutate import mutate
 
-PAGE = (Path(__file__).parent.parent / "docs" / "mutations.md").read_text(encoding="utf-8")
+ROOT = Path(__file__).parent.parent
+PAGE = (ROOT / "docs" / "mutations.md").read_text(encoding="utf-8")
 ROW = re.compile(r"^\| (\w[^|]*) \| `(.+?)` \| `(.+?)` \|$", re.MULTILINE)
 FRAMES = {
     "m.py": "def f(self, a, b, xs, name, item):\n    {}\n",
@@ -52,3 +54,21 @@ def test_example(file: str, change: str, code: str, becomes: str) -> None:
 
 def test_every_kind_of_change_has_an_example() -> None:
     assert {change for _, change, _, _ in rows()} == {op.title for op in OPERATORS.values()}
+
+
+def test_the_tables_show_the_results(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.syspath_prepend(str(ROOT / "evidence"))
+    for path, text in import_module("summarize").render().items():
+        assert path.read_text(encoding="utf-8") == text, "run evidence/summarize.py"
+
+
+def test_links_inside_the_repository_lead_somewhere() -> None:
+    pages = [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("e*/**/*.md")]
+    links = [
+        (page, link)
+        for page in pages
+        for link in re.findall(r"\]\(([^)#]+)[^)]*\)", page.read_text(encoding="utf-8"))
+        if not link.startswith("https:")
+    ]
+    assert len(links) > 10
+    assert [(str(page), link) for page, link in links if not (page.parent / link).exists()] == []

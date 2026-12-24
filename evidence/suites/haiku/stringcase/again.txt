@@ -1,0 +1,16 @@
+testbite: bite score 94% (34 caught, 2 survived, 0 not run, 0 did not compile, 0 not tried) for stringcase.py
+
+S1 stringcase.py:98 in pathcase: nothing checks what this branch does [e65509]
+- if not string:
++ if False:
+passed anyway: test_stringcase.py::test_pathcase[helloWorld-hello/world], test_stringcase.py::test_pathcase[HelloWorld-hello/world], test_stringcase.py::test_pathcase[hello_world-hello/world] and 7 more
+catch it: Add a case where `not string` is true and check that it returns `string`.
+
+S2 stringcase.py:133 in sentencecase: nothing checks what this branch does [89f7d0]
+- if not string:
++ if False:
+passed anyway: test_stringcase.py::test_sentencecase[helloWorld-Hello world], test_stringcase.py::test_sentencecase[HelloWorld-Hello world], test_stringcase.py::test_sentencecase[hello_world-Hello world] and 9 more
+catch it: Add a case where `not string` is true and check that it returns `string`.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only e65509,89f7d0 stringcase.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

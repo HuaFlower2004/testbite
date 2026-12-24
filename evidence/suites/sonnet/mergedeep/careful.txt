@@ -1,0 +1,10 @@
+testbite: bite score 98% (46 caught, 1 survived, 0 not run, 0 did not compile, 0 not tried) for mergedeep.py
+
+S1 mergedeep.py:42 in _handle_merge_additive: no test needs this part of the condition [29ed2d]
+- elif isinstance(destination[key], Counter) and isinstance(source[key], Counter):
++ elif isinstance(source[key], Counter):
+passed anyway: test_mergedeep.py::test_nested_mappings_are_merged_recursively[Strategy.ADDITIVE], test_mergedeep.py::test_nested_mappings_are_merged_recursively[Strategy.TYPESAFE_ADDITIVE], test_mergedeep.py::test_additive_fallback_replacement_is_deep_copied and 22 more
+catch it: _handle_merge_additive({'k': {1}}, {'k': Counter({'a': 1})}, 'k') leaves {'k': Counter({'a': 1})}, with the change it leaves {'k': {'a', 1}}.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only 29ed2d mergedeep.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

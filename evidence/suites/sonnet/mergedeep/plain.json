@@ -1,0 +1,122 @@
+{
+ "coverage": 100.0,
+ "score": 0.8511,
+ "counts": {
+  "caught": 40,
+  "survived": 7,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 122,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "081d5d",
+   "line": 23,
+   "function": "_handle_merge_replace",
+   "operator": "logic",
+   "removed": [
+    "if isinstance(destination[key], Counter) and isinstance(source[key], Counter):"
+   ],
+   "added": [
+    "if isinstance(source[key], Counter):"
+   ],
+   "advice": "_handle_merge_replace({'a': 1}, {'a': Counter({'a': 1})}, 'a') returns None, with the change it raises TypeError: argument of type 'int' is not iterable.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "66714e",
+   "line": 36,
+   "function": "_handle_merge_additive",
+   "operator": "logic",
+   "removed": [
+    "elif isinstance(destination[key], set) and isinstance(source[key], set):"
+   ],
+   "added": [
+    "elif isinstance(source[key], set):"
+   ],
+   "advice": "_handle_merge_additive({'k': Counter({'a': 1})}, {'k': {1}}, 'k') leaves {'k': {1}}, with the change it leaves {'k': Counter({'a': 1, 1: 1})}.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "7d37ad",
+   "line": 38,
+   "function": "_handle_merge_additive",
+   "operator": "alias",
+   "removed": [
+    "destination[key].update(deepcopy(source[key]))"
+   ],
+   "added": [
+    "destination[key].update(source[key])"
+   ],
+   "advice": "Check that `source[key]` is unchanged afterwards.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "2e284b",
+   "line": 41,
+   "function": "_handle_merge_additive",
+   "operator": "alias",
+   "removed": [
+    "destination[key] = destination[key] + deepcopy(source[key])"
+   ],
+   "added": [
+    "destination[key] = destination[key] + (source[key])"
+   ],
+   "advice": "Check that `source[key]` is unchanged afterwards.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "29ed2d",
+   "line": 42,
+   "function": "_handle_merge_additive",
+   "operator": "logic",
+   "removed": [
+    "elif isinstance(destination[key], Counter) and isinstance(source[key], Counter):"
+   ],
+   "added": [
+    "elif isinstance(source[key], Counter):"
+   ],
+   "advice": "_handle_merge_additive({'k': {1}}, {'k': Counter({'a': 1})}, 'k') leaves {'k': Counter({'a': 1})}, with the change it leaves {'k': {'a', 1}}.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "e773c7",
+   "line": 44,
+   "function": "_handle_merge_additive",
+   "operator": "alias",
+   "removed": [
+    "destination[key].update(deepcopy(source[key]))"
+   ],
+   "added": [
+    "destination[key].update(source[key])"
+   ],
+   "advice": "Check that `source[key]` is unchanged afterwards.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "2dc6c5",
+   "line": 70,
+   "function": "_is_recursive_merge",
+   "operator": "logic",
+   "removed": [
+    "both_counter = isinstance(a, Counter) and isinstance(b, Counter)"
+   ],
+   "added": [
+    "both_counter = isinstance(b, Counter)"
+   ],
+   "advice": "_is_recursive_merge({'b': 1}, Counter({'a': 1})) returns True, with the change it returns False.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 51.5
+}

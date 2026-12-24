@@ -1,0 +1,501 @@
+{
+ "coverage": 98.9,
+ "score": 0.7963,
+ "counts": {
+  "caught": 129,
+  "survived": 32,
+  "unreached": 1,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {
+  "the tests cannot be loaded": 6
+ },
+ "tests": 171,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "55ce97",
+   "line": 83,
+   "function": null,
+   "operator": "collection",
+   "removed": [
+    "UNCOUNTABLES: typing.Set[str] = {",
+    "    'equipment',",
+    "    'fish',",
+    "... 9 more lines"
+   ],
+   "added": [
+    "UNCOUNTABLES: typing.Set[str] = set()"
+   ],
+   "advice": "Check what is inside, beyond its type or length.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "dc5b02",
+   "line": 106,
+   "function": "_irregular.caseinsensitive",
+   "operator": "unwrap",
+   "removed": [
+    "return ''.join('[' + char + char.upper() + ']' for char in string)"
+   ],
+   "added": [
+    "return ''.join('[' + char + char + ']' for char in string)"
+   ],
+   "advice": "Use an input with lower case letters.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "067979",
+   "line": 108,
+   "function": "_irregular",
+   "operator": "branch-off",
+   "removed": [
+    "if singular[0].upper() == plural[0].upper():"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "Add a case where `singular[0].upper() == plural[0].upper()` is true and check the effect of `SINGULARS.insert(0, ( r\"(?i)({}){}$\"....`.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "3d815b",
+   "line": 108,
+   "function": "_irregular",
+   "operator": "unwrap",
+   "removed": [
+    "if singular[0].upper() == plural[0].upper():"
+   ],
+   "added": [
+    "if singular[0] == plural[0].upper():"
+   ],
+   "advice": "Use an input with lower case letters.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "fdfe19",
+   "line": 108,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "if singular[0].upper() == plural[0].upper():"
+   ],
+   "added": [
+    "if singular[1].upper() == plural[0].upper():"
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "b244bd",
+   "line": 108,
+   "function": "_irregular",
+   "operator": "unwrap",
+   "removed": [
+    "if singular[0].upper() == plural[0].upper():"
+   ],
+   "added": [
+    "if singular[0].upper() == plural[0]:"
+   ],
+   "advice": "Use an input with lower case letters.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "e3ffdb",
+   "line": 108,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "if singular[0].upper() == plural[0].upper():"
+   ],
+   "added": [
+    "if singular[0].upper() == plural[1].upper():"
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "0a4c22",
+   "line": 109,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "PLURALS.insert(0, ("
+   ],
+   "added": [
+    "PLURALS.insert(1, ("
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "4e59bf",
+   "line": 113,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "PLURALS.insert(0, ("
+   ],
+   "added": [
+    "PLURALS.insert(1, ("
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "ad0899",
+   "line": 117,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "SINGULARS.insert(0, ("
+   ],
+   "added": [
+    "SINGULARS.insert(1, ("
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "f8588e",
+   "line": 122,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "PLURALS.insert(0, ("
+   ],
+   "added": [
+    "PLURALS.insert(1, ("
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "9a35e4",
+   "line": 127,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "PLURALS.insert(0, ("
+   ],
+   "added": [
+    "PLURALS.insert(1, ("
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "5b0175",
+   "line": 128,
+   "function": "_irregular",
+   "operator": "unwrap",
+   "removed": [
+    "r\"{}{}$\".format(singular[0].lower(),"
+   ],
+   "added": [
+    "r\"{}{}$\".format(singular[0],"
+   ],
+   "advice": "Use an input with upper case letters.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "aaf0a4",
+   "line": 130,
+   "function": "_irregular",
+   "operator": "unwrap",
+   "removed": [
+    "plural[0].lower() + plural[1:]"
+   ],
+   "added": [
+    "plural[0] + plural[1:]"
+   ],
+   "advice": "Use an input with upper case letters.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "c81d7b",
+   "line": 132,
+   "function": "_irregular",
+   "operator": "remove",
+   "removed": [
+    "PLURALS.insert(0, (",
+    "    r\"{}{}$\".format(plural[0].upper(), caseinsensitive(plural[1:])),",
+    "    plural[0].upper() + plural[1:]",
+    "))"
+   ],
+   "added": [],
+   "advice": "Check something that `PLURALS.insert(...)` changes.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "6641ad",
+   "line": 132,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "PLURALS.insert(0, ("
+   ],
+   "added": [
+    "PLURALS.insert(1, ("
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "c56851",
+   "line": 133,
+   "function": "_irregular",
+   "operator": "unwrap",
+   "removed": [
+    "r\"{}{}$\".format(plural[0].upper(), caseinsensitive(plural[1:])),"
+   ],
+   "added": [
+    "r\"{}{}$\".format(plural[0], caseinsensitive(plural[1:])),"
+   ],
+   "advice": "Use an input with lower case letters.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "6cfe3d",
+   "line": 133,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "r\"{}{}$\".format(plural[0].upper(), caseinsensitive(plural[1:])),"
+   ],
+   "added": [
+    "r\"{}{}$\".format(plural[1].upper(), caseinsensitive(plural[1:])),"
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "a439ec",
+   "line": 133,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "r\"{}{}$\".format(plural[0].upper(), caseinsensitive(plural[1:])),"
+   ],
+   "added": [
+    "r\"{}{}$\".format(plural[0].upper(), caseinsensitive(plural[2:])),"
+   ],
+   "advice": "Check a result that depends on this 1.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "9545e9",
+   "line": 134,
+   "function": "_irregular",
+   "operator": "unwrap",
+   "removed": [
+    "plural[0].upper() + plural[1:]"
+   ],
+   "added": [
+    "plural[0] + plural[1:]"
+   ],
+   "advice": "Use an input with lower case letters.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "a60656",
+   "line": 134,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "plural[0].upper() + plural[1:]"
+   ],
+   "added": [
+    "plural[1].upper() + plural[1:]"
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "62ea3d",
+   "line": 134,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "plural[0].upper() + plural[1:]"
+   ],
+   "added": [
+    "plural[0].upper() + plural[2:]"
+   ],
+   "advice": "Check a result that depends on this 1.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "f2a512",
+   "line": 136,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "PLURALS.insert(0, ("
+   ],
+   "added": [
+    "PLURALS.insert(1, ("
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "84fe8c",
+   "line": 137,
+   "function": "_irregular",
+   "operator": "unwrap",
+   "removed": [
+    "r\"{}{}$\".format(plural[0].lower(), caseinsensitive(plural[1:])),"
+   ],
+   "added": [
+    "r\"{}{}$\".format(plural[0], caseinsensitive(plural[1:])),"
+   ],
+   "advice": "Use an input with upper case letters.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "279203",
+   "line": 138,
+   "function": "_irregular",
+   "operator": "unwrap",
+   "removed": [
+    "plural[0].lower() + plural[1:]"
+   ],
+   "added": [
+    "plural[0] + plural[1:]"
+   ],
+   "advice": "Use an input with upper case letters.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "053efc",
+   "line": 140,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "SINGULARS.insert(0, ("
+   ],
+   "added": [
+    "SINGULARS.insert(1, ("
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "a2c89f",
+   "line": 144,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "SINGULARS.insert(0, ("
+   ],
+   "added": [
+    "SINGULARS.insert(1, ("
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "02ae7a",
+   "line": 145,
+   "function": "_irregular",
+   "operator": "unwrap",
+   "removed": [
+    "r\"{}{}$\".format(plural[0].lower(), caseinsensitive(plural[1:])),"
+   ],
+   "added": [
+    "r\"{}{}$\".format(plural[0], caseinsensitive(plural[1:])),"
+   ],
+   "advice": "Use an input with upper case letters.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "ad98d3",
+   "line": 146,
+   "function": "_irregular",
+   "operator": "unwrap",
+   "removed": [
+    "singular[0].lower() + singular[1:]"
+   ],
+   "added": [
+    "singular[0] + singular[1:]"
+   ],
+   "advice": "Use an input with upper case letters.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "f71949",
+   "line": 174,
+   "function": "camelize",
+   "operator": "unwrap",
+   "removed": [
+    "return string[:1].lower() + camelize(string)[1:]"
+   ],
+   "added": [
+    "return string[:1] + camelize(string)[1:]"
+   ],
+   "advice": "camelize('Ab c', uppercase_first_letter=False) returns 'ab c', with the change it returns 'Ab c'.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "9e0251",
+   "line": 385,
+   "function": "titleize",
+   "operator": "unwrap",
+   "removed": [
+    "humanize(underscore(word)).title()"
+   ],
+   "added": [
+    "humanize(underscore(word))"
+   ],
+   "advice": "titleize('1a') returns '1A', with the change it returns '1a'.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "0ec327",
+   "line": 434,
+   "function": null,
+   "operator": "remove",
+   "removed": [
+    "_irregular('sex', 'sexes')"
+   ],
+   "added": [],
+   "advice": "Check something that `_irregular(...)` changes.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 177.67
+}

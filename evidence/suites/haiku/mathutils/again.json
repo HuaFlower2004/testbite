@@ -1,0 +1,62 @@
+{
+ "coverage": 100.0,
+ "score": 0.9744,
+ "counts": {
+  "caught": 114,
+  "survived": 3,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 292,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "4f55b3",
+   "line": 116,
+   "function": "floor",
+   "operator": "unwrap",
+   "removed": [
+    "options = sorted(options)"
+   ],
+   "added": [
+    "options = list(options)"
+   ],
+   "advice": "Use an input with items that are not in order yet.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "1340a1",
+   "line": 141,
+   "function": "Bits.__init__",
+   "operator": "branch-on",
+   "removed": [
+    "if type(val) is not int:"
+   ],
+   "added": [
+    "if True:"
+   ],
+   "advice": "For 535 inputs this part came out differently and the result was still the same, so the change may be equivalent. If it is not: Add a case where `type(val) is not int` is false and check the result.",
+   "counterexample": false,
+   "may_be_equivalent": true
+  },
+  {
+   "id": "3c4b31",
+   "line": 146,
+   "function": "Bits.__init__",
+   "operator": "branch-on",
+   "removed": [
+    "if type(val) is str:"
+   ],
+   "added": [
+    "if True:"
+   ],
+   "advice": "Bits(0.125) raises TypeError: initialized with bad type: float, with the change it raises TypeError: object of type 'float' has no len().",
+   "counterexample": true,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 126.77
+}

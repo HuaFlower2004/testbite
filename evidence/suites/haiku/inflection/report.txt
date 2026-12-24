@@ -1,0 +1,55 @@
+testbite: bite score 94% (153 caught, 8 survived, 1 not run, 0 did not compile, 0 not tried) for inflection.py
+
+S1 inflection.py:108 in _irregular: nothing checks what this branch does [067979]
+- if singular[0].upper() == plural[0].upper():
++ if False:
+passed anyway: test_inflection.py::test_irregular_same_first_letter, test_inflection.py::test_irregular_same_first_letter_keeps_case_of_first_letter, test_inflection.py::test_irregular_same_first_letter_plural_form_is_unchanged and 13 more
+catch it: Add a case where `singular[0].upper() == plural[0].upper()` is true and check the effect of `SINGULARS.insert(0, ( r"(?i)({}){}$"....`.
+
+S2 inflection.py:108 in _irregular: no test input needs this conversion [3d815b]
+- if singular[0].upper() == plural[0].upper():
++ if singular[0] == plural[0].upper():
+passed anyway: test_inflection.py::test_irregular_same_first_letter, test_inflection.py::test_irregular_same_first_letter_keeps_case_of_first_letter, test_inflection.py::test_irregular_same_first_letter_plural_form_is_unchanged and 13 more
+catch it: Use an input with lower case letters.
+
+S3 inflection.py:108 in _irregular: no test input needs this conversion [b244bd]
+- if singular[0].upper() == plural[0].upper():
++ if singular[0].upper() == plural[0]:
+passed anyway: test_inflection.py::test_irregular_same_first_letter, test_inflection.py::test_irregular_same_first_letter_keeps_case_of_first_letter, test_inflection.py::test_irregular_same_first_letter_plural_form_is_unchanged and 13 more
+catch it: Use an input with lower case letters.
+
+S4 inflection.py:117 in _irregular: the value of this constant is not checked [ad0899]
+- SINGULARS.insert(0, (
++ SINGULARS.insert(1, (
+passed anyway: test_inflection.py::test_irregular_same_first_letter, test_inflection.py::test_irregular_same_first_letter_keeps_case_of_first_letter, test_inflection.py::test_irregular_same_first_letter_plural_form_is_unchanged and 3 more
+catch it: Check a result that depends on this 0.
+
+S5 inflection.py:127 in _irregular: the value of this constant is not checked [9a35e4]
+- PLURALS.insert(0, (
++ PLURALS.insert(1, (
+passed anyway: test_inflection.py::test_later_irregular_takes_precedence_in_pluralize_for_built_in, test_inflection.py::test_later_irregular_takes_precedence_in_singularize_for_capital_plural, test_inflection.py::test_irregular_different_first_letter and 7 more
+catch it: Check a result that depends on this 0.
+
+S6 inflection.py:136 in _irregular: the value of this constant is not checked [f2a512]
+- PLURALS.insert(0, (
++ PLURALS.insert(1, (
+passed anyway: test_inflection.py::test_later_irregular_takes_precedence_in_pluralize_for_built_in, test_inflection.py::test_later_irregular_takes_precedence_in_singularize_for_capital_plural, test_inflection.py::test_irregular_different_first_letter and 7 more
+catch it: Check a result that depends on this 0.
+
+S7 inflection.py:144 in _irregular: the value of this constant is not checked [a2c89f]
+- SINGULARS.insert(0, (
++ SINGULARS.insert(1, (
+passed anyway: test_inflection.py::test_later_irregular_takes_precedence_in_pluralize_for_built_in, test_inflection.py::test_later_irregular_takes_precedence_in_singularize_for_capital_plural, test_inflection.py::test_irregular_different_first_letter and 7 more
+catch it: Check a result that depends on this 0.
+
+S8 inflection.py:385 in titleize: no test input needs this conversion [9e0251]
+- humanize(underscore(word)).title()
++ humanize(underscore(word))
+passed anyway: test_inflection.py::test_titleize[man from the boondocks-Man From The Boondocks], test_inflection.py::test_titleize[x-men: the last stand-X Men: The Last Stand], test_inflection.py::test_titleize[TheManWithoutAPast-The Man Without A Past] and 4 more
+catch it: test_titleize_does_not_capitalise_letter_after_digit already runs this call, but nothing asserts the outcome: titleize('1a') returns '1A', with the change it returns '1a'.
+
+NOT RUN: no test executes these lines
+N1 inflection.py:312 in pluralize (1 mutant)
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent inflection.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

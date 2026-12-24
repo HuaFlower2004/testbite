@@ -1,0 +1,16 @@
+testbite: bite score 93% (25 caught, 2 survived, 0 not run, 0 did not compile, 0 not tried) for iso8601.py
+
+S1 iso8601.py:93 in parse_timezone: the value of this constant is not checked [58c11a]
+- hours = int(matches.get("tz_hour", 0))
++ hours = int(matches.get("tz_hour", 1))
+passed anyway: test_iso8601.py::test_explicit_offset_overrides_default[default0-+05-expected_offset0-+05:00], test_iso8601.py::test_explicit_offset_overrides_default[default0--08-expected_offset1--08:00], test_iso8601.py::test_explicit_offset_overrides_default[default0-+0530-expected_offset2-+05:30] and 37 more
+catch it: Check a result that depends on this 0.
+
+S2 iso8601.py:137 in parse_date: the value of this constant is not checked [96fc4e]
+- year=int(groups.get("year", 0)),
++ year=int(groups.get("year", 1)),
+passed anyway: test_iso8601.py::test_parse_dates[2007-fields0], test_iso8601.py::test_parse_dates[2007-03-fields1], test_iso8601.py::test_parse_dates[2007-3-fields2] and 90 more
+catch it: Check a result that depends on this 0.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only 58c11a,96fc4e iso8601.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

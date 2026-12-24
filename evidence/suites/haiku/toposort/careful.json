@@ -1,0 +1,77 @@
+{
+ "coverage": 99.1,
+ "score": 0.9259,
+ "counts": {
+  "caught": 50,
+  "survived": 4,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {
+  "timeout": 7
+ },
+ "tests": 178,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "ecfe28",
+   "line": 6,
+   "function": null,
+   "operator": "constant",
+   "removed": [
+    "_NODE_DONE = -2"
+   ],
+   "added": [
+    "_NODE_DONE = -3"
+   ],
+   "advice": "Check a result that depends on this -2.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "e64adc",
+   "line": 206,
+   "function": "TopologicalSorter._find_cycle",
+   "operator": "branch-off",
+   "removed": [
+    "if node in seen:"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "Add a case where `node in seen` is true and check that the rest is skipped.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "737b3f",
+   "line": 207,
+   "function": "TopologicalSorter._find_cycle",
+   "operator": "loop",
+   "removed": [
+    "continue"
+   ],
+   "added": [
+    "break"
+   ],
+   "advice": "Use an input with more items after the one that reaches this line.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "c141f7",
+   "line": 230,
+   "function": "TopologicalSorter._find_cycle",
+   "operator": "remove",
+   "removed": [
+    "itstack.pop()"
+   ],
+   "added": [],
+   "advice": "Check something that `itstack.pop(...)` changes.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 79.76
+}

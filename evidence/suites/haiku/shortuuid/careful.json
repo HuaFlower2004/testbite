@@ -1,0 +1,49 @@
+{
+ "coverage": 100.0,
+ "score": 0.9655,
+ "counts": {
+  "caught": 56,
+  "survived": 2,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {
+  "the tests cannot be loaded": 4
+ },
+ "tests": 86,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "d9e974",
+   "line": 90,
+   "function": "ShortUUID.uuid",
+   "operator": "branch-off",
+   "removed": [
+    "if pad_length is None:"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "Add a case where `pad_length is None` is true and check the effect of `pad_length = self._length`.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "b4f535",
+   "line": 126,
+   "function": "ShortUUID.encoded_length",
+   "operator": "constant",
+   "removed": [
+    "factor = math.log(256) / math.log(self._alpha_len)"
+   ],
+   "added": [
+    "factor = math.log(257) / math.log(self._alpha_len)"
+   ],
+   "advice": "Check a result that depends on this 256.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 67.39
+}

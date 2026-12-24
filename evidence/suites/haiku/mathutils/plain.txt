@@ -1,0 +1,22 @@
+testbite: bite score 97% (114 caught, 3 survived, 0 not run, 0 did not compile, 0 not tried) for mathutils.py
+
+S1 mathutils.py:116 in floor: no test input needs this conversion [4f55b3]
+- options = sorted(options)
++ options = list(options)
+passed anyway: test_mathutils.py::TestFloorWithOptions::test_rounds_down_to_previous_option, test_mathutils.py::TestFloorWithOptions::test_exact_option_returns_itself, test_mathutils.py::TestFloorWithOptions::test_value_equal_to_smallest_option and 6 more
+catch it: floor(7, [50, 4, 1.5, 25, 2.5]) returns 4, with the change it returns 2.5.
+
+S2 mathutils.py:141 in Bits.__init__: the other side of this branch is not checked [1340a1]
+- if type(val) is not int:
++ if True:
+passed anyway: test_mathutils.py::TestBitsConstruction::test_default_is_single_zero_bit, test_mathutils.py::TestBitsConstruction::test_int_length_inferred_from_bit_width, test_mathutils.py::TestBitsConstruction::test_explicit_length_pads and 89 more
+catch it: For 390 inputs this part came out differently and the result was still the same, so the change may be equivalent. If it is not: Add a case where `type(val) is not int` is false and check the result.
+
+S3 mathutils.py:146 in Bits.__init__: the other side of this branch is not checked [3c4b31]
+- if type(val) is str:
++ if True:
+passed anyway: test_mathutils.py::TestBitsConstruction::test_from_binary_string, test_mathutils.py::TestBitsConstruction::test_from_binary_string_with_leading_zeros, test_mathutils.py::TestBitsConstruction::test_from_single_zero_string and 37 more
+catch it: test_bad_type_raises_type_error[1.5] already runs this call, but nothing asserts the outcome: Bits(1.5) raises TypeError: initialized with bad type: float, with the change it raises TypeError: object of type 'float' has no len().
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only 4f55b3,1340a1,3c4b31 mathutils.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

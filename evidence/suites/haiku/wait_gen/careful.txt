@@ -1,0 +1,16 @@
+testbite: bite score 89% (16 caught, 2 survived, 0 not run, 0 did not compile, 0 not tried) for wait_gen.py
+
+S1 wait_gen.py:27 in expo: the exact boundary is not tested [0a1783]
+- if max_value is None or a < max_value:
++ if max_value is None or a <= max_value:
+passed anyway: test_wait_gen.py::test_expo_default_is_powers_of_two, test_wait_gen.py::test_expo_geometric_sequence[3-1-expected0], test_wait_gen.py::test_expo_geometric_sequence[2-5-expected1] and 11 more
+catch it: A test where `a == max_value` and `max_value is None` is false would catch it.
+
+S2 wait_gen.py:48 in fibo: the exact boundary is not tested [7a2e8c]
+- if max_value is None or a < max_value:
++ if max_value is None or a <= max_value:
+passed anyway: test_wait_gen.py::test_fibo_default_sequence, test_wait_gen.py::test_fibo_without_max_value_obeys_recurrence, test_wait_gen.py::test_fibo_clamps_to_max_value_forever and 3 more
+catch it: A test where `a == max_value` and `max_value is None` is false would catch it.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only 0a1783,7a2e8c wait_gen.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

@@ -1,0 +1,62 @@
+{
+ "coverage": 100.0,
+ "score": 0.8889,
+ "counts": {
+  "caught": 24,
+  "survived": 3,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 105,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "d41437",
+   "line": 85,
+   "function": "parse_timezone",
+   "operator": "branch-off",
+   "removed": [
+    "if tz == \"Z\":"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "Add a case where `tz == \"Z\"` is true and check that it returns `UTC`.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "58c11a",
+   "line": 93,
+   "function": "parse_timezone",
+   "operator": "constant",
+   "removed": [
+    "hours = int(matches.get(\"tz_hour\", 0))"
+   ],
+   "added": [
+    "hours = int(matches.get(\"tz_hour\", 1))"
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "96fc4e",
+   "line": 137,
+   "function": "parse_date",
+   "operator": "constant",
+   "removed": [
+    "year=int(groups.get(\"year\", 0)),"
+   ],
+   "added": [
+    "year=int(groups.get(\"year\", 1)),"
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 29.12
+}

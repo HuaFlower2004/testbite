@@ -1,0 +1,91 @@
+testbite: bite score 90% (124 caught, 14 survived, 0 not run, 0 did not compile, 0 not tried) for roman_numerals.py
+
+S1 roman_numerals.py:75 in RomanNumeral.__new__: the text is not checked [831fbd]
+- msg = f'RomanNumeral() argument must be an integer, not {type_name!r}'
++ msg = ''
+passed anyway: test_roman_numerals.py::test_construct_non_int_raises_type_error[1], test_roman_numerals.py::test_construct_non_int_raises_type_error[42], test_roman_numerals.py::test_construct_non_int_raises_type_error[1.0] and 6 more
+catch it: test_construct_non_int_raises_type_error[1] already runs this call, but nothing asserts the outcome: RomanNumeral.__new__(RomanNumeral, '1') raises TypeError: RomanNumeral() argument must be an integer, not 'str', with the change it raises TypeError.
+
+S2 roman_numerals.py:78 in RomanNumeral.__new__: the text is not checked [8f8f5c]
+- msg = f'{value} is out of range (must be between 1 and 3,999).'
++ msg = ''
+passed anyway: test_roman_numerals.py::test_construct_out_of_range_raises[0], test_roman_numerals.py::test_construct_out_of_range_raises[-1], test_roman_numerals.py::test_construct_out_of_range_raises[4000_0] and 3 more
+catch it: test_construct_out_of_range_raises[0] already runs this call, but nothing asserts the outcome: RomanNumeral.__new__(RomanNumeral, 0) raises OutOfRangeError: 0 is out of range (must be between 1 and 3,999)., with the change it raises OutOfRangeError.
+
+S3 roman_numerals.py:115 in RomanNumeral.__setattr__: the text is not checked [9406d9]
+- msg = f'Cannot set the {key!r} attribute.'
++ msg = ''
+passed anyway: test_roman_numerals.py::test_cannot_set_value_attribute, test_roman_numerals.py::test_value_unchanged_after_failed_assignment
+catch it: Compare the exact text.
+
+S4 roman_numerals.py:122 in RomanNumeral.__delattr__: the text is not checked [97b3c8]
+- msg = f'Cannot delete the {key!r} attribute.'
++ msg = ''
+passed anyway: test_roman_numerals.py::test_cannot_delete_value_attribute
+catch it: Compare the exact text.
+
+S5 roman_numerals.py:164 in RomanNumeral.from_string: no test needs this part of the condition [612b69]
+- if not string or not isinstance(string, str):  # pyright: ignore[reportUnnecessaryIsInstance]
++ if not isinstance(string, str):  # pyright: ignore[reportUnnecessaryIsInstance]
+passed anyway: test_roman_numerals.py::test_from_string_uppercase[I-1], test_roman_numerals.py::test_from_string_uppercase[IV-4], test_roman_numerals.py::test_from_string_uppercase[IX-9] and 56 more
+catch it: A test where `string` is false would catch it.
+
+S6 roman_numerals.py:177 in RomanNumeral.from_string: nothing checks what this branch does [c6d0ac]
+- if not frozenset(b'IVXLCDM').issuperset(chars):
++ if False:
+passed anyway: test_roman_numerals.py::test_from_string_uppercase[I-1], test_roman_numerals.py::test_from_string_uppercase[IV-4], test_roman_numerals.py::test_from_string_uppercase[IX-9] and 43 more
+catch it: For 613 inputs this part came out differently and the result was still the same, so the change may be equivalent. If it is not: Add a case where `not frozenset(b'IVXLCDM').issuperset(chars)` is true and expect InvalidRomanNumeralError.
+
+S7 roman_numerals.py:189 in RomanNumeral.from_string: no test has items after the one that ends the loop [ea8e8a]
+- break
++ continue
+passed anyway: test_roman_numerals.py::test_from_string_uppercase[I-1], test_roman_numerals.py::test_from_string_uppercase[IV-4], test_roman_numerals.py::test_from_string_uppercase[IX-9] and 35 more
+catch it: Use an input with more items after the one that reaches this line.
+
+S8 roman_numerals.py:190 in RomanNumeral.from_string: nothing checks what this branch does [970c12]
+- if len(chars) == idx:
++ if False:
+passed anyway: test_roman_numerals.py::test_from_string_uppercase[I-1], test_roman_numerals.py::test_from_string_uppercase[IV-4], test_roman_numerals.py::test_from_string_uppercase[IX-9] and 37 more
+catch it: Add a case where `len(chars) == idx` is true and check that it returns `cls(result)`.
+
+S9 roman_numerals.py:210 in RomanNumeral.from_string: no test has items after the one that ends the loop [d69faa]
+- break
++ continue
+passed anyway: test_roman_numerals.py::test_from_string_uppercase[I-1], test_roman_numerals.py::test_from_string_uppercase[IV-4], test_roman_numerals.py::test_from_string_uppercase[IX-9] and 25 more
+catch it: Use an input with more items after the one that reaches this line.
+
+S10 roman_numerals.py:211 in RomanNumeral.from_string: nothing checks what this branch does [9e263b]
+- if len(chars) == idx:
++ if False:
+passed anyway: test_roman_numerals.py::test_from_string_uppercase[I-1], test_roman_numerals.py::test_from_string_uppercase[IV-4], test_roman_numerals.py::test_from_string_uppercase[IX-9] and 36 more
+catch it: Add a case where `len(chars) == idx` is true and check that it returns `cls(result)`.
+
+S11 roman_numerals.py:226 in RomanNumeral.from_string: the value of this constant is not checked [61f2ff]
+- for _ in range(3):
++ for _ in range(4):
+passed anyway: test_roman_numerals.py::test_from_string_uppercase[I-1], test_roman_numerals.py::test_from_string_uppercase[IV-4], test_roman_numerals.py::test_from_string_uppercase[IX-9] and 19 more
+catch it: Check a result that depends on this 3.
+
+S12 roman_numerals.py:231 in RomanNumeral.from_string: no test has items after the one that ends the loop [4d9095]
+- break
++ continue
+passed anyway: test_roman_numerals.py::test_from_string_uppercase[I-1], test_roman_numerals.py::test_from_string_uppercase[IV-4], test_roman_numerals.py::test_from_string_uppercase[IX-9] and 19 more
+catch it: Use an input with more items after the one that reaches this line.
+
+S13 roman_numerals.py:232 in RomanNumeral.from_string: nothing checks what this branch does [2ab79d]
+- if len(chars) == idx:
++ if False:
+passed anyway: test_roman_numerals.py::test_from_string_uppercase[I-1], test_roman_numerals.py::test_from_string_uppercase[IV-4], test_roman_numerals.py::test_from_string_uppercase[IX-9] and 34 more
+catch it: Add a case where `len(chars) == idx` is true and check that it returns `cls(result)`.
+
+S14 roman_numerals.py:252 in RomanNumeral.from_string: no test has items after the one that ends the loop [9ef8f2]
+- break
++ continue
+passed anyway: test_roman_numerals.py::test_from_string_uppercase[I-1], test_roman_numerals.py::test_from_string_uppercase[XLII-42], test_roman_numerals.py::test_from_string_lowercase[i-1] and 20 more
+catch it: Use an input with more items after the one that reaches this line.
+
+NO TEETH: these tests never failed. Let them check more, or leave them if they guard against something that none of the mutants does
+T1 test_roman_numerals.py::test_from_string_invalid_raises[MCMXCIVI] passed for all 8 mutants it ran
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent roman_numerals.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

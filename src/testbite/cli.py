@@ -141,7 +141,7 @@ def _parser() -> argparse.ArgumentParser:
     how = parser.add_argument_group("how to run")
     how.add_argument("--budget", type=_seconds, metavar="TIME", help="stop after e.g. 90s or 5m")
     how.add_argument("--workers", type=_positive, metavar="N", help="tests to run in parallel")
-    how.add_argument("--memory", type=_bytes, metavar="SIZE", help="limit for one run, e.g. 4G")
+    how.add_argument("--memory", type=_bytes, metavar="SIZE", help="most memory for one test run")
     how.add_argument("--cmd", metavar="COMMAND", help="any test command, judged by its exit status")
     how.add_argument("--python", metavar="PATH", help="interpreter that has the dependencies")
     how.add_argument("--root", metavar="DIR", help="folder to copy, by default the repository")

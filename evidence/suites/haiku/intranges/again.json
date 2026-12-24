@@ -1,0 +1,32 @@
+{
+ "coverage": 100.0,
+ "score": 0.9744,
+ "counts": {
+  "caught": 38,
+  "survived": 1,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 143,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "958c38",
+   "line": 48,
+   "function": "intranges_contain",
+   "operator": "boundary",
+   "removed": [
+    "if left <= int_ < right:"
+   ],
+   "added": [
+    "if left < int_ < right:"
+   ],
+   "advice": "A test where `left == int_` would catch it.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 40.38
+}

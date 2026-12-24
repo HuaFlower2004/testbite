@@ -1,0 +1,47 @@
+{
+ "coverage": 100.0,
+ "score": 0.9444,
+ "counts": {
+  "caught": 34,
+  "survived": 2,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 115,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "e65509",
+   "line": 98,
+   "function": "pathcase",
+   "operator": "branch-off",
+   "removed": [
+    "if not string:"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "Add a case where `not string` is true and check that it returns `string`.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "89f7d0",
+   "line": 133,
+   "function": "sentencecase",
+   "operator": "branch-off",
+   "removed": [
+    "if not string:"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "Add a case where `not string` is true and check that it returns `string`.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 55.67
+}

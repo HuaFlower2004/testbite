@@ -1,0 +1,206 @@
+testbite: bite score 79% (128 caught, 33 survived, 1 not run, 0 did not compile, 0 not tried) for inflection.py
+
+S1 inflection.py:106 in _irregular.caseinsensitive: no test input needs this conversion [dc5b02]
+- return ''.join('[' + char + char.upper() + ']' for char in string)
++ return ''.join('[' + char + char + ']' for char in string)
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Use an input with lower case letters.
+
+S2 inflection.py:109 in _irregular: the value of this constant is not checked [0a4c22]
+- PLURALS.insert(0, (
++ PLURALS.insert(1, (
+passed anyway: test_inflection.py::test_irregular_same_first_letter, test_inflection.py::test_irregular_same_first_letter_inserts_expected_rules
+catch it: Check a result that depends on this 0.
+
+S3 inflection.py:113 in _irregular: the value of this constant is not checked [4e59bf]
+- PLURALS.insert(0, (
++ PLURALS.insert(1, (
+passed anyway: test_inflection.py::test_irregular_same_first_letter, test_inflection.py::test_irregular_same_first_letter_inserts_expected_rules
+catch it: Check a result that depends on this 0.
+
+S4 inflection.py:114 in _irregular: the value of this constant is not checked [9ad428]
+- r"(?i)({}){}$".format(plural[0], plural[1:]),
++ r"(?i)({}){}$".format(plural[1], plural[1:]),
+passed anyway: test_inflection.py::test_irregular_same_first_letter, test_inflection.py::test_irregular_same_first_letter_inserts_expected_rules
+catch it: Check a result that depends on this 0.
+
+S5 inflection.py:114 in _irregular: the value of this constant is not checked [c3332f]
+- r"(?i)({}){}$".format(plural[0], plural[1:]),
++ r"(?i)({}){}$".format(plural[0], plural[2:]),
+passed anyway: test_inflection.py::test_irregular_same_first_letter, test_inflection.py::test_irregular_same_first_letter_inserts_expected_rules
+catch it: Check a result that depends on this 1.
+
+S6 inflection.py:115 in _irregular: the text is not checked [10e62a]
+- r'\1' + plural[1:]
++ '' + plural[1:]
+passed anyway: test_inflection.py::test_irregular_same_first_letter, test_inflection.py::test_irregular_same_first_letter_inserts_expected_rules
+catch it: Compare the exact text.
+
+S7 inflection.py:115 in _irregular: the value of this constant is not checked [028544]
+- r'\1' + plural[1:]
++ r'\1' + plural[2:]
+passed anyway: test_inflection.py::test_irregular_same_first_letter, test_inflection.py::test_irregular_same_first_letter_inserts_expected_rules
+catch it: Check a result that depends on this 1.
+
+S8 inflection.py:117 in _irregular: the value of this constant is not checked [ad0899]
+- SINGULARS.insert(0, (
++ SINGULARS.insert(1, (
+passed anyway: test_inflection.py::test_irregular_same_first_letter, test_inflection.py::test_irregular_same_first_letter_inserts_expected_rules
+catch it: Check a result that depends on this 0.
+
+S9 inflection.py:122 in _irregular: the value of this constant is not checked [f8588e]
+- PLURALS.insert(0, (
++ PLURALS.insert(1, (
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Check a result that depends on this 0.
+
+S10 inflection.py:127 in _irregular: the value of this constant is not checked [9a35e4]
+- PLURALS.insert(0, (
++ PLURALS.insert(1, (
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Check a result that depends on this 0.
+
+S11 inflection.py:128 in _irregular: no test input needs this conversion [5b0175]
+- r"{}{}$".format(singular[0].lower(),
++ r"{}{}$".format(singular[0],
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Use an input with upper case letters.
+
+S12 inflection.py:130 in _irregular: no test input needs this conversion [aaf0a4]
+- plural[0].lower() + plural[1:]
++ plural[0] + plural[1:]
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Use an input with upper case letters.
+
+S13 inflection.py:132 in _irregular: the value of this constant is not checked [6641ad]
+- PLURALS.insert(0, (
++ PLURALS.insert(1, (
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Check a result that depends on this 0.
+
+S14 inflection.py:133 in _irregular: no test input needs this conversion [c56851]
+- r"{}{}$".format(plural[0].upper(), caseinsensitive(plural[1:])),
++ r"{}{}$".format(plural[0], caseinsensitive(plural[1:])),
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Use an input with lower case letters.
+
+S15 inflection.py:133 in _irregular: the value of this constant is not checked [6cfe3d]
+- r"{}{}$".format(plural[0].upper(), caseinsensitive(plural[1:])),
++ r"{}{}$".format(plural[1].upper(), caseinsensitive(plural[1:])),
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Check a result that depends on this 0.
+
+S16 inflection.py:133 in _irregular: the value of this constant is not checked [a439ec]
+- r"{}{}$".format(plural[0].upper(), caseinsensitive(plural[1:])),
++ r"{}{}$".format(plural[0].upper(), caseinsensitive(plural[2:])),
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Check a result that depends on this 1.
+
+S17 inflection.py:134 in _irregular: no test input needs this conversion [9545e9]
+- plural[0].upper() + plural[1:]
++ plural[0] + plural[1:]
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Use an input with lower case letters.
+
+S18 inflection.py:134 in _irregular: the value of this constant is not checked [a60656]
+- plural[0].upper() + plural[1:]
++ plural[1].upper() + plural[1:]
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Check a result that depends on this 0.
+
+S19 inflection.py:134 in _irregular: the value of this constant is not checked [62ea3d]
+- plural[0].upper() + plural[1:]
++ plural[0].upper() + plural[2:]
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Check a result that depends on this 1.
+
+S20 inflection.py:136 in _irregular: the value of this constant is not checked [f2a512]
+- PLURALS.insert(0, (
++ PLURALS.insert(1, (
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Check a result that depends on this 0.
+
+S21 inflection.py:137 in _irregular: no test input needs this conversion [84fe8c]
+- r"{}{}$".format(plural[0].lower(), caseinsensitive(plural[1:])),
++ r"{}{}$".format(plural[0], caseinsensitive(plural[1:])),
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Use an input with upper case letters.
+
+S22 inflection.py:137 in _irregular: the value of this constant is not checked [f51c86]
+- r"{}{}$".format(plural[0].lower(), caseinsensitive(plural[1:])),
++ r"{}{}$".format(plural[1].lower(), caseinsensitive(plural[1:])),
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Check a result that depends on this 0.
+
+S23 inflection.py:137 in _irregular: the value of this constant is not checked [784bd2]
+- r"{}{}$".format(plural[0].lower(), caseinsensitive(plural[1:])),
++ r"{}{}$".format(plural[0].lower(), caseinsensitive(plural[2:])),
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Check a result that depends on this 1.
+
+S24 inflection.py:138 in _irregular: no test input needs this conversion [279203]
+- plural[0].lower() + plural[1:]
++ plural[0] + plural[1:]
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Use an input with upper case letters.
+
+S25 inflection.py:138 in _irregular: the value of this constant is not checked [601b07]
+- plural[0].lower() + plural[1:]
++ plural[1].lower() + plural[1:]
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Check a result that depends on this 0.
+
+S26 inflection.py:138 in _irregular: the value of this constant is not checked [9db46e]
+- plural[0].lower() + plural[1:]
++ plural[0].lower() + plural[2:]
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Check a result that depends on this 1.
+
+S27 inflection.py:140 in _irregular: the value of this constant is not checked [053efc]
+- SINGULARS.insert(0, (
++ SINGULARS.insert(1, (
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Check a result that depends on this 0.
+
+S28 inflection.py:144 in _irregular: the value of this constant is not checked [a2c89f]
+- SINGULARS.insert(0, (
++ SINGULARS.insert(1, (
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Check a result that depends on this 0.
+
+S29 inflection.py:145 in _irregular: no test input needs this conversion [02ae7a]
+- r"{}{}$".format(plural[0].lower(), caseinsensitive(plural[1:])),
++ r"{}{}$".format(plural[0], caseinsensitive(plural[1:])),
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Use an input with upper case letters.
+
+S30 inflection.py:146 in _irregular: no test input needs this conversion [ad98d3]
+- singular[0].lower() + singular[1:]
++ singular[0] + singular[1:]
+passed anyway: test_inflection.py::test_irregular_different_first_letter, test_inflection.py::test_irregular_different_first_letter_inserts_expected_rules, test_inflection.py::test_irregular_does_not_change_uncountables
+catch it: Use an input with upper case letters.
+
+S31 inflection.py:384 in titleize: no test input needs this conversion [882200]
+- lambda match: match.group(1).capitalize(),
++ lambda match: match.group(1),
+passed anyway: test_inflection.py::test_titleize[man from the boondocks-Man From The Boondocks], test_inflection.py::test_titleize[x-men: the last stand-X Men: The Last Stand], test_inflection.py::test_titleize[TheManWithoutAPast-The Man Without A Past] and 5 more
+catch it: Use an input with a lower case first letter.
+
+S32 inflection.py:385 in titleize: no test input needs this conversion [9e0251]
+- humanize(underscore(word)).title()
++ humanize(underscore(word))
+passed anyway: test_inflection.py::test_titleize[man from the boondocks-Man From The Boondocks], test_inflection.py::test_titleize[x-men: the last stand-X Men: The Last Stand], test_inflection.py::test_titleize[TheManWithoutAPast-The Man Without A Past] and 5 more
+catch it: titleize('1a') returns '1A', with the change it returns '1a'.
+
+S33 inflection.py:434 at module level: the effect of this statement is not checked [0ec327]
+- _irregular('sex', 'sexes')
+catch it: Check something that `_irregular(...)` changes.
+
+NOT RUN: no test executes these lines
+N1 inflection.py:312 in pluralize (1 mutant)
+
+NO TEETH: these tests never failed. Let them check more, or leave them if they guard against something that none of the mutants does
+T1 test_inflection.py::test_irregular_does_not_change_uncountables passed for all 64 mutants it ran
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent inflection.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

@@ -1,0 +1,10 @@
+testbite: bite score 98% (57 caught, 1 survived, 0 not run, 0 did not compile, 0 not tried) for shortuuid.py
+
+S1 shortuuid.py:90 in ShortUUID.uuid: nothing checks what this branch does [d9e974]
+- if pad_length is None:
++ if False:
+passed anyway: test_shortuuid.py::test_default_length_depends_on_alphabet[01-128], test_shortuuid.py::test_default_length_depends_on_alphabet[0123-64], test_shortuuid.py::test_default_length_depends_on_alphabet[0123456789-39] and 15 more
+catch it: Add a case where `pad_length is None` is true and check the effect of `pad_length = self._length`.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only d9e974 shortuuid.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

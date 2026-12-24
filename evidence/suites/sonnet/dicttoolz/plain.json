@@ -1,0 +1,77 @@
+{
+ "coverage": 100.0,
+ "score": 0.9394,
+ "counts": {
+  "caught": 62,
+  "survived": 4,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 98,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "619f0f",
+   "line": 217,
+   "function": "dissoc",
+   "operator": "branch-on",
+   "removed": [
+    "if len(keys) < len(d) * .6:"
+   ],
+   "added": [
+    "if True:"
+   ],
+   "advice": "dissoc({1, 2}, 0, 1, 2, 3, 4) returns {}, with the change it raises TypeError: cannot convert dictionary update sequence element #0 to a sequence.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "e7c1dc",
+   "line": 217,
+   "function": "dissoc",
+   "operator": "branch-off",
+   "removed": [
+    "if len(keys) < len(d) * .6:"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "For 664 inputs this part came out differently and the result was still the same, so the change may be equivalent. If it is not: Add a case where `len(keys) < len(d) * .6` is true and check the effect of `for key in keys: if key in d2: del d2...`.",
+   "counterexample": false,
+   "may_be_equivalent": true
+  },
+  {
+   "id": "69289c",
+   "line": 217,
+   "function": "dissoc",
+   "operator": "boundary",
+   "removed": [
+    "if len(keys) < len(d) * .6:"
+   ],
+   "added": [
+    "if len(keys) <= len(d) * .6:"
+   ],
+   "advice": "For 3 inputs this part came out differently and the result was still the same, so the change may be equivalent. If it is not: A test where `len(keys) == len(d) * .6` would catch it.",
+   "counterexample": false,
+   "may_be_equivalent": true
+  },
+  {
+   "id": "33204e",
+   "line": 217,
+   "function": "dissoc",
+   "operator": "arithmetic",
+   "removed": [
+    "if len(keys) < len(d) * .6:"
+   ],
+   "added": [
+    "if len(keys) < len(d) / .6:"
+   ],
+   "advice": "For 568 inputs this part came out differently and the result was still the same, so the change may be equivalent. If it is not: Check the exact value that is computed here.",
+   "counterexample": false,
+   "may_be_equivalent": true
+  }
+ ],
+ "seconds": 61.58
+}

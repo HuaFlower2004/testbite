@@ -1,0 +1,64 @@
+{
+ "coverage": 100.0,
+ "score": 0.9538,
+ "counts": {
+  "caught": 62,
+  "survived": 3,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {
+  "the tests cannot be loaded": 1
+ },
+ "tests": 163,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "e9ccec",
+   "line": 138,
+   "function": "parse_value",
+   "operator": "branch-off",
+   "removed": [
+    "elif char in (\"\", \"\\n\", \"\\r\"):"
+   ],
+   "added": [
+    "elif False:"
+   ],
+   "advice": "Add a case where `char in (\"\", \"\\n\", \"\\r\")` is true and check that it returns `\"\"`.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "f17bee",
+   "line": 148,
+   "function": "parse_binding",
+   "operator": "branch-off",
+   "removed": [
+    "if not reader.has_next():"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "Add a case where `not reader.has_next()` is true and check that it returns `Binding( key=None, value=None, origin...`.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "1572a2",
+   "line": 153,
+   "function": "parse_binding",
+   "operator": "boolean",
+   "removed": [
+    "error=False,"
+   ],
+   "added": [
+    "error=True,"
+   ],
+   "advice": "Check something that `error` changes.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 85.16
+}

@@ -6,8 +6,8 @@ Every tool gets a fresh copy of the project and its default settings, with at mo
     uv run --with mutmut==3.10.0 --with cosmic-ray==8.9.0 --with fermut==0.10.0 \\
         python evidence/compare/compare.py
 
-Writes `results.json` with every mutant of every tool, and prints a table and the survivors. With
-the name of a tool as an argument it only runs that one again.
+Writes `results.json` with every mutant of every tool, and prints the survivors. With the name of a
+tool as an argument it only runs that one again.
 """
 
 from __future__ import annotations
@@ -22,6 +22,8 @@ import time
 from collections import Counter, defaultdict
 from importlib.metadata import version
 from pathlib import Path
+
+from gaps import find_examples
 
 HERE = Path(__file__).parent
 MODULE = "pytimeparse/timeparse.py"
@@ -140,6 +142,7 @@ def main() -> None:
         mutants.sort(key=lambda mutant: (mutant["line"], mutant["change"]))
         name = tool.__name__.replace("_", "-")
         results[name] = {"version": version(name), "seconds": seconds, "mutants": mutants}
+    find_examples(results)
     text = json.dumps(results, indent=1, ensure_ascii=False)
     raw.write_text(text + "\n", encoding="utf-8", newline="\n")
     show(results)

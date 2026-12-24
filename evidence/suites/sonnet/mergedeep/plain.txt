@@ -1,0 +1,46 @@
+testbite: bite score 85% (40 caught, 7 survived, 0 not run, 0 did not compile, 0 not tried) for mergedeep.py
+
+S1 mergedeep.py:23 in _handle_merge_replace: no test needs this part of the condition [081d5d]
+- if isinstance(destination[key], Counter) and isinstance(source[key], Counter):
++ if isinstance(source[key], Counter):
+passed anyway: test_mergedeep.py::test_default_merge[destination3-source3-expected3], test_mergedeep.py::test_default_merge[destination4-source4-expected4], test_mergedeep.py::test_default_merge[destination5-source5-expected5] and 39 more
+catch it: _handle_merge_replace({'a': 1}, {'a': Counter({'a': 1})}, 'a') returns None, with the change it raises TypeError: argument of type 'int' is not iterable.
+
+S2 mergedeep.py:36 in _handle_merge_additive: no test needs this part of the condition [66714e]
+- elif isinstance(destination[key], set) and isinstance(source[key], set):
++ elif isinstance(source[key], set):
+passed anyway: test_mergedeep.py::test_sources_are_not_mutated[Strategy.ADDITIVE], test_mergedeep.py::test_sources_are_not_mutated[Strategy.TYPESAFE_ADDITIVE], test_mergedeep.py::test_adding_strategies_combine_collections[old1-new1-expected1-Strategy.ADDITIVE] and 21 more
+catch it: _handle_merge_additive({'k': Counter({'a': 1})}, {'k': {1}}, 'k') leaves {'k': {1}}, with the change it leaves {'k': Counter({'a': 1, 1: 1})}.
+
+S3 mergedeep.py:38 in _handle_merge_additive: no test notices that the original changes as well [7d37ad]
+- destination[key].update(deepcopy(source[key]))
++ destination[key].update(source[key])
+passed anyway: test_mergedeep.py::test_sources_are_not_mutated[Strategy.ADDITIVE], test_mergedeep.py::test_sources_are_not_mutated[Strategy.TYPESAFE_ADDITIVE], test_mergedeep.py::test_adding_strategies_combine_collections[old2-new2-expected2-Strategy.ADDITIVE] and 3 more
+catch it: Check that `source[key]` is unchanged afterwards.
+
+S4 mergedeep.py:41 in _handle_merge_additive: no test notices that the original changes as well [2e284b]
+- destination[key] = destination[key] + deepcopy(source[key])
++ destination[key] = destination[key] + (source[key])
+passed anyway: test_mergedeep.py::test_sources_are_not_mutated[Strategy.ADDITIVE], test_mergedeep.py::test_sources_are_not_mutated[Strategy.TYPESAFE_ADDITIVE], test_mergedeep.py::test_adding_strategies_combine_collections[old1-new1-expected1-Strategy.ADDITIVE] and 1 more
+catch it: Check that `source[key]` is unchanged afterwards.
+
+S5 mergedeep.py:42 in _handle_merge_additive: no test needs this part of the condition [29ed2d]
+- elif isinstance(destination[key], Counter) and isinstance(source[key], Counter):
++ elif isinstance(source[key], Counter):
+passed anyway: test_mergedeep.py::test_sources_are_not_mutated[Strategy.ADDITIVE], test_mergedeep.py::test_sources_are_not_mutated[Strategy.TYPESAFE_ADDITIVE], test_mergedeep.py::test_adding_strategies_combine_collections[old3-new3-expected3-Strategy.ADDITIVE] and 15 more
+catch it: _handle_merge_additive({'k': {1}}, {'k': Counter({'a': 1})}, 'k') leaves {'k': Counter({'a': 1})}, with the change it leaves {'k': {'a', 1}}.
+
+S6 mergedeep.py:44 in _handle_merge_additive: no test notices that the original changes as well [e773c7]
+- destination[key].update(deepcopy(source[key]))
++ destination[key].update(source[key])
+passed anyway: test_mergedeep.py::test_sources_are_not_mutated[Strategy.ADDITIVE], test_mergedeep.py::test_sources_are_not_mutated[Strategy.TYPESAFE_ADDITIVE], test_mergedeep.py::test_adding_strategies_combine_collections[old3-new3-expected3-Strategy.ADDITIVE] and 5 more
+catch it: Check that `source[key]` is unchanged afterwards.
+
+S7 mergedeep.py:70 in _is_recursive_merge: no test needs this part of the condition [2dc6c5]
+- both_counter = isinstance(a, Counter) and isinstance(b, Counter)
++ both_counter = isinstance(b, Counter)
+passed anyway: test_mergedeep.py::test_default_merge[destination3-source3-expected3], test_mergedeep.py::test_default_merge[destination4-source4-expected4], test_mergedeep.py::test_default_merge[destination5-source5-expected5] and 105 more
+catch it: _is_recursive_merge({'b': 1}, Counter({'a': 1})) returns True, with the change it returns False.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only 081d5d,66714e,7d37ad,2e284b,29ed2d,e773c7,2dc6c5 mergedeep.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

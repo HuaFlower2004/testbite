@@ -1,0 +1,27 @@
+testbite: bite score 95% (69 caught, 4 survived, 0 not run, 0 did not compile, 0 not tried) for timeparse.py
+
+S1 timeparse.py:80 at module level: the text is not checked [8ed9dc]
+- re.compile(r"\s*" + timefmt + r"\s*$", re.I) for timefmt in TIMEFORMATS
++ re.compile("" + timefmt + r"\s*$", re.I) for timefmt in TIMEFORMATS
+catch it: Compare the exact text.
+
+S2 timeparse.py:125 in timeparse: the text is not checked [5179e6]
+- def timeparse(sval: str, granularity: str = "seconds") -> Optional[Union[int, float]]:
++ def timeparse(sval: str, granularity: str = "") -> Optional[Union[int, float]]:
+catch it: Compare the exact text.
+
+S3 timeparse.py:170 in timeparse: no test input needs this conversion [56d8ce]
+- if match and match.group(0).strip():
++ if match and match.group(0):
+passed anyway: test_timeparse.py::test_unit_aliases[2{}-w-604800], test_timeparse.py::test_unit_aliases[2{}-wk-604800], test_timeparse.py::test_unit_aliases[2{}-wks-604800] and 169 more
+catch it: Use an input with surrounding whitespace.
+
+S4 timeparse.py:186 in timeparse: no test needs this part of the condition [a26812]
+- "secs" not in mdict
+- or mdict["secs"] is None
++ mdict["secs"] is None
+passed anyway: test_timeparse.py::test_clock_formats[1:24.5-84.5], test_timeparse.py::test_clock_formats[:22.5-22.5], test_timeparse.py::test_clock_formats[1:02:03.5-3723.5] and 30 more
+catch it: A test where only `"secs" not in mdict` is true would catch it.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only 8ed9dc,5179e6,56d8ce,a26812 timeparse.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

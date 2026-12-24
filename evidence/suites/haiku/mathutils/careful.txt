@@ -1,0 +1,16 @@
+testbite: bite score 98% (115 caught, 2 survived, 0 not run, 0 did not compile, 0 not tried) for mathutils.py
+
+S1 mathutils.py:141 in Bits.__init__: the other side of this branch is not checked [1340a1]
+- if type(val) is not int:
++ if True:
+passed anyway: test_mathutils.py::test_bits_default_is_single_zero_bit, test_mathutils.py::test_bits_from_int_with_explicit_length[0-8-00000000], test_mathutils.py::test_bits_from_int_with_explicit_length[5-8-00000101] and 138 more
+catch it: For 512 inputs this part came out differently and the result was still the same, so the change may be equivalent. If it is not: Add a case where `type(val) is not int` is false and check the result.
+
+S2 mathutils.py:146 in Bits.__init__: the other side of this branch is not checked [3c4b31]
+- if type(val) is str:
++ if True:
+passed anyway: test_mathutils.py::test_bits_bad_type_raises_type_error[1.0], test_mathutils.py::test_bits_bad_type_raises_type_error[None], test_mathutils.py::test_bits_bad_type_raises_type_error[3j] and 113 more
+catch it: test_bits_bad_type_raises_type_error[1.0] already runs this call, but nothing asserts the outcome: Bits(1.0) raises TypeError: initialized with bad type: float, with the change it raises TypeError: object of type 'float' has no len().
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only 1340a1,3c4b31 mathutils.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

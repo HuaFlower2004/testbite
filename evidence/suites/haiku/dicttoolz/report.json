@@ -1,0 +1,62 @@
+{
+ "coverage": 100.0,
+ "score": 0.9545,
+ "counts": {
+  "caught": 63,
+  "survived": 3,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 89,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "619f0f",
+   "line": 217,
+   "function": "dissoc",
+   "operator": "branch-on",
+   "removed": [
+    "if len(keys) < len(d) * .6:"
+   ],
+   "added": [
+    "if True:"
+   ],
+   "advice": "test_dissoc_set_branch_preserves_order_of_ordered_factory already runs this call, but nothing asserts the outcome: dissoc({3: 'c', 1: 'a', 2: 'b'}, 2, 99, factory=OrderedDict) returns OrderedDict({1: 'a', 3: 'c'}), with the change it returns OrderedDict({3: 'c', 1: 'a'}).",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "69289c",
+   "line": 217,
+   "function": "dissoc",
+   "operator": "boundary",
+   "removed": [
+    "if len(keys) < len(d) * .6:"
+   ],
+   "added": [
+    "if len(keys) <= len(d) * .6:"
+   ],
+   "advice": "test_dissoc_exact_sixty_percent_uses_order_preserving_branch already runs this call, but nothing asserts the outcome: dissoc({5: 'e', 3: 'c', 1: 'a', 4: 'd', 2: 'b'}, 3, 4, 99, factory=OrderedDict) returns OrderedDict({1: 'a', 2: 'b', 5: 'e'}), with the change it returns OrderedDict({5: 'e', 1: 'a', 2: 'b'}).",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "33204e",
+   "line": 217,
+   "function": "dissoc",
+   "operator": "arithmetic",
+   "removed": [
+    "if len(keys) < len(d) * .6:"
+   ],
+   "added": [
+    "if len(keys) < len(d) / .6:"
+   ],
+   "advice": "test_dissoc_set_branch_preserves_order_of_ordered_factory already runs this call, but nothing asserts the outcome: dissoc({3: 'c', 1: 'a', 2: 'b'}, 2, 99, factory=OrderedDict) returns OrderedDict({1: 'a', 3: 'c'}), with the change it returns OrderedDict({3: 'c', 1: 'a'}).",
+   "counterexample": true,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 65.23
+}

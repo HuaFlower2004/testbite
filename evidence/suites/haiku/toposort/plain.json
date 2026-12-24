@@ -1,0 +1,77 @@
+{
+ "coverage": 99.1,
+ "score": 0.9259,
+ "counts": {
+  "caught": 50,
+  "survived": 4,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {
+  "timeout": 4
+ },
+ "tests": 76,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "ecfe28",
+   "line": 6,
+   "function": null,
+   "operator": "constant",
+   "removed": [
+    "_NODE_DONE = -2"
+   ],
+   "added": [
+    "_NODE_DONE = -3"
+   ],
+   "advice": "Check a result that depends on this -2.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "fe0b2b",
+   "line": 177,
+   "function": "TopologicalSorter.done",
+   "operator": "boundary",
+   "removed": [
+    "if stat >= 0:"
+   ],
+   "added": [
+    "if stat > 0:"
+   ],
+   "advice": "A test where `stat == 0` would catch it.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "e64adc",
+   "line": 206,
+   "function": "TopologicalSorter._find_cycle",
+   "operator": "branch-off",
+   "removed": [
+    "if node in seen:"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "Add a case where `node in seen` is true and check that the rest is skipped.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "c141f7",
+   "line": 230,
+   "function": "TopologicalSorter._find_cycle",
+   "operator": "remove",
+   "removed": [
+    "itstack.pop()"
+   ],
+   "added": [],
+   "advice": "Check something that `itstack.pop(...)` changes.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 55.3
+}

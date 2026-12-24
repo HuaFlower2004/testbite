@@ -1,0 +1,47 @@
+{
+ "coverage": 100.0,
+ "score": 0.9487,
+ "counts": {
+  "caught": 37,
+  "survived": 2,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 65,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "a5d5ea",
+   "line": 42,
+   "function": "intranges_contain",
+   "operator": "constant",
+   "removed": [
+    "tuple_ = _encode_range(int_, 0)"
+   ],
+   "added": [
+    "tuple_ = _encode_range(int_, 1)"
+   ],
+   "advice": "intranges_contain(0, (0, 4294967299, 8589934595, 8589934595, 21474836486)) returns True, with the change it returns False.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "958c38",
+   "line": 48,
+   "function": "intranges_contain",
+   "operator": "boundary",
+   "removed": [
+    "if left <= int_ < right:"
+   ],
+   "added": [
+    "if left < int_ < right:"
+   ],
+   "advice": "A test where `left == int_` would catch it.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 37.44
+}

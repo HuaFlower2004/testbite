@@ -1,0 +1,111 @@
+testbite: bite score 86% (140 caught, 21 survived, 1 not run, 0 did not compile, 0 not tried) for inflection.py
+
+S1 inflection.py:108 in _irregular: nothing checks what this branch does [067979]
+- if singular[0].upper() == plural[0].upper():
++ if False:
+catch it: Add a case where `singular[0].upper() == plural[0].upper()` is true and check the effect of `SINGULARS.insert(0, ( r"(?i)({}){}$"....`.
+
+S2 inflection.py:108 in _irregular: no test input needs this conversion [3d815b]
+- if singular[0].upper() == plural[0].upper():
++ if singular[0] == plural[0].upper():
+catch it: Use an input with lower case letters.
+
+S3 inflection.py:108 in _irregular: the value of this constant is not checked [fdfe19]
+- if singular[0].upper() == plural[0].upper():
++ if singular[1].upper() == plural[0].upper():
+catch it: Check a result that depends on this 0.
+
+S4 inflection.py:108 in _irregular: no test input needs this conversion [b244bd]
+- if singular[0].upper() == plural[0].upper():
++ if singular[0].upper() == plural[0]:
+catch it: Use an input with lower case letters.
+
+S5 inflection.py:108 in _irregular: the value of this constant is not checked [e3ffdb]
+- if singular[0].upper() == plural[0].upper():
++ if singular[0].upper() == plural[1].upper():
+catch it: Check a result that depends on this 0.
+
+S6 inflection.py:109 in _irregular: the value of this constant is not checked [0a4c22]
+- PLURALS.insert(0, (
++ PLURALS.insert(1, (
+catch it: Check a result that depends on this 0.
+
+S7 inflection.py:113 in _irregular: the value of this constant is not checked [4e59bf]
+- PLURALS.insert(0, (
++ PLURALS.insert(1, (
+catch it: Check a result that depends on this 0.
+
+S8 inflection.py:117 in _irregular: the value of this constant is not checked [ad0899]
+- SINGULARS.insert(0, (
++ SINGULARS.insert(1, (
+catch it: Check a result that depends on this 0.
+
+S9 inflection.py:122 in _irregular: the value of this constant is not checked [f8588e]
+- PLURALS.insert(0, (
++ PLURALS.insert(1, (
+catch it: Check a result that depends on this 0.
+
+S10 inflection.py:127 in _irregular: the value of this constant is not checked [9a35e4]
+- PLURALS.insert(0, (
++ PLURALS.insert(1, (
+catch it: Check a result that depends on this 0.
+
+S11 inflection.py:128 in _irregular: no test input needs this conversion [5b0175]
+- r"{}{}$".format(singular[0].lower(),
++ r"{}{}$".format(singular[0],
+catch it: Use an input with upper case letters.
+
+S12 inflection.py:130 in _irregular: no test input needs this conversion [aaf0a4]
+- plural[0].lower() + plural[1:]
++ plural[0] + plural[1:]
+catch it: Use an input with upper case letters.
+
+S13 inflection.py:132 in _irregular: the value of this constant is not checked [6641ad]
+- PLURALS.insert(0, (
++ PLURALS.insert(1, (
+catch it: Check a result that depends on this 0.
+
+S14 inflection.py:136 in _irregular: the value of this constant is not checked [f2a512]
+- PLURALS.insert(0, (
++ PLURALS.insert(1, (
+catch it: Check a result that depends on this 0.
+
+S15 inflection.py:137 in _irregular: no test input needs this conversion [84fe8c]
+- r"{}{}$".format(plural[0].lower(), caseinsensitive(plural[1:])),
++ r"{}{}$".format(plural[0], caseinsensitive(plural[1:])),
+catch it: Use an input with upper case letters.
+
+S16 inflection.py:138 in _irregular: no test input needs this conversion [279203]
+- plural[0].lower() + plural[1:]
++ plural[0] + plural[1:]
+catch it: Use an input with upper case letters.
+
+S17 inflection.py:140 in _irregular: the value of this constant is not checked [053efc]
+- SINGULARS.insert(0, (
++ SINGULARS.insert(1, (
+catch it: Check a result that depends on this 0.
+
+S18 inflection.py:144 in _irregular: the value of this constant is not checked [a2c89f]
+- SINGULARS.insert(0, (
++ SINGULARS.insert(1, (
+catch it: Check a result that depends on this 0.
+
+S19 inflection.py:145 in _irregular: no test input needs this conversion [02ae7a]
+- r"{}{}$".format(plural[0].lower(), caseinsensitive(plural[1:])),
++ r"{}{}$".format(plural[0], caseinsensitive(plural[1:])),
+catch it: Use an input with upper case letters.
+
+S20 inflection.py:146 in _irregular: no test input needs this conversion [ad98d3]
+- singular[0].lower() + singular[1:]
++ singular[0] + singular[1:]
+catch it: Use an input with upper case letters.
+
+S21 inflection.py:434 at module level: the effect of this statement is not checked [0ec327]
+- _irregular('sex', 'sexes')
+catch it: Check something that `_irregular(...)` changes.
+
+NOT RUN: no test executes these lines
+N1 inflection.py:312 in pluralize (1 mutant)
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent inflection.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

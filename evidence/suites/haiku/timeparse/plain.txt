@@ -1,0 +1,55 @@
+testbite: bite score 88% (64 caught, 9 survived, 0 not run, 0 did not compile, 0 not tried) for timeparse.py
+
+S1 timeparse.py:78 at module level: the text is not checked [228895]
+- COMPILED_SIGN = re.compile(r"\s*" + SIGN + r"\s*(?P<unsigned>.*)$", re.S)
++ COMPILED_SIGN = re.compile("" + SIGN + r"\s*(?P<unsigned>.*)$", re.S)
+catch it: Compare the exact text.
+
+S2 timeparse.py:80 at module level: the text is not checked [8ed9dc]
+- re.compile(r"\s*" + timefmt + r"\s*$", re.I) for timefmt in TIMEFORMATS
++ re.compile("" + timefmt + r"\s*$", re.I) for timefmt in TIMEFORMATS
+catch it: Compare the exact text.
+
+S3 timeparse.py:111 in _interpret_as_minutes: no test needs this part of the condition [c1976c]
+- and (("hours" not in mdict) or (mdict["hours"] is None))
++ and (("hours" not in mdict))
+passed anyway: test_timeparse.py::test_module_doctests_pass, test_timeparse.py::test_minutes_granularity_reinterprets_colon_pair[1:30-5400], test_timeparse.py::test_minutes_granularity_reinterprets_colon_pair[12:30-45000] and 5 more
+catch it: _interpret_as_minutes(':', {'hours': None, 'mins': '02', 'secs': '03'}) returns {'hours': '02', 'mins': '03'} and leaves {'hours': '02', 'mins': '03'}, with the change it returns {'hours': None, 'mins': '02', 'secs': '03'} and leaves {'hours': None, 'mins': '02', 'secs': '03'}.
+
+S4 timeparse.py:112 in _interpret_as_minutes: no test needs this part of the condition [5f99ed]
+- and (("days" not in mdict) or (mdict["days"] is None))
++ and (("days" not in mdict))
+passed anyway: test_timeparse.py::test_module_doctests_pass, test_timeparse.py::test_minutes_granularity_reinterprets_colon_pair[1:30-5400], test_timeparse.py::test_minutes_granularity_reinterprets_colon_pair[12:30-45000] and 4 more
+catch it: A test where `"days" not in mdict` is false and `mdict["days"] is None` is true would catch it.
+
+S5 timeparse.py:113 in _interpret_as_minutes: no test needs this part of the condition [c60b46]
+- and (("weeks" not in mdict) or (mdict["weeks"] is None))
+passed anyway: test_timeparse.py::test_module_doctests_pass, test_timeparse.py::test_minutes_granularity_reinterprets_colon_pair[1:30-5400], test_timeparse.py::test_minutes_granularity_reinterprets_colon_pair[12:30-45000] and 3 more
+catch it: A test where only `("weeks" not in mdict) or (mdict["weeks"] is None)` is false would catch it.
+
+S6 timeparse.py:113 in _interpret_as_minutes: no test needs this part of the condition [e341c9]
+- and (("weeks" not in mdict) or (mdict["weeks"] is None))
++ and (("weeks" not in mdict))
+passed anyway: test_timeparse.py::test_module_doctests_pass, test_timeparse.py::test_minutes_granularity_reinterprets_colon_pair[1:30-5400], test_timeparse.py::test_minutes_granularity_reinterprets_colon_pair[12:30-45000] and 3 more
+catch it: A test where `"weeks" not in mdict` is false and `mdict["weeks"] is None` is true would catch it.
+
+S7 timeparse.py:125 in timeparse: the text is not checked [5179e6]
+- def timeparse(sval: str, granularity: str = "seconds") -> Optional[Union[int, float]]:
++ def timeparse(sval: str, granularity: str = "") -> Optional[Union[int, float]]:
+catch it: Compare the exact text.
+
+S8 timeparse.py:170 in timeparse: no test input needs this conversion [56d8ce]
+- if match and match.group(0).strip():
++ if match and match.group(0):
+passed anyway: test_timeparse.py::test_documented_examples[1:24-84], test_timeparse.py::test_documented_examples[:22-22], test_timeparse.py::test_documented_examples[1 minute, 24 secs-84] and 89 more
+catch it: Use an input with surrounding whitespace.
+
+S9 timeparse.py:186 in timeparse: no test needs this part of the condition [a26812]
+- "secs" not in mdict
+- or mdict["secs"] is None
++ mdict["secs"] is None
+passed anyway: test_timeparse.py::test_documented_examples[1.2 minutes-72], test_timeparse.py::test_fractional_seconds_return_float, test_timeparse.py::test_module_doctests_pass and 17 more
+catch it: A test where only `"secs" not in mdict` is true would catch it.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only 228895,8ed9dc,c1976c,5f99ed,c60b46,e341c9,5179e6,56d8ce,a26812 timeparse.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

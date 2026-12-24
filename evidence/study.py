@@ -29,13 +29,18 @@ import sys
 import tempfile
 import threading
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from testbite.process import Finished, run
 
 HERE = Path(__file__).parent
 MODULES = HERE / "modules"
 SUITES = HERE / "suites"
 REPAIRS = 2
+MEMORY = 2_000_000_000
+"""For the tests of one suite. The first round had no limit until one suite filled 24 GB."""
 
 SYSTEM = "You are an experienced Python developer. You answer with code only."
 PLAIN = """\
@@ -172,9 +177,11 @@ class Suite:
         .txt what testbite says about them to an agent."""
         return self.folder / f"{stage}{suffix}"
 
-    def in_project(self, tests: str, command: list[str]) -> subprocess.CompletedProcess:
+    def in_project(
+        self, tests: str, command: list[str], timeout: float = 300, memory: int = MEMORY
+    ) -> Finished:
         """Run a command in a folder that holds the module and these tests."""
-        with tempfile.TemporaryDirectory() as folder:
+        with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory() as logs:
             shutil.copy(self.module, folder)
             Path(folder, f"test_{self.name}.py").write_text(tests, encoding="utf-8", newline="\n")
             environment = {
@@ -183,16 +190,25 @@ class Suite:
                 "NO_COLOR": "1",
                 "VIRTUAL_ENV": sys.prefix,
             }
-            return subprocess.run(
+            return run(
                 command,
-                cwd=folder,
+                cwd=Path(folder),
                 env=environment,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=1800,
+                timeout=timeout,
+                memory=memory,
+                scratch=Path(logs),
             )
+
+    def check(self, tests: str) -> tuple[bool, str]:
+        """Whether the tests pass on the original code, and what pytest says about it."""
+        command = [sys.executable, "-m", "pytest", "--tb=short"]
+        done = self.in_project(tests, [*command, "-q"])
+        if not done.stopped:
+            return done.code == 0, done.output
+        done = self.in_project(tests, [*command, "-v"])  # names the test that does not end
+        limit = f"{MEMORY / 1e9:.0f} GB of memory" if done.stopped == "memory" else "5 minutes"
+        print(f"{self.model} {self.name}: stopped after {limit}", flush=True)
+        return False, f"{done.output}\n(stopped after {limit})"
 
     def write(self, budget: Budget, stage: str) -> None:
         """Ask for a suite, and up to two times for a repair when it fails on the original code."""
@@ -207,15 +223,14 @@ class Suite:
         purpose = f"{self.model} {self.name} {stage}"
         tests = ask(budget, self.model, (FIRST | SECOND)[stage].format(**known), purpose)
         for attempt in range(REPAIRS + 1):
-            checked = self.in_project(tests, [sys.executable, "-m", "pytest", "-q", "--tb=short"])
-            if checked.returncode == 0:
+            passed, output = self.check(tests)
+            if passed:
                 self.file(stage, ".py").write_text(tests, encoding="utf-8", newline="\n")
                 return
             if attempt < REPAIRS:
                 print(f"{purpose}: does not pass, asking for a repair", flush=True)
-                output = checked.stdout[-6000:]
                 prompt = REPAIR.format(
-                    name=self.name, source=self.source, tests=tests, output=output
+                    name=self.name, source=self.source, tests=tests, output=output[-6000:]
                 )
                 tests = ask(budget, self.model, prompt, f"{purpose} repair")
         self.file(stage, ".failing.py").write_text(tests, encoding="utf-8", newline="\n")
@@ -229,19 +244,24 @@ class Suite:
             f"{sys.executable} -m coverage run --include={self.name}.py -m pytest -q && "
             f"{sys.executable} -m coverage json -q -o -"
         )
-        covered = self.in_project(tests, _shell(script)).stdout
-        coverage = json.loads(covered[covered.index('{"meta"') :])["totals"]
+        covered = self.in_project(tests, _shell(script)).output
+        coverage, _ = json.JSONDecoder().raw_decode(covered, covered.index('{"meta"'))
         details = self.folder / "details.json"
         command = [sys.executable, "-m", "testbite", f"{self.name}.py", "--agent", "--max", "0"]
-        for_agents = self.in_project(tests, [*command, "--json", str(details.resolve())]).stdout
+        command += ["--workers", "2", "--json", str(details.resolve())]
+        # testbite limits every run of the tests by itself, two of them at a time.
+        for_agents = self.in_project(tests, command, timeout=1800, memory=3 * MEMORY).output
         report = json.loads(details.read_text(encoding="utf-8"))
         details.unlink()
-        self.file(stage, ".txt").write_text(for_agents, encoding="utf-8", newline="\n")
+        if not self.file(stage, ".txt").exists():  # what a model has seen stays as it was
+            self.file(stage, ".txt").write_text(for_agents, encoding="utf-8", newline="\n")
         (suite,) = report["suites"]
         result = {
-            "coverage": round(coverage["percent_covered"], 1),
+            "coverage": round(coverage["totals"]["percent_covered"], 1),
             "score": report["score"],
             "counts": report["counts"],
+            # A crash can also mean that the machine was short of something. Then measure again.
+            "ended": Counter(m["detail"] for m in suite["mutants"] if m["detail"]),
             "tests": suite["tests"],
             "toothless": [t["test"] for t in suite["tests_judged"] if t["toothless"]],
             "survivors": [_short(m) for m in suite["mutants"] if m["status"] == "survived"],
@@ -279,7 +299,7 @@ def main() -> None:
     modules = [m for m in sorted(MODULES.glob("*.py")) if m.stem in (options.modules or [m.stem])]
     suites = [Suite(model, module) for module in modules for model in options.models]
     for stages in (["plain"], SECOND, ["careful"]):
-        with ThreadPoolExecutor(3) as pool:
+        with ThreadPoolExecutor(2) as pool:
             steps = itertools.product(suites, stages)
             asked = [pool.submit(suite.write, budget, stage) for suite, stage in steps]
         for answer in asked:

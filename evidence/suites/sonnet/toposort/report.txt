@@ -1,0 +1,15 @@
+testbite: bite score 96% (52 caught, 2 survived, 0 not run, 0 did not compile, 0 not tried) for toposort.py
+
+S1 toposort.py:6 at module level: the value of this constant is not checked [ecfe28]
+- _NODE_DONE = -2
++ _NODE_DONE = -3
+catch it: Check a result that depends on this -2.
+
+S2 toposort.py:206 in TopologicalSorter._find_cycle: nothing checks what this branch does [e64adc]
+- if node in seen:
++ if False:
+passed anyway: test_toposort.py::test_static_order_respects_dependencies[graph0], test_toposort.py::test_static_order_respects_dependencies[graph1], test_toposort.py::test_static_order_respects_dependencies[graph2] and 31 more
+catch it: Add a case where `node in seen` is true and check that the rest is skipped.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only ecfe28,e64adc toposort.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

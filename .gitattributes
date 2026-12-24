@@ -1,3 +1,7 @@
 * text=auto eol=lf
 *.png binary
 *.gif binary
+# Not written for this repository, or not by a person. GitHub leaves both out of its statistics.
+evidence/modules/*.py linguist-vendored
+evidence/compare/project/** linguist-vendored
+evidence/suites/** linguist-generated

@@ -1,0 +1,16 @@
+{
+ "coverage": 100.0,
+ "score": 1.0,
+ "counts": {
+  "caught": 20,
+  "survived": 0,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 118,
+ "toothless": [],
+ "survivors": [],
+ "seconds": 24.86
+}

@@ -1,0 +1,22 @@
+testbite: bite score 95% (63 caught, 3 survived, 0 not run, 0 did not compile, 0 not tried) for dicttoolz.py
+
+S1 dicttoolz.py:217 in dissoc: the other side of this branch is not checked [619f0f]
+- if len(keys) < len(d) * .6:
++ if True:
+passed anyway: test_dicttoolz.py::test_module_doctests_pass, test_dicttoolz.py::test_dissoc_single_key, test_dicttoolz.py::test_dissoc_multiple_keys and 11 more
+catch it: test_dissoc_set_branch_preserves_order_of_ordered_factory already runs this call, but nothing asserts the outcome: dissoc({3: 'c', 1: 'a', 2: 'b'}, 2, 99, factory=OrderedDict) returns OrderedDict({1: 'a', 3: 'c'}), with the change it returns OrderedDict({3: 'c', 1: 'a'}).
+
+S2 dicttoolz.py:217 in dissoc: the exact boundary is not tested [69289c]
+- if len(keys) < len(d) * .6:
++ if len(keys) <= len(d) * .6:
+passed anyway: test_dicttoolz.py::test_module_doctests_pass, test_dicttoolz.py::test_dissoc_single_key, test_dicttoolz.py::test_dissoc_multiple_keys and 11 more
+catch it: test_dissoc_exact_sixty_percent_uses_order_preserving_branch already runs this call, but nothing asserts the outcome: dissoc({5: 'e', 3: 'c', 1: 'a', 4: 'd', 2: 'b'}, 3, 4, 99, factory=OrderedDict) returns OrderedDict({1: 'a', 2: 'b', 5: 'e'}), with the change it returns OrderedDict({5: 'e', 1: 'a', 2: 'b'}).
+
+S3 dicttoolz.py:217 in dissoc: the computed value is not checked [33204e]
+- if len(keys) < len(d) * .6:
++ if len(keys) < len(d) / .6:
+passed anyway: test_dicttoolz.py::test_module_doctests_pass, test_dicttoolz.py::test_dissoc_single_key, test_dicttoolz.py::test_dissoc_multiple_keys and 11 more
+catch it: test_dissoc_set_branch_preserves_order_of_ordered_factory already runs this call, but nothing asserts the outcome: dissoc({3: 'c', 1: 'a', 2: 'b'}, 2, 99, factory=OrderedDict) returns OrderedDict({1: 'a', 3: 'c'}), with the change it returns OrderedDict({3: 'c', 1: 'a'}).
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only 619f0f,69289c,33204e dicttoolz.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

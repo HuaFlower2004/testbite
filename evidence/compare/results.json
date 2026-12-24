@@ -1,7 +1,7 @@
 {
  "testbite": {
   "version": "0.1.0",
-  "seconds": 48,
+  "seconds": 57,
   "mutants": [
    {
     "line": 53,
@@ -46,7 +46,8 @@
    {
     "line": 78,
     "change": "COMPILED_SIGN = re.compile(r\"\\s*\" + SIGN + r\"\\s*(?P<unsigned>.*)$\", re.S) -> COMPILED_SIGN = re.compile(\"\" + SIGN + r\"\\s*(?P<unsigned>.*)$\", re.S)",
-    "status": "survived"
+    "status": "survived",
+    "example": "`timeparse('  - 1w')` returns -604800, with the change it returns None."
    },
    {
     "line": 78,
@@ -56,7 +57,8 @@
    {
     "line": 80,
     "change": "re.compile(r\"\\s*\" + timefmt + r\"\\s*$\", re.I) for timefmt in TIMEFORMATS -> re.compile(\"\" + timefmt + r\"\\s*$\", re.I) for timefmt in TIMEFORMATS",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 80,
@@ -106,7 +108,8 @@
    {
     "line": 109,
     "change": "sval.count(\":\") == 1 and \".\" not in sval -> \".\" not in sval",
-    "status": "survived"
+    "status": "survived",
+    "example": "`timeparse('4m', granularity='minutes')` returns 240, with the change it returns 14400."
    },
    {
     "line": 109,
@@ -121,12 +124,14 @@
    {
     "line": 111,
     "change": "and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None)) -> ",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 111,
     "change": "and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None)) -> and ((\"hours\" not in mdict))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 111,
@@ -136,12 +141,14 @@
    {
     "line": 112,
     "change": "and ((\"days\" not in mdict) or (mdict[\"days\"] is None)) -> ",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 112,
     "change": "and ((\"days\" not in mdict) or (mdict[\"days\"] is None)) -> and ((\"days\" not in mdict))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 112,
@@ -151,12 +158,14 @@
    {
     "line": 113,
     "change": "and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None)) -> ",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 113,
     "change": "and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None)) -> and ((\"weeks\" not in mdict))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 113,
@@ -166,17 +175,20 @@
    {
     "line": 114,
     "change": "and ((\"mins\" in mdict and mdict[\"mins\"] is not None)) -> ",
-    "status": "survived"
+    "status": "survived",
+    "example": "`timeparse(':08', granularity='minutes')` returns 8, with the change it raises KeyError."
    },
    {
     "line": 114,
     "change": "and ((\"mins\" in mdict and mdict[\"mins\"] is not None)) -> and ((\"mins\" in mdict))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 114,
     "change": "and ((\"mins\" in mdict and mdict[\"mins\"] is not None)) -> and ((mdict[\"mins\"] is not None))",
-    "status": "survived"
+    "status": "survived",
+    "example": "`timeparse(':08', granularity='minutes')` returns 8, with the change it raises KeyError."
    },
    {
     "line": 118,
@@ -201,7 +213,8 @@
    {
     "line": 125,
     "change": "def timeparse(sval: str, granularity: str = \"seconds\") -> Optional[Union[int, float]]: -> def timeparse(sval: str, granularity: str = \"\") -> Optional[Union[int, float]]:",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 166,
@@ -231,7 +244,8 @@
    {
     "line": 170,
     "change": "if match and match.group(0).strip(): -> if match and match.group(0):",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 170,
@@ -246,7 +260,8 @@
    {
     "line": 170,
     "change": "if match and match.group(0).strip(): -> if match:",
-    "status": "survived"
+    "status": "survived",
+    "example": "`timeparse('')` returns None, with the change it returns 0."
    },
    {
     "line": 172,
@@ -296,7 +311,8 @@
    {
     "line": 186,
     "change": "\"secs\" not in mdict or mdict[\"secs\"] is None -> mdict[\"secs\"] is None",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 187,
@@ -372,7 +388,7 @@
  },
  "mutmut": {
   "version": "3.10.0",
-  "seconds": 131,
+  "seconds": 177,
   "mutants": [
    {
     "line": 0,
@@ -957,108 +973,128 @@
    {
     "line": 111,
     "change": "and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None)) -> and ((\"HOURS\" not in mdict) or (mdict[\"hours\"] is None))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 111,
     "change": "and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None)) -> and ((\"XXhoursXX\" not in mdict) or (mdict[\"hours\"] is None))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 111,
     "change": "and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None)) -> and ((\"hours\" not in mdict) or (mdict[\"HOURS\"] is None))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 111,
     "change": "and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None)) -> and ((\"hours\" not in mdict) or (mdict[\"XXhoursXX\"] is None))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 111,
     "change": "and ((\"hours\" not in mdict) or (mdict[\"hours\"] is None)) -> and ((\"hours\" not in mdict) or (mdict[\"hours\"] is not None))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 112,
     "change": "and ((\"days\" not in mdict) or (mdict[\"days\"] is None)) -> and ((\"DAYS\" not in mdict) or (mdict[\"days\"] is None))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 112,
     "change": "and ((\"days\" not in mdict) or (mdict[\"days\"] is None)) -> and ((\"XXdaysXX\" not in mdict) or (mdict[\"days\"] is None))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 112,
     "change": "and ((\"days\" not in mdict) or (mdict[\"days\"] is None)) -> and ((\"days\" not in mdict) or (mdict[\"DAYS\"] is None))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 112,
     "change": "and ((\"days\" not in mdict) or (mdict[\"days\"] is None)) -> and ((\"days\" not in mdict) or (mdict[\"XXdaysXX\"] is None))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 112,
     "change": "and ((\"days\" not in mdict) or (mdict[\"days\"] is None)) -> and ((\"days\" not in mdict) or (mdict[\"days\"] is not None))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 113,
     "change": "and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None)) -> and ((\"WEEKS\" not in mdict) or (mdict[\"weeks\"] is None))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 113,
     "change": "and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None)) -> and ((\"XXweeksXX\" not in mdict) or (mdict[\"weeks\"] is None))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 113,
     "change": "and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None)) -> and ((\"weeks\" not in mdict) or (mdict[\"WEEKS\"] is None))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 113,
     "change": "and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None)) -> and ((\"weeks\" not in mdict) or (mdict[\"XXweeksXX\"] is None))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 113,
     "change": "and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None)) -> and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is not None))",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 114,
     "change": "and ((\"mins\" in mdict and mdict[\"mins\"] is not None)) -> and ((\"mins\" in mdict or mdict[\"mins\"] is not None))",
-    "status": "survived"
+    "status": "survived",
+    "example": "`timeparse(':08', granularity='minutes')` returns 8, with the change it raises KeyError."
    },
    {
     "line": 125,
     "change": "def timeparse(sval: str, granularity: str = \"seconds\") -> Optional[Union[int, float]]: -> def timeparse(sval: str, granularity: str = \"SECONDS\") -> Optional[Union[int, float]]:",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 125,
     "change": "def timeparse(sval: str, granularity: str = \"seconds\") -> Optional[Union[int, float]]: -> def timeparse(sval: str, granularity: str = \"XXsecondsXX\") -> Optional[Union[int, float]]:",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 179,
     "change": "MULTIPLIERS[k] * int(v, 10) -> MULTIPLIERS[k] * int(v, )",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 203,
     "change": "+ (int(mdict[\"secs\"], 10) if mdict[\"secs\"] else 0) -> + (int(mdict[\"secs\"], ) if mdict[\"secs\"] else 0)",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    }
   ]
  },
  "cosmic-ray": {
   "version": "8.9.0",
-  "seconds": 394,
+  "seconds": 492,
   "mutants": [
    {
     "line": 78,
@@ -1743,7 +1779,8 @@
    {
     "line": 109,
     "change": "ReplaceComparisonOperator_Eq_GtE at column 24",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 109,
@@ -1753,7 +1790,8 @@
    {
     "line": 109,
     "change": "ReplaceComparisonOperator_Eq_LtE at column 24",
-    "status": "survived"
+    "status": "survived",
+    "example": "`timeparse('4m', granularity='minutes')` returns 240, with the change it returns 14400."
    },
    {
     "line": 109,
@@ -1773,7 +1811,8 @@
    {
     "line": 111,
     "change": "ReplaceComparisonOperator_Is_IsNot at column 55",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 111,
@@ -1788,7 +1827,8 @@
    {
     "line": 112,
     "change": "ReplaceComparisonOperator_Is_IsNot at column 53",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 112,
@@ -1803,7 +1843,8 @@
    {
     "line": 113,
     "change": "ReplaceComparisonOperator_Is_IsNot at column 55",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 113,
@@ -1813,7 +1854,8 @@
    {
     "line": 114,
     "change": "ReplaceAndWithOr at column 30",
-    "status": "survived"
+    "status": "survived",
+    "example": "`timeparse(':08', granularity='minutes')` returns 8, with the change it raises KeyError."
    },
    {
     "line": 114,
@@ -1873,7 +1915,8 @@
    {
     "line": 166,
     "change": "ReplaceComparisonOperator_Eq_Is at column 43",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 166,
@@ -1958,7 +2001,8 @@
    {
     "line": 172,
     "change": "ReplaceComparisonOperator_Eq_Is at column 27",
-    "status": "survived"
+    "status": "survived",
+    "example": "`timeparse('0:08', granularity='minutes')` returns 480, with the change it returns 8."
    },
    {
     "line": 172,
@@ -1973,7 +2017,8 @@
    {
     "line": 172,
     "change": "ReplaceComparisonOperator_Eq_LtE at column 27",
-    "status": "survived"
+    "status": "survived",
+    "example": "`timeparse('0:08', granularity='hours')` returns 8, with the change it returns 480."
    },
    {
     "line": 172,
@@ -2478,18 +2523,20 @@
    {
     "line": 214,
     "change": "ExceptionReplacer at column 20",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 214,
     "change": "ExceptionReplacer at column 32",
-    "status": "survived"
+    "status": "survived",
+    "example": "`timeparse('1.2.3m')` returns None, with the change it raises InvalidOperation."
    }
   ]
  },
  "fermut": {
   "version": "0.10.0",
-  "seconds": 106,
+  "seconds": 117,
   "mutants": [
    {
     "line": 37,
@@ -2879,7 +2926,8 @@
    {
     "line": 68,
     "change": "WEEKS -> None",
-    "status": "survived"
+    "status": "survived",
+    "example": "`timeparse('1w1:02:03')` returns 608523, with the change it returns None."
    },
    {
     "line": 68,
@@ -2944,7 +2992,8 @@
    {
     "line": 78,
     "change": "r\"\\s*\" -> \"\"",
-    "status": "survived"
+    "status": "survived",
+    "example": "`timeparse('  - 1w')` returns -604800, with the change it returns None."
    },
    {
     "line": 78,
@@ -2994,7 +3043,8 @@
    {
     "line": 80,
     "change": "r\"\\s*\" -> \"\"",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 80,
@@ -3394,27 +3444,32 @@
    {
     "line": 111,
     "change": "\"hours\" -> \"\"",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 111,
     "change": "\"hours\" -> \"\"",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 111,
     "change": "\"hours\" -> \"XXhoursXX\"",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 111,
     "change": "\"hours\" -> \"XXhoursXX\"",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 111,
     "change": "(\"hours\" not in mdict) or (mdict[\"hours\"] is None) -> (\"hours\" not in mdict)",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 111,
@@ -3424,12 +3479,14 @@
    {
     "line": 111,
     "change": "(\"hours\" not in mdict) or (mdict[\"hours\"] is None) -> True",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 111,
     "change": "None -> str()",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 111,
@@ -3439,7 +3496,8 @@
    {
     "line": 111,
     "change": "is -> is not",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 111,
@@ -3449,27 +3507,32 @@
    {
     "line": 112,
     "change": "\"days\" -> \"\"",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 112,
     "change": "\"days\" -> \"\"",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 112,
     "change": "\"days\" -> \"XXdaysXX\"",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 112,
     "change": "\"days\" -> \"XXdaysXX\"",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 112,
     "change": "(\"days\" not in mdict) or (mdict[\"days\"] is None) -> (\"days\" not in mdict)",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 112,
@@ -3479,12 +3542,14 @@
    {
     "line": 112,
     "change": "(\"days\" not in mdict) or (mdict[\"days\"] is None) -> True",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 112,
     "change": "None -> str()",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 112,
@@ -3494,7 +3559,8 @@
    {
     "line": 112,
     "change": "is -> is not",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 112,
@@ -3504,27 +3570,32 @@
    {
     "line": 113,
     "change": "\"weeks\" -> \"\"",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 113,
     "change": "\"weeks\" -> \"\"",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 113,
     "change": "\"weeks\" -> \"XXweeksXX\"",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 113,
     "change": "\"weeks\" -> \"XXweeksXX\"",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 113,
     "change": "(\"weeks\" not in mdict) or (mdict[\"weeks\"] is None) -> (\"weeks\" not in mdict)",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 113,
@@ -3534,12 +3605,14 @@
    {
     "line": 113,
     "change": "(\"weeks\" not in mdict) or (mdict[\"weeks\"] is None) -> True",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 113,
     "change": "None -> str()",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 113,
@@ -3549,7 +3622,8 @@
    {
     "line": 113,
     "change": "is -> is not",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 113,
@@ -3579,12 +3653,14 @@
    {
     "line": 114,
     "change": "\"mins\" in mdict and mdict[\"mins\"] is not None -> (\"mins\" in mdict)",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 114,
     "change": "\"mins\" in mdict and mdict[\"mins\"] is not None -> (mdict[\"mins\"] is not None)",
-    "status": "survived"
+    "status": "survived",
+    "example": "`timeparse(':08', granularity='minutes')` returns 8, with the change it raises KeyError."
    },
    {
     "line": 114,
@@ -3594,7 +3670,8 @@
    {
     "line": 114,
     "change": "None -> str()",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 114,
@@ -3684,12 +3761,14 @@
    {
     "line": 125,
     "change": "\"seconds\" -> \"\"",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 125,
     "change": "\"seconds\" -> \"XXsecondsXX\"",
-    "status": "survived"
+    "status": "survived",
+    "example": null
    },
    {
     "line": 125,
@@ -3839,7 +3918,8 @@
    {
     "line": 170,
     "change": "match and match.group(0).strip() -> (match)",
-    "status": "survived"
+    "status": "survived",
+    "example": "`timeparse('')` returns None, with the change it returns 0."
    },
    {
     "line": 170,
@@ -4149,7 +4229,8 @@
    {
     "line": 203,
     "change": "10 -> 0",
-    "status": "survived"
+    "status": "survived",
+    "example": "`timeparse('1.5d1:02:03')` returns 133323, with the change it returns None."
    },
    {
     "line": 203,

@@ -1,0 +1,47 @@
+{
+ "coverage": 100.0,
+ "score": 0.8889,
+ "counts": {
+  "caught": 16,
+  "survived": 2,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 48,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "0a1783",
+   "line": 27,
+   "function": "expo",
+   "operator": "boundary",
+   "removed": [
+    "if max_value is None or a < max_value:"
+   ],
+   "added": [
+    "if max_value is None or a <= max_value:"
+   ],
+   "advice": "A test where `a == max_value` and `max_value is None` is false would catch it.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "7a2e8c",
+   "line": 48,
+   "function": "fibo",
+   "operator": "boundary",
+   "removed": [
+    "if max_value is None or a < max_value:"
+   ],
+   "added": [
+    "if max_value is None or a <= max_value:"
+   ],
+   "advice": "A test where `a == max_value` and `max_value is None` is false would catch it.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 27.92
+}

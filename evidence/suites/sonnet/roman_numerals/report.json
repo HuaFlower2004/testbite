@@ -1,0 +1,155 @@
+{
+ "coverage": 100.0,
+ "score": 0.9348,
+ "counts": {
+  "caught": 129,
+  "survived": 9,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {
+  "the tests cannot be loaded": 1,
+  "timeout": 2
+ },
+ "tests": 110,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "612b69",
+   "line": 164,
+   "function": "RomanNumeral.from_string",
+   "operator": "logic",
+   "removed": [
+    "if not string or not isinstance(string, str):  # pyright: ignore[reportUnnecessaryIsInstance]"
+   ],
+   "added": [
+    "if not isinstance(string, str):  # pyright: ignore[reportUnnecessaryIsInstance]"
+   ],
+   "advice": "A test where `string` is false would catch it.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "c6d0ac",
+   "line": 177,
+   "function": "RomanNumeral.from_string",
+   "operator": "branch-off",
+   "removed": [
+    "if not frozenset(b'IVXLCDM').issuperset(chars):"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "For 909 inputs this part came out differently and the result was still the same, so the change may be equivalent. If it is not: Add a case where `not frozenset(b'IVXLCDM').issuperset(chars)` is true and expect InvalidRomanNumeralError.",
+   "counterexample": false,
+   "may_be_equivalent": true
+  },
+  {
+   "id": "ea8e8a",
+   "line": 189,
+   "function": "RomanNumeral.from_string",
+   "operator": "loop",
+   "removed": [
+    "break"
+   ],
+   "added": [
+    "continue"
+   ],
+   "advice": "Use an input with more items after the one that reaches this line.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "970c12",
+   "line": 190,
+   "function": "RomanNumeral.from_string",
+   "operator": "branch-off",
+   "removed": [
+    "if len(chars) == idx:"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "Add a case where `len(chars) == idx` is true and check that it returns `cls(result)`.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "d69faa",
+   "line": 210,
+   "function": "RomanNumeral.from_string",
+   "operator": "loop",
+   "removed": [
+    "break"
+   ],
+   "added": [
+    "continue"
+   ],
+   "advice": "Use an input with more items after the one that reaches this line.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "9e263b",
+   "line": 211,
+   "function": "RomanNumeral.from_string",
+   "operator": "branch-off",
+   "removed": [
+    "if len(chars) == idx:"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "Add a case where `len(chars) == idx` is true and check that it returns `cls(result)`.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "4d9095",
+   "line": 231,
+   "function": "RomanNumeral.from_string",
+   "operator": "loop",
+   "removed": [
+    "break"
+   ],
+   "added": [
+    "continue"
+   ],
+   "advice": "Use an input with more items after the one that reaches this line.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "2ab79d",
+   "line": 232,
+   "function": "RomanNumeral.from_string",
+   "operator": "branch-off",
+   "removed": [
+    "if len(chars) == idx:"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "Add a case where `len(chars) == idx` is true and check that it returns `cls(result)`.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "9ef8f2",
+   "line": 252,
+   "function": "RomanNumeral.from_string",
+   "operator": "loop",
+   "removed": [
+    "break"
+   ],
+   "added": [
+    "continue"
+   ],
+   "advice": "Use an input with more items after the one that reaches this line.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 158.92
+}

@@ -1,0 +1,15 @@
+testbite: bite score 97% (71 caught, 2 survived, 0 not run, 0 did not compile, 0 not tried) for timeparse.py
+
+S1 timeparse.py:80 at module level: the text is not checked [8ed9dc]
+- re.compile(r"\s*" + timefmt + r"\s*$", re.I) for timefmt in TIMEFORMATS
++ re.compile("" + timefmt + r"\s*$", re.I) for timefmt in TIMEFORMATS
+catch it: Compare the exact text.
+
+S2 timeparse.py:170 in timeparse: no test input needs this conversion [56d8ce]
+- if match and match.group(0).strip():
++ if match and match.group(0):
+passed anyway: test_timeparse.py::test_documented_examples[1:24-84], test_timeparse.py::test_documented_examples[:22-22], test_timeparse.py::test_documented_examples[1 minute, 24 secs-84] and 94 more
+catch it: Use an input with surrounding whitespace.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only 8ed9dc,56d8ce timeparse.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

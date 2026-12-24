@@ -1,0 +1,22 @@
+testbite: bite score 97% (114 caught, 3 survived, 0 not run, 0 did not compile, 0 not tried) for mathutils.py
+
+S1 mathutils.py:90 in ceil: no test input needs this conversion [bb6b47]
+- options = sorted(options)
++ options = list(options)
+passed anyway: test_mathutils.py::test_ceil_with_options[-100-1.5], test_mathutils.py::test_ceil_with_options[1.5-1.5], test_mathutils.py::test_ceil_with_options[1.6-2.5] and 9 more
+catch it: ceil(0, [30, 10, 20]) returns 10, with the change it returns 30.
+
+S2 mathutils.py:116 in floor: no test input needs this conversion [4f55b3]
+- options = sorted(options)
++ options = list(options)
+passed anyway: test_mathutils.py::test_floor_with_options[1.5-1.5], test_mathutils.py::test_floor_with_options[1.6-1.5], test_mathutils.py::test_floor_with_options[2.5-2.5] and 9 more
+catch it: floor(15, [30, 10, 1]) returns 10, with the change it returns 1.
+
+S3 mathutils.py:141 in Bits.__init__: the other side of this branch is not checked [1340a1]
+- if type(val) is not int:
++ if True:
+passed anyway: test_mathutils.py::test_bits_construction[args0-0-1], test_mathutils.py::test_bits_construction[args1-0-1], test_mathutils.py::test_bits_construction[args2-1-1] and 108 more
+catch it: For 282 inputs this part came out differently and the result was still the same, so the change may be equivalent. If it is not: Add a case where `type(val) is not int` is false and check the result.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only bb6b47,4f55b3,1340a1 mathutils.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

@@ -1,0 +1,47 @@
+{
+ "coverage": 100.0,
+ "score": 0.9726,
+ "counts": {
+  "caught": 71,
+  "survived": 2,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 108,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "8ed9dc",
+   "line": 80,
+   "function": null,
+   "operator": "string",
+   "removed": [
+    "re.compile(r\"\\s*\" + timefmt + r\"\\s*$\", re.I) for timefmt in TIMEFORMATS"
+   ],
+   "added": [
+    "re.compile(\"\" + timefmt + r\"\\s*$\", re.I) for timefmt in TIMEFORMATS"
+   ],
+   "advice": "Compare the exact text.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "56d8ce",
+   "line": 170,
+   "function": "timeparse",
+   "operator": "unwrap",
+   "removed": [
+    "if match and match.group(0).strip():"
+   ],
+   "added": [
+    "if match and match.group(0):"
+   ],
+   "advice": "Use an input with surrounding whitespace.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 80.97
+}

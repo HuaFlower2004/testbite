@@ -1,0 +1,139 @@
+{
+ "coverage": 98.9,
+ "score": 0.9444,
+ "counts": {
+  "caught": 153,
+  "survived": 8,
+  "unreached": 1,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {
+  "the tests cannot be loaded": 6
+ },
+ "tests": 226,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "067979",
+   "line": 108,
+   "function": "_irregular",
+   "operator": "branch-off",
+   "removed": [
+    "if singular[0].upper() == plural[0].upper():"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "Add a case where `singular[0].upper() == plural[0].upper()` is true and check the effect of `SINGULARS.insert(0, ( r\"(?i)({}){}$\"....`.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "3d815b",
+   "line": 108,
+   "function": "_irregular",
+   "operator": "unwrap",
+   "removed": [
+    "if singular[0].upper() == plural[0].upper():"
+   ],
+   "added": [
+    "if singular[0] == plural[0].upper():"
+   ],
+   "advice": "Use an input with lower case letters.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "b244bd",
+   "line": 108,
+   "function": "_irregular",
+   "operator": "unwrap",
+   "removed": [
+    "if singular[0].upper() == plural[0].upper():"
+   ],
+   "added": [
+    "if singular[0].upper() == plural[0]:"
+   ],
+   "advice": "Use an input with lower case letters.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "ad0899",
+   "line": 117,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "SINGULARS.insert(0, ("
+   ],
+   "added": [
+    "SINGULARS.insert(1, ("
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "9a35e4",
+   "line": 127,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "PLURALS.insert(0, ("
+   ],
+   "added": [
+    "PLURALS.insert(1, ("
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "f2a512",
+   "line": 136,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "PLURALS.insert(0, ("
+   ],
+   "added": [
+    "PLURALS.insert(1, ("
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "a2c89f",
+   "line": 144,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "SINGULARS.insert(0, ("
+   ],
+   "added": [
+    "SINGULARS.insert(1, ("
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "9e0251",
+   "line": 385,
+   "function": "titleize",
+   "operator": "unwrap",
+   "removed": [
+    "humanize(underscore(word)).title()"
+   ],
+   "added": [
+    "humanize(underscore(word))"
+   ],
+   "advice": "test_titleize_does_not_capitalise_letter_after_digit already runs this call, but nothing asserts the outcome: titleize('1a') returns '1A', with the change it returns '1a'.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 154.41
+}

@@ -1,0 +1,10 @@
+testbite: bite score 97% (38 caught, 1 survived, 0 not run, 0 did not compile, 0 not tried) for intranges.py
+
+S1 intranges.py:48 in intranges_contain: the exact boundary is not tested [958c38]
+- if left <= int_ < right:
++ if left < int_ < right:
+passed anyway: test_intranges.py::test_duplicates_do_not_change_membership[values0], test_intranges.py::test_duplicates_do_not_change_membership[values1], test_intranges.py::test_duplicates_do_not_change_membership[values2] and 90 more
+catch it: A test where `left == int_` would catch it.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only 958c38 intranges.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

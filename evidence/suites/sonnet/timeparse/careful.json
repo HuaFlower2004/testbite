@@ -1,0 +1,93 @@
+{
+ "coverage": 100.0,
+ "score": 0.9315,
+ "counts": {
+  "caught": 68,
+  "survived": 5,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 278,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "8ed9dc",
+   "line": 80,
+   "function": null,
+   "operator": "string",
+   "removed": [
+    "re.compile(r\"\\s*\" + timefmt + r\"\\s*$\", re.I) for timefmt in TIMEFORMATS"
+   ],
+   "added": [
+    "re.compile(\"\" + timefmt + r\"\\s*$\", re.I) for timefmt in TIMEFORMATS"
+   ],
+   "advice": "Compare the exact text.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "5179e6",
+   "line": 125,
+   "function": "timeparse",
+   "operator": "string",
+   "removed": [
+    "def timeparse(sval: str, granularity: str = \"seconds\") -> Optional[Union[int, float]]:"
+   ],
+   "added": [
+    "def timeparse(sval: str, granularity: str = \"\") -> Optional[Union[int, float]]:"
+   ],
+   "advice": "Compare the exact text.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "56d8ce",
+   "line": 170,
+   "function": "timeparse",
+   "operator": "unwrap",
+   "removed": [
+    "if match and match.group(0).strip():"
+   ],
+   "added": [
+    "if match and match.group(0):"
+   ],
+   "advice": "Use an input with surrounding whitespace.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "a26812",
+   "line": 186,
+   "function": "timeparse",
+   "operator": "logic",
+   "removed": [
+    "\"secs\" not in mdict",
+    "or mdict[\"secs\"] is None"
+   ],
+   "added": [
+    "mdict[\"secs\"] is None"
+   ],
+   "advice": "A test where only `\"secs\" not in mdict` is true would catch it.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "7a9133",
+   "line": 203,
+   "function": "timeparse",
+   "operator": "constant",
+   "removed": [
+    "+ (int(mdict[\"secs\"], 10) if mdict[\"secs\"] else 0)"
+   ],
+   "added": [
+    "+ (int(mdict[\"secs\"], 11) if mdict[\"secs\"] else 0)"
+   ],
+   "advice": "Check a result that depends on this 10.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 96.7
+}

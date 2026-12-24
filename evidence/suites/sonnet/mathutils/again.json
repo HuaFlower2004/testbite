@@ -1,0 +1,49 @@
+{
+ "coverage": 100.0,
+ "score": 0.9829,
+ "counts": {
+  "caught": 115,
+  "survived": 2,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {
+  "the tests cannot be loaded": 10
+ },
+ "tests": 150,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "4f55b3",
+   "line": 116,
+   "function": "floor",
+   "operator": "unwrap",
+   "removed": [
+    "options = sorted(options)"
+   ],
+   "added": [
+    "options = list(options)"
+   ],
+   "advice": "floor(5, [5, 1, 3]) returns 5, with the change it returns 3.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "1340a1",
+   "line": 141,
+   "function": "Bits.__init__",
+   "operator": "branch-on",
+   "removed": [
+    "if type(val) is not int:"
+   ],
+   "added": [
+    "if True:"
+   ],
+   "advice": "For 361 inputs this part came out differently and the result was still the same, so the change may be equivalent. If it is not: Add a case where `type(val) is not int` is false and check the result.",
+   "counterexample": false,
+   "may_be_equivalent": true
+  }
+ ],
+ "seconds": 119.75
+}

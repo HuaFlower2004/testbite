@@ -1,0 +1,47 @@
+{
+ "coverage": 99.1,
+ "score": 0.963,
+ "counts": {
+  "caught": 52,
+  "survived": 2,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {
+  "timeout": 2
+ },
+ "tests": 82,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "e64adc",
+   "line": 206,
+   "function": "TopologicalSorter._find_cycle",
+   "operator": "branch-off",
+   "removed": [
+    "if node in seen:"
+   ],
+   "added": [
+    "if False:"
+   ],
+   "advice": "Add a case where `node in seen` is true and check that the rest is skipped.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "c141f7",
+   "line": 230,
+   "function": "TopologicalSorter._find_cycle",
+   "operator": "remove",
+   "removed": [
+    "itstack.pop()"
+   ],
+   "added": [],
+   "advice": "Check something that `itstack.pop(...)` changes.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 64.81
+}

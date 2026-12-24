@@ -1,0 +1,22 @@
+testbite: bite score 89% (24 caught, 3 survived, 0 not run, 0 did not compile, 0 not tried) for iso8601.py
+
+S1 iso8601.py:85 in parse_timezone: nothing checks what this branch does [d41437]
+- if tz == "Z":
++ if False:
+passed anyway: test_iso8601.py::test_parse_date_components[2007-expected0], test_iso8601.py::test_parse_date_components[2007-03-expected1], test_iso8601.py::test_parse_date_components[2007-3-expected2] and 43 more
+catch it: Add a case where `tz == "Z"` is true and check that it returns `UTC`.
+
+S2 iso8601.py:93 in parse_timezone: the value of this constant is not checked [58c11a]
+- hours = int(matches.get("tz_hour", 0))
++ hours = int(matches.get("tz_hour", 1))
+passed anyway: test_iso8601.py::test_parse_date_numeric_timezone[+05:30-delta0-+05:30], test_iso8601.py::test_parse_date_numeric_timezone[+0530-delta1-+05:30], test_iso8601.py::test_parse_date_numeric_timezone[+05-delta2-+05:00] and 6 more
+catch it: Check a result that depends on this 0.
+
+S3 iso8601.py:137 in parse_date: the value of this constant is not checked [96fc4e]
+- year=int(groups.get("year", 0)),
++ year=int(groups.get("year", 1)),
+passed anyway: test_iso8601.py::test_parse_date_components[2007-expected0], test_iso8601.py::test_parse_date_components[2007-03-expected1], test_iso8601.py::test_parse_date_components[2007-3-expected2] and 43 more
+catch it: Check a result that depends on this 0.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only d41437,58c11a,96fc4e iso8601.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

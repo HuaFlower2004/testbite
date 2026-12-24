@@ -1,0 +1,58 @@
+testbite: bite score 93% (129 caught, 9 survived, 0 not run, 0 did not compile, 0 not tried) for roman_numerals.py
+
+S1 roman_numerals.py:164 in RomanNumeral.from_string: no test needs this part of the condition [612b69]
+- if not string or not isinstance(string, str):  # pyright: ignore[reportUnnecessaryIsInstance]
++ if not isinstance(string, str):  # pyright: ignore[reportUnnecessaryIsInstance]
+passed anyway: test_roman_numerals.py::test_known_conversions[1-I], test_roman_numerals.py::test_known_conversions[3-III], test_roman_numerals.py::test_known_conversions[4-IV] and 72 more
+catch it: A test where `string` is false would catch it.
+
+S2 roman_numerals.py:177 in RomanNumeral.from_string: nothing checks what this branch does [c6d0ac]
+- if not frozenset(b'IVXLCDM').issuperset(chars):
++ if False:
+passed anyway: test_roman_numerals.py::test_known_conversions[1-I], test_roman_numerals.py::test_known_conversions[3-III], test_roman_numerals.py::test_known_conversions[4-IV] and 59 more
+catch it: For 909 inputs this part came out differently and the result was still the same, so the change may be equivalent. If it is not: Add a case where `not frozenset(b'IVXLCDM').issuperset(chars)` is true and expect InvalidRomanNumeralError.
+
+S3 roman_numerals.py:189 in RomanNumeral.from_string: no test has items after the one that ends the loop [ea8e8a]
+- break
++ continue
+passed anyway: test_roman_numerals.py::test_known_conversions[1-I], test_roman_numerals.py::test_known_conversions[3-III], test_roman_numerals.py::test_known_conversions[4-IV] and 46 more
+catch it: Use an input with more items after the one that reaches this line.
+
+S4 roman_numerals.py:190 in RomanNumeral.from_string: nothing checks what this branch does [970c12]
+- if len(chars) == idx:
++ if False:
+passed anyway: test_roman_numerals.py::test_known_conversions[1-I], test_roman_numerals.py::test_known_conversions[3-III], test_roman_numerals.py::test_known_conversions[4-IV] and 51 more
+catch it: Add a case where `len(chars) == idx` is true and check that it returns `cls(result)`.
+
+S5 roman_numerals.py:210 in RomanNumeral.from_string: no test has items after the one that ends the loop [d69faa]
+- break
++ continue
+passed anyway: test_roman_numerals.py::test_known_conversions[1-I], test_roman_numerals.py::test_known_conversions[3-III], test_roman_numerals.py::test_known_conversions[4-IV] and 37 more
+catch it: Use an input with more items after the one that reaches this line.
+
+S6 roman_numerals.py:211 in RomanNumeral.from_string: nothing checks what this branch does [9e263b]
+- if len(chars) == idx:
++ if False:
+passed anyway: test_roman_numerals.py::test_known_conversions[1-I], test_roman_numerals.py::test_known_conversions[3-III], test_roman_numerals.py::test_known_conversions[4-IV] and 47 more
+catch it: Add a case where `len(chars) == idx` is true and check that it returns `cls(result)`.
+
+S7 roman_numerals.py:231 in RomanNumeral.from_string: no test has items after the one that ends the loop [4d9095]
+- break
++ continue
+passed anyway: test_roman_numerals.py::test_known_conversions[1-I], test_roman_numerals.py::test_known_conversions[3-III], test_roman_numerals.py::test_known_conversions[4-IV] and 32 more
+catch it: Use an input with more items after the one that reaches this line.
+
+S8 roman_numerals.py:232 in RomanNumeral.from_string: nothing checks what this branch does [2ab79d]
+- if len(chars) == idx:
++ if False:
+passed anyway: test_roman_numerals.py::test_known_conversions[1-I], test_roman_numerals.py::test_known_conversions[3-III], test_roman_numerals.py::test_known_conversions[4-IV] and 43 more
+catch it: Add a case where `len(chars) == idx` is true and check that it returns `cls(result)`.
+
+S9 roman_numerals.py:252 in RomanNumeral.from_string: no test has items after the one that ends the loop [9ef8f2]
+- break
++ continue
+passed anyway: test_roman_numerals.py::test_known_conversions[1-I], test_roman_numerals.py::test_known_conversions[5-V], test_roman_numerals.py::test_known_conversions[42-XLII] and 24 more
+catch it: Use an input with more items after the one that reaches this line.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only 612b69,c6d0ac,ea8e8a,970c12,d69faa,9e263b,4d9095,2ab79d,9ef8f2 roman_numerals.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

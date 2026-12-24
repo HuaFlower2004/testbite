@@ -1,0 +1,34 @@
+{
+ "coverage": 100.0,
+ "score": 0.9938,
+ "counts": {
+  "caught": 161,
+  "survived": 1,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {
+  "the tests cannot be loaded": 6
+ },
+ "tests": 184,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "f2a512",
+   "line": 136,
+   "function": "_irregular",
+   "operator": "constant",
+   "removed": [
+    "PLURALS.insert(0, ("
+   ],
+   "added": [
+    "PLURALS.insert(1, ("
+   ],
+   "advice": "Check a result that depends on this 0.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 137.88
+}

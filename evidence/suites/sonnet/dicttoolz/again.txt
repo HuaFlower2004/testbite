@@ -1,0 +1,22 @@
+testbite: bite score 95% (63 caught, 3 survived, 0 not run, 0 did not compile, 0 not tried) for dicttoolz.py
+
+S1 dicttoolz.py:217 in dissoc: the other side of this branch is not checked [619f0f]
+- if len(keys) < len(d) * .6:
++ if True:
+passed anyway: test_dicttoolz.py::test_factory_controls_result_type[<lambda>-expected9-dict], test_dicttoolz.py::test_factory_controls_result_type[<lambda>-expected9-OrderedDict], test_dicttoolz.py::test_factory_controls_result_type[<lambda>-expected9-defaultdict_factory] and 13 more
+catch it: dissoc({9: '9', 8: '8', 7: '7', 6: '6', 5: '5', 4: '4', 3: '3', 2: '2', 1: '1', 0: '0'}, 0, 1, 2, 3, 4, 5, 6, 7, factory=OrderedDict) returns OrderedDict({8: '8', 9: '9'}), with the change it returns OrderedDict({9: '9', 8: '8'}).
+
+S2 dicttoolz.py:217 in dissoc: the exact boundary is not tested [69289c]
+- if len(keys) < len(d) * .6:
++ if len(keys) <= len(d) * .6:
+passed anyway: test_dicttoolz.py::test_factory_controls_result_type[<lambda>-expected9-dict], test_dicttoolz.py::test_factory_controls_result_type[<lambda>-expected9-OrderedDict], test_dicttoolz.py::test_factory_controls_result_type[<lambda>-expected9-defaultdict_factory] and 13 more
+catch it: For 3 inputs this part came out differently and the result was still the same, so the change may be equivalent. If it is not: A test where `len(keys) == len(d) * .6` would catch it.
+
+S3 dicttoolz.py:217 in dissoc: the computed value is not checked [33204e]
+- if len(keys) < len(d) * .6:
++ if len(keys) < len(d) / .6:
+passed anyway: test_dicttoolz.py::test_factory_controls_result_type[<lambda>-expected9-dict], test_dicttoolz.py::test_factory_controls_result_type[<lambda>-expected9-OrderedDict], test_dicttoolz.py::test_factory_controls_result_type[<lambda>-expected9-defaultdict_factory] and 13 more
+catch it: dissoc({9: '9', 8: '8', 7: '7', 6: '6', 5: '5', 4: '4', 3: '3', 2: '2', 1: '1', 0: '0'}, 0, 1, 2, 3, 4, 5, 6, 7, factory=OrderedDict) returns OrderedDict({8: '8', 9: '9'}), with the change it returns OrderedDict({9: '9', 8: '8'}).
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only 619f0f,69289c,33204e dicttoolz.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.

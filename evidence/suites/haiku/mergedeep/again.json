@@ -1,0 +1,92 @@
+{
+ "coverage": 100.0,
+ "score": 0.8936,
+ "counts": {
+  "caught": 42,
+  "survived": 5,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 77,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "7d37ad",
+   "line": 38,
+   "function": "_handle_merge_additive",
+   "operator": "alias",
+   "removed": [
+    "destination[key].update(deepcopy(source[key]))"
+   ],
+   "added": [
+    "destination[key].update(source[key])"
+   ],
+   "advice": "Check that `source[key]` is unchanged afterwards.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "29ed2d",
+   "line": 42,
+   "function": "_handle_merge_additive",
+   "operator": "logic",
+   "removed": [
+    "elif isinstance(destination[key], Counter) and isinstance(source[key], Counter):"
+   ],
+   "added": [
+    "elif isinstance(source[key], Counter):"
+   ],
+   "advice": "_handle_merge_additive({'a': {1}}, {'a': Counter({'a': 1})}, 'a') leaves {'a': Counter({'a': 1})}, with the change it leaves {'a': {'a', 1}}.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "a61059",
+   "line": 42,
+   "function": "_handle_merge_additive",
+   "operator": "logic",
+   "removed": [
+    "elif isinstance(destination[key], Counter) and isinstance(source[key], Counter):"
+   ],
+   "added": [
+    "elif isinstance(destination[key], Counter):"
+   ],
+   "advice": "_handle_merge_additive({'a': Counter({'a': 1})}, {'a': [2]}, 'a') leaves {'a': [2]}, with the change it leaves {'a': Counter({'a': 1, 2: 1})}.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "e773c7",
+   "line": 44,
+   "function": "_handle_merge_additive",
+   "operator": "alias",
+   "removed": [
+    "destination[key].update(deepcopy(source[key]))"
+   ],
+   "added": [
+    "destination[key].update(source[key])"
+   ],
+   "advice": "Check that `source[key]` is unchanged afterwards.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "2dc6c5",
+   "line": 70,
+   "function": "_is_recursive_merge",
+   "operator": "logic",
+   "removed": [
+    "both_counter = isinstance(a, Counter) and isinstance(b, Counter)"
+   ],
+   "added": [
+    "both_counter = isinstance(b, Counter)"
+   ],
+   "advice": "_is_recursive_merge({'b': 1}, Counter({'a': 1})) returns True, with the change it returns False.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 82.0
+}

@@ -1,0 +1,1116 @@
+[
+ {
+  "purpose": "haiku mergedeep careful",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 106,
+  "output_tokens": 27766
+ },
+ {
+  "purpose": "haiku mergedeep trial",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 69,
+  "output_tokens": 17778
+ },
+ {
+  "purpose": "sonnet dicttoolz careful",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 44,
+  "output_tokens": 7420
+ },
+ {
+  "purpose": "haiku dicttoolz careful",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 64,
+  "output_tokens": 16502
+ },
+ {
+  "purpose": "sonnet dotenv_parser careful",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 46,
+  "output_tokens": 7571
+ },
+ {
+  "purpose": "haiku dotenv_parser careful",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 145,
+  "output_tokens": 37909
+ },
+ {
+  "purpose": "sonnet inflection careful",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 58,
+  "output_tokens": 9005
+ },
+ {
+  "purpose": "haiku dotenv_parser careful repair",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 26,
+  "output_tokens": 8275
+ },
+ {
+  "purpose": "haiku intranges careful",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 38,
+  "output_tokens": 8399
+ },
+ {
+  "purpose": "sonnet intranges careful",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 19,
+  "output_tokens": 2751
+ },
+ {
+  "purpose": "haiku intranges careful repair",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 14,
+  "output_tokens": 3677
+ },
+ {
+  "purpose": "haiku inflection careful",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 172,
+  "output_tokens": 45031
+ },
+ {
+  "purpose": "haiku iso8601 careful",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 49,
+  "output_tokens": 12986
+ },
+ {
+  "purpose": "sonnet iso8601 careful",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 44,
+  "output_tokens": 6469
+ },
+ {
+  "purpose": "haiku inflection careful repair",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 22,
+  "output_tokens": 6245
+ },
+ {
+  "purpose": "haiku keys careful",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 27,
+  "output_tokens": 6557
+ },
+ {
+  "purpose": "sonnet keys careful",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 22,
+  "output_tokens": 3267
+ },
+ {
+  "purpose": "sonnet mathutils careful",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 40,
+  "output_tokens": 6440
+ },
+ {
+  "purpose": "haiku mathutils careful",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 56,
+  "output_tokens": 14561
+ },
+ {
+  "purpose": "sonnet mergedeep careful",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 44,
+  "output_tokens": 6930
+ },
+ {
+  "purpose": "sonnet roman_numerals careful",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 34,
+  "output_tokens": 5289
+ },
+ {
+  "purpose": "haiku roman_numerals careful",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 44,
+  "output_tokens": 10893
+ },
+ {
+  "purpose": "haiku roman_numerals careful repair",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 22,
+  "output_tokens": 6219
+ },
+ {
+  "purpose": "haiku shortuuid careful",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 64,
+  "output_tokens": 15848
+ },
+ {
+  "purpose": "sonnet shortuuid careful",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 37,
+  "output_tokens": 6241
+ },
+ {
+  "purpose": "sonnet shortuuid careful repair",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 26,
+  "output_tokens": 4804
+ },
+ {
+  "purpose": "sonnet stringcase careful",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 35,
+  "output_tokens": 5498
+ },
+ {
+  "purpose": "haiku stringcase careful",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 61,
+  "output_tokens": 15581
+ },
+ {
+  "purpose": "sonnet timeparse careful",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 40,
+  "output_tokens": 6418
+ },
+ {
+  "purpose": "haiku stringcase careful repair",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 24,
+  "output_tokens": 6459
+ },
+ {
+  "purpose": "sonnet toposort careful",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 45,
+  "output_tokens": 6857
+ },
+ {
+  "purpose": "haiku toposort careful",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 57,
+  "output_tokens": 15037
+ },
+ {
+  "purpose": "haiku timeparse careful",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 111,
+  "output_tokens": 27761
+ },
+ {
+  "purpose": "haiku toposort careful repair",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 33,
+  "output_tokens": 10666
+ },
+ {
+  "purpose": "haiku wait_gen careful",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 43,
+  "output_tokens": 10257
+ },
+ {
+  "purpose": "sonnet wait_gen careful",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 30,
+  "output_tokens": 4148
+ },
+ {
+  "purpose": "sonnet dicttoolz plain",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 24,
+  "output_tokens": 4258
+ },
+ {
+  "purpose": "haiku dicttoolz plain",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 45,
+  "output_tokens": 11679
+ },
+ {
+  "purpose": "sonnet dotenv_parser plain",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 30,
+  "output_tokens": 4797
+ },
+ {
+  "purpose": "sonnet dotenv_parser plain repair",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 28,
+  "output_tokens": 4226
+ },
+ {
+  "purpose": "haiku dotenv_parser plain",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 87,
+  "output_tokens": 22500
+ },
+ {
+  "purpose": "haiku intranges plain",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 26,
+  "output_tokens": 5601
+ },
+ {
+  "purpose": "sonnet inflection plain",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 40,
+  "output_tokens": 5305
+ },
+ {
+  "purpose": "sonnet intranges plain",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 17,
+  "output_tokens": 2186
+ },
+ {
+  "purpose": "haiku inflection plain",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 90,
+  "output_tokens": 23257
+ },
+ {
+  "purpose": "haiku inflection plain repair",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 18,
+  "output_tokens": 5129
+ },
+ {
+  "purpose": "sonnet iso8601 plain",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 24,
+  "output_tokens": 3739
+ },
+ {
+  "purpose": "haiku iso8601 plain",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 32,
+  "output_tokens": 8097
+ },
+ {
+  "purpose": "sonnet keys plain",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 16,
+  "output_tokens": 2342
+ },
+ {
+  "purpose": "haiku keys plain",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 24,
+  "output_tokens": 5554
+ },
+ {
+  "purpose": "haiku keys plain repair",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 18,
+  "output_tokens": 4719
+ },
+ {
+  "purpose": "sonnet mathutils plain",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 28,
+  "output_tokens": 4537
+ },
+ {
+  "purpose": "haiku mathutils plain",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 46,
+  "output_tokens": 12223
+ },
+ {
+  "purpose": "sonnet mergedeep plain",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 28,
+  "output_tokens": 4593
+ },
+ {
+  "purpose": "haiku mergedeep plain",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 42,
+  "output_tokens": 10629
+ },
+ {
+  "purpose": "haiku roman_numerals plain",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 34,
+  "output_tokens": 8608
+ },
+ {
+  "purpose": "sonnet mergedeep plain repair",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 26,
+  "output_tokens": 4065
+ },
+ {
+  "purpose": "sonnet roman_numerals plain",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 29,
+  "output_tokens": 4014
+ },
+ {
+  "purpose": "sonnet shortuuid plain",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 23,
+  "output_tokens": 3830
+ },
+ {
+  "purpose": "haiku shortuuid plain",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 51,
+  "output_tokens": 12290
+ },
+ {
+  "purpose": "sonnet stringcase plain",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 30,
+  "output_tokens": 4266
+ },
+ {
+  "purpose": "haiku stringcase plain",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 46,
+  "output_tokens": 11790
+ },
+ {
+  "purpose": "sonnet timeparse plain",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 23,
+  "output_tokens": 3281
+ },
+ {
+  "purpose": "sonnet toposort plain",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 21,
+  "output_tokens": 3580
+ },
+ {
+  "purpose": "haiku timeparse plain",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 78,
+  "output_tokens": 19131
+ },
+ {
+  "purpose": "haiku toposort plain",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 63,
+  "output_tokens": 15957
+ },
+ {
+  "purpose": "sonnet wait_gen plain",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 17,
+  "output_tokens": 2481
+ },
+ {
+  "purpose": "haiku wait_gen plain",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 33,
+  "output_tokens": 7951
+ },
+ {
+  "purpose": "sonnet dicttoolz again",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 40,
+  "output_tokens": 6793
+ },
+ {
+  "purpose": "sonnet dicttoolz report",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 36,
+  "output_tokens": 6200
+ },
+ {
+  "purpose": "haiku dicttoolz report",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 78,
+  "output_tokens": 19880
+ },
+ {
+  "purpose": "haiku dicttoolz again",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 83,
+  "output_tokens": 22821
+ },
+ {
+  "purpose": "haiku dotenv_parser report",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 26,
+  "output_tokens": 7253
+ },
+ {
+  "purpose": "sonnet dotenv_parser again",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 45,
+  "output_tokens": 7504
+ },
+ {
+  "purpose": "sonnet dotenv_parser report",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 23,
+  "output_tokens": 4249
+ },
+ {
+  "purpose": "haiku dotenv_parser again",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 117,
+  "output_tokens": 29265
+ },
+ {
+  "purpose": "haiku inflection again",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 103,
+  "output_tokens": 25212
+ },
+ {
+  "purpose": "sonnet inflection again",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 44,
+  "output_tokens": 7206
+ },
+ {
+  "purpose": "sonnet inflection again repair",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 29,
+  "output_tokens": 4705
+ },
+ {
+  "purpose": "sonnet inflection report",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 92,
+  "output_tokens": 11370
+ },
+ {
+  "purpose": "haiku intranges again (discarded: the machine was out of memory)",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 71,
+  "output_tokens": 16958
+ },
+ {
+  "purpose": "haiku intranges report",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 55,
+  "output_tokens": 12577
+ },
+ {
+  "purpose": "sonnet intranges again",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 49,
+  "output_tokens": 6039
+ },
+ {
+  "purpose": "sonnet intranges report",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 22,
+  "output_tokens": 3026
+ },
+ {
+  "purpose": "haiku iso8601 again",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 38,
+  "output_tokens": 9893
+ },
+ {
+  "purpose": "haiku iso8601 report",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 26,
+  "output_tokens": 6850
+ },
+ {
+  "purpose": "sonnet iso8601 again (discarded: the machine was out of memory)",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 39,
+  "output_tokens": 6214
+ },
+ {
+  "purpose": "sonnet iso8601 again repair (discarded: the machine was out of memory)",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 24,
+  "output_tokens": 4280
+ },
+ {
+  "purpose": "sonnet iso8601 report",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 23,
+  "output_tokens": 4010
+ },
+ {
+  "purpose": "haiku inflection report",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 490,
+  "output_tokens": 117144
+ },
+ {
+  "purpose": "haiku keys again",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 47,
+  "output_tokens": 12159
+ },
+ {
+  "purpose": "haiku keys report",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 48,
+  "output_tokens": 12074
+ },
+ {
+  "purpose": "sonnet keys report",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 20,
+  "output_tokens": 2827
+ },
+ {
+  "purpose": "sonnet keys again",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 30,
+  "output_tokens": 4549
+ },
+ {
+  "purpose": "haiku mathutils report",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 44,
+  "output_tokens": 12259
+ },
+ {
+  "purpose": "haiku mathutils again",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 85,
+  "output_tokens": 24133
+ },
+ {
+  "purpose": "sonnet mathutils again",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 39,
+  "output_tokens": 6495
+ },
+ {
+  "purpose": "sonnet mathutils report",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 22,
+  "output_tokens": 3951
+ },
+ {
+  "purpose": "haiku mergedeep again",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 55,
+  "output_tokens": 14922
+ },
+ {
+  "purpose": "haiku mergedeep report",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 56,
+  "output_tokens": 15277
+ },
+ {
+  "purpose": "sonnet mergedeep again (discarded: the machine was out of memory)",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 39,
+  "output_tokens": 6647
+ },
+ {
+  "purpose": "sonnet mergedeep report",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 30,
+  "output_tokens": 5362
+ },
+ {
+  "purpose": "sonnet mergedeep again repair (discarded: the machine was out of memory)",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 29,
+  "output_tokens": 5121
+ },
+ {
+  "purpose": "haiku roman_numerals again",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 45,
+  "output_tokens": 11923
+ },
+ {
+  "purpose": "haiku roman_numerals report",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 61,
+  "output_tokens": 15656
+ },
+ {
+  "purpose": "sonnet roman_numerals again",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 38,
+  "output_tokens": 5674
+ },
+ {
+  "purpose": "sonnet roman_numerals report",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 30,
+  "output_tokens": 4499
+ },
+ {
+  "purpose": "haiku shortuuid report",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 30,
+  "output_tokens": 8487
+ },
+ {
+  "purpose": "haiku shortuuid again",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 79,
+  "output_tokens": 20135
+ },
+ {
+  "purpose": "sonnet shortuuid again",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 35,
+  "output_tokens": 5297
+ },
+ {
+  "purpose": "sonnet shortuuid report",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 24,
+  "output_tokens": 3779
+ },
+ {
+  "purpose": "haiku stringcase report",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 21,
+  "output_tokens": 5684
+ },
+ {
+  "purpose": "sonnet stringcase again",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 31,
+  "output_tokens": 5112
+ },
+ {
+  "purpose": "haiku stringcase again (discarded: the machine was out of memory)",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 62,
+  "output_tokens": 15956
+ },
+ {
+  "purpose": "sonnet stringcase report",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 21,
+  "output_tokens": 3714
+ },
+ {
+  "purpose": "haiku stringcase again repair (discarded: the machine was out of memory)",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 32,
+  "output_tokens": 9011
+ },
+ {
+  "purpose": "haiku intranges again repair (discarded: the machine was out of memory)",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 73,
+  "output_tokens": 18481
+ },
+ {
+  "purpose": "sonnet timeparse again",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 37,
+  "output_tokens": 5702
+ },
+ {
+  "purpose": "haiku timeparse again",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 63,
+  "output_tokens": 15517
+ },
+ {
+  "purpose": "sonnet timeparse report",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 28,
+  "output_tokens": 3891
+ },
+ {
+  "purpose": "haiku timeparse report",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 85,
+  "output_tokens": 20966
+ },
+ {
+  "purpose": "sonnet toposort again",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 51,
+  "output_tokens": 7567
+ },
+ {
+  "purpose": "haiku toposort again (no answer: the study was stopped)",
+  "model": [],
+  "seconds": null,
+  "output_tokens": null
+ },
+ {
+  "purpose": "haiku toposort report (no answer: the study was stopped)",
+  "model": [],
+  "seconds": null,
+  "output_tokens": null
+ },
+ {
+  "purpose": "sonnet toposort report (no answer: the study was stopped)",
+  "model": [],
+  "seconds": null,
+  "output_tokens": null
+ },
+ {
+  "purpose": "sonnet iso8601 again",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 32,
+  "output_tokens": 5165
+ },
+ {
+  "purpose": "sonnet iso8601 again repair",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 29,
+  "output_tokens": 4687
+ },
+ {
+  "purpose": "haiku intranges again",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 74,
+  "output_tokens": 18300
+ },
+ {
+  "purpose": "sonnet mergedeep again",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 42,
+  "output_tokens": 7134
+ },
+ {
+  "purpose": "haiku intranges again repair",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 36,
+  "output_tokens": 9698
+ },
+ {
+  "purpose": "sonnet mergedeep again repair",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 32,
+  "output_tokens": 5910
+ },
+ {
+  "purpose": "haiku stringcase again",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 57,
+  "output_tokens": 14586
+ },
+ {
+  "purpose": "haiku stringcase again repair",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 25,
+  "output_tokens": 7090
+ },
+ {
+  "purpose": "haiku toposort again",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 71,
+  "output_tokens": 18885
+ },
+ {
+  "purpose": "sonnet toposort report",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 35,
+  "output_tokens": 5650
+ },
+ {
+  "purpose": "haiku wait_gen again",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 33,
+  "output_tokens": 8026
+ },
+ {
+  "purpose": "haiku toposort report",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 115,
+  "output_tokens": 27808
+ },
+ {
+  "purpose": "haiku wait_gen report",
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 32,
+  "output_tokens": 7543
+ },
+ {
+  "purpose": "sonnet wait_gen report",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 24,
+  "output_tokens": 3902
+ },
+ {
+  "purpose": "sonnet wait_gen again",
+  "model": [
+   "claude-sonnet-5-6"
+  ],
+  "seconds": 28,
+  "output_tokens": 4402
+ }
+]

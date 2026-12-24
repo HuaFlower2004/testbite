@@ -1,0 +1,108 @@
+{
+ "coverage": 100.0,
+ "score": 0.9178,
+ "counts": {
+  "caught": 67,
+  "survived": 6,
+  "unreached": 0,
+  "invalid": 0,
+  "skipped": 0
+ },
+ "ended": {},
+ "tests": 127,
+ "toothless": [],
+ "survivors": [
+  {
+   "id": "8ed9dc",
+   "line": 80,
+   "function": null,
+   "operator": "string",
+   "removed": [
+    "re.compile(r\"\\s*\" + timefmt + r\"\\s*$\", re.I) for timefmt in TIMEFORMATS"
+   ],
+   "added": [
+    "re.compile(\"\" + timefmt + r\"\\s*$\", re.I) for timefmt in TIMEFORMATS"
+   ],
+   "advice": "Compare the exact text.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "5f99ed",
+   "line": 112,
+   "function": "_interpret_as_minutes",
+   "operator": "logic",
+   "removed": [
+    "and ((\"days\" not in mdict) or (mdict[\"days\"] is None))"
+   ],
+   "added": [
+    "and ((\"days\" not in mdict))"
+   ],
+   "advice": "_interpret_as_minutes(':', {'weeks': None, 'days': None, 'hours': None, 'mins': '1', 'secs': '30'}) returns {'weeks': None, 'days': None, 'hours': '1', 'mins': '30'} and leaves {'weeks': None, 'days': None, 'hours': '1', 'mins': '30'}, with the change it returns {'weeks': None, 'days': None, 'hours': None, 'mins': '1', 'secs': '30'} and leaves {'weeks': None, 'days': None, 'hours': None, 'mins': '1', 'secs': '30'}.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "e341c9",
+   "line": 113,
+   "function": "_interpret_as_minutes",
+   "operator": "logic",
+   "removed": [
+    "and ((\"weeks\" not in mdict) or (mdict[\"weeks\"] is None))"
+   ],
+   "added": [
+    "and ((\"weeks\" not in mdict))"
+   ],
+   "advice": "_interpret_as_minutes(':', {'weeks': None, 'days': None, 'hours': None, 'mins': '1', 'secs': '30'}) returns {'weeks': None, 'days': None, 'hours': '1', 'mins': '30'} and leaves {'weeks': None, 'days': None, 'hours': '1', 'mins': '30'}, with the change it returns {'weeks': None, 'days': None, 'hours': None, 'mins': '1', 'secs': '30'} and leaves {'weeks': None, 'days': None, 'hours': None, 'mins': '1', 'secs': '30'}.",
+   "counterexample": true,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "5179e6",
+   "line": 125,
+   "function": "timeparse",
+   "operator": "string",
+   "removed": [
+    "def timeparse(sval: str, granularity: str = \"seconds\") -> Optional[Union[int, float]]:"
+   ],
+   "added": [
+    "def timeparse(sval: str, granularity: str = \"\") -> Optional[Union[int, float]]:"
+   ],
+   "advice": "Compare the exact text.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "56d8ce",
+   "line": 170,
+   "function": "timeparse",
+   "operator": "unwrap",
+   "removed": [
+    "if match and match.group(0).strip():"
+   ],
+   "added": [
+    "if match and match.group(0):"
+   ],
+   "advice": "Use an input with surrounding whitespace.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  },
+  {
+   "id": "a26812",
+   "line": 186,
+   "function": "timeparse",
+   "operator": "logic",
+   "removed": [
+    "\"secs\" not in mdict",
+    "or mdict[\"secs\"] is None"
+   ],
+   "added": [
+    "mdict[\"secs\"] is None"
+   ],
+   "advice": "A test where only `\"secs\" not in mdict` is true would catch it.",
+   "counterexample": false,
+   "may_be_equivalent": false
+  }
+ ],
+ "seconds": 87.02
+}

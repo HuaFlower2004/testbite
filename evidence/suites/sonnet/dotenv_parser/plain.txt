@@ -1,0 +1,10 @@
+testbite: bite score 98% (64 caught, 1 survived, 0 not run, 0 did not compile, 0 not tried) for dotenv_parser.py
+
+S1 dotenv_parser.py:138 in parse_value: nothing checks what this branch does [e9ccec]
+- elif char in ("", "\n", "\r"):
++ elif False:
+passed anyway: test_dotenv_parser.py::test_keys_and_unquoted_values[a=b-a-b], test_dotenv_parser.py::test_keys_and_unquoted_values[a = b-a-b], test_dotenv_parser.py::test_keys_and_unquoted_values[a\t=\tb-a-b] and 71 more
+catch it: Add a case where `char in ("", "\n", "\r")` is true and check that it returns `""`.
+
+next: strengthen the tests so that each item above fails, then check with `uvx testbite --agent --only e9ccec dotenv_parser.py`.
+Change tests only. Do not edit the source to get rid of a mutant. Assert what the code should do, not what it happens to do: if the two differ you have found a bug, report it. If a change cannot affect behaviour, say so and leave it.
