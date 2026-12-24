@@ -33,12 +33,11 @@ class Judges:
         reach: Reach,
         sources: Mapping[str, bytes],
         *,
-        workers: int,
         probe: bool,
         stop: threading.Event,
         out_of_time: Callable[[], bool],
     ) -> None:
-        self.workers = min(workers, runner.max_workers)
+        self.workers = min(runner.workers, runner.max_workers)
         self._space = space
         self._runner = runner
         self._reach = reach
@@ -164,12 +163,12 @@ class Judges:
         return result
 
     def _hear(self, box: Box, mutant: Mutant, selection: Selection) -> Verdict:
-        """Run the selected tests, and those again that lost their turn to a crash or a hang."""
+        """Run the selected tests, and those again that lost their turn when one ended the run."""
         path, unproven = mutant.path, selection.unproven
         verdict = self._runner.judge(box, self._logs, path, selection, self._out_of_time)
         for _ in range(3):
             left = tuple(n for n in selection.reaching if n in unproven - {*verdict.ran})
-            died = verdict.detail in ("crash", "timeout")
+            died = verdict.detail in ("crash", "timeout", "memory")
             if not (left and died and self._runner.single_tests):
                 break
             again = Selection(left, unproven=frozenset(left))

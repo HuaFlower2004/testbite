@@ -190,6 +190,48 @@ def test_a_go_suite_with_very_long_output(tmp_path: Path) -> None:
 
 
 @pytest.mark.go
+def test_go_tests_that_share_something_can_run_one_at_a_time(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = write(
+        tmp_path / "project",
+        {
+            "go.mod": "module example.com/x\n\ngo 1.21\n",
+            "x.go": "package x\n\nfunc Double(n int) int {\n\treturn n * 2\n}\n",
+            "x_test.go": """
+                package x
+
+                import (
+                \t"os"
+                \t"testing"
+                \t"time"
+                )
+
+                func TestOne(t *testing.T) { check(t, 1) }
+
+                func TestTwo(t *testing.T) { check(t, 2) }
+
+                func check(t *testing.T, n int) {
+                \tshared := os.Getenv("SHARED")
+                \tif err := os.Mkdir(shared, 0o700); err != nil {
+                \t\tt.Fatal(err)
+                \t}
+                \tdefer os.Remove(shared)
+                \ttime.Sleep(time.Second)
+                \tif Double(n) != n+n {
+                \t\tt.Fail()
+                \t}
+                }
+            """,
+        },
+    )
+    monkeypatch.setenv("SHARED", str(tmp_path / "shared"))
+    report = bite(root, "x.go", workers=1)
+    assert outcomes(report, Status.CAUGHT) == {"4 arithmetic"}
+    assert report.notices == []
+
+
+@pytest.mark.go
 def test_changed_go_tests_are_asked_alone(tmp_path: Path) -> None:
     root = copy_project("go-ledger", tmp_path)
     commit_all(root)

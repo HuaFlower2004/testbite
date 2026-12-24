@@ -1,13 +1,15 @@
-"""Runs one command and makes sure that nothing it started outlives it.
+"""Runs one command, within limits, and makes sure that nothing it started outlives it.
 
-A mutant can hang, fork servers or eat memory. On Windows every command gets a job object, which the
-kernel tears down even when testbite itself is killed. Elsewhere it gets a process group of its own.
+A mutant can hang, fork servers or allocate memory without end. On Windows every command gets a job
+object, which counts the memory of the whole tree and which the kernel tears down even when testbite
+itself is killed. Elsewhere it gets a process group of its own, whose memory is added up regularly.
 """
 
 from __future__ import annotations
 
 import contextlib
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -18,6 +20,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 _POLL = 0.1
+_LOOK_AGAIN = 0.5
+"""Seconds between two looks at the memory where counting it means to visit every process."""
 _KEPT_OUTPUT = 200_000
 
 
@@ -56,16 +60,14 @@ class Cancelled(Exception):
 @dataclass(frozen=True)
 class Finished:
     code: int | None
-    """None when the command was killed for taking too long."""
+    """None when the command did not get to its end."""
     output: str
     """The end of stdout and stderr, interleaved."""
     seconds: float
     peak_memory: int = 0
-    """Bytes used by the whole tree, or 0 where the platform does not tell."""
-
-    @property
-    def timed_out(self) -> bool:
-        return self.code is None
+    """The most bytes that the whole tree was seen to use."""
+    stopped: str = ""
+    """The limit that was exceeded: "timeout", "memory" or none."""
 
 
 def run(
@@ -74,42 +76,44 @@ def run(
     cwd: Path,
     env: Mapping[str, str],
     timeout: float,
+    memory: int,
     scratch: Path,
-    memory: int = 0,
     cancelled: Callable[[], bool] = lambda: False,
     stalled: Callable[[], bool] = lambda: False,
     kept_output: int = _KEPT_OUTPUT,
 ) -> Finished:
-    """Run to the end, to the timeout or to cancellation, then kill whatever is left of the tree.
+    """Run to the end, to a limit or to cancellation, then kill whatever is left of the tree.
 
     A command in one piece is a Windows command line whose quoting has to stay as it is.
-    `stalled` is asked regularly and ends the run like a timeout does.
+    `memory` is in bytes, for all processes together.
+    `stalled` is asked regularly and ends the run like the timeout does.
     """
     words = command if isinstance(command, str) else [str(part) for part in command]
     # A file instead of a pipe: a grandchild that survives would keep a pipe open and block us.
     with tempfile.TemporaryFile(dir=scratch) as sink:
         started = time.monotonic()
         tree = _Tree(words, cwd, dict(env), sink, memory)
+        code, stopped = None, ""
         try:
-            code: int | None = None
-            while True:
+            while code is None and not stopped:
                 if cancelled():
                     raise Cancelled
                 left = started + timeout - time.monotonic()
                 if left <= 0 or stalled():
-                    break
-                try:
-                    code = tree.process.wait(min(_POLL, left))
-                    break
-                except subprocess.TimeoutExpired:
-                    continue
+                    stopped = "timeout"
+                elif tree.peak_memory() > memory:
+                    stopped = "memory"
+                else:
+                    with contextlib.suppress(subprocess.TimeoutExpired):
+                        code = tree.process.wait(min(_POLL, left))
+            peak = tree.peak_memory()
         finally:
             tree.kill()
         seconds = time.monotonic() - started
         size = sink.seek(0, os.SEEK_END)
         sink.seek(max(0, size - kept_output))
         output = sink.read().decode("utf-8", "replace").replace("\r\n", "\n")
-        return Finished(code, output, seconds, tree.peak_memory)
+        return Finished(code, output, seconds, peak, stopped)
 
 
 if sys.platform == "win32":
@@ -138,6 +142,7 @@ if sys.platform == "win32":
         wintypes.DWORD,
         wintypes.LPVOID,
     ]
+    _kernel32.GlobalMemoryStatusEx.argtypes = [wintypes.LPVOID]
     _ntdll.NtResumeProcess.argtypes = [wintypes.HANDLE]
 
     _CREATE_SUSPENDED = 0x4
@@ -165,15 +170,35 @@ if sys.platform == "win32":
             ("PeakJobMemoryUsed", ctypes.c_size_t),
         )
 
+    class _MemoryStatus(ctypes.Structure):
+        """MEMORYSTATUSEX."""
+
+        _fields_ = (
+            ("Length", wintypes.DWORD),
+            ("MemoryLoad", wintypes.DWORD),
+            ("TotalPhysical", ctypes.c_uint64),
+            ("AvailablePhysical", ctypes.c_uint64),
+            ("TotalWithPageFile", ctypes.c_uint64),
+            ("AvailableWithPageFile", ctypes.c_uint64),
+            ("Virtual", ctypes.c_uint64 * 3),
+        )
+
+    def free_memory() -> int:
+        """Bytes that nothing else on this machine needs at the moment."""
+        status = _MemoryStatus(Length=ctypes.sizeof(_MemoryStatus))
+        _kernel32.GlobalMemoryStatusEx(ctypes.byref(status))
+        return min(status.AvailablePhysical, status.AvailableWithPageFile)
+
     class _Tree:
         def __init__(
             self, command: str | list[str], cwd: Path, env: dict[str, str], sink, memory: int
         ) -> None:
-            self.peak_memory = 0
             self._job = _kernel32.CreateJobObjectW(None, None)
-            limits = _Limits(LimitFlags=_KILL_ON_CLOSE, JobMemoryLimit=memory)
-            if memory:
-                limits.LimitFlags |= _LIMIT_JOB_MEMORY
+            # A little above the limit the kernel refuses to give out more. That stops what is
+            # faster than we look. Below the limit it would only turn into some error in a test.
+            limits = _Limits(
+                LimitFlags=_KILL_ON_CLOSE | _LIMIT_JOB_MEMORY, JobMemoryLimit=memory + memory // 4
+            )
             _kernel32.SetInformationJobObject(
                 self._job, _EXTENDED_LIMITS, ctypes.byref(limits), ctypes.sizeof(limits)
             )
@@ -197,23 +222,61 @@ if sys.platform == "win32":
             _ntdll.NtResumeProcess(handle)
             _kernel32.CloseHandle(handle)
 
-        def kill(self) -> None:
+        def peak_memory(self) -> int:
             limits = _Limits()
             _kernel32.QueryInformationJobObject(
                 self._job, _EXTENDED_LIMITS, ctypes.byref(limits), ctypes.sizeof(limits), None
             )
-            self.peak_memory = limits.PeakJobMemoryUsed
+            return limits.PeakJobMemoryUsed
+
+        def kill(self) -> None:
             _kernel32.TerminateJobObject(self._job, 1)
             _kernel32.CloseHandle(self._job)
             self.process.wait()
 
 else:
 
+    def free_memory() -> int:
+        """Bytes that nothing else on this machine needs at the moment, or a guess."""
+        with contextlib.suppress(OSError):
+            for line in Path("/proc/meminfo").read_text().splitlines():
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) * 1024
+        with contextlib.suppress(OSError, ValueError):
+            return os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") // 2
+        return 0
+
+    def _memory_of(group: int) -> int:
+        """Bytes that all processes of a group use, or 0 when the system does not tell.
+
+        A limit that the kernel enforces would be RLIMIT_AS, but it counts addresses. V8, the JVM
+        and the sanitizers reserve far more of those than they use and would not even start.
+        """
+        total = 0
+        if sys.platform.startswith("linux"):
+            for process in Path("/proc").glob("[0-9]*"):
+                with contextlib.suppress(OSError):  # it has ended in the meantime
+                    # The name of the program comes second, in brackets, and may hold anything.
+                    fields = (process / "stat").read_bytes().rpartition(b")")[2].split()
+                    if int(fields[2]) == group:
+                        status = (process / "status").read_bytes()
+                        held = re.findall(rb"^Vm(?:RSS|Swap):\s+(\d+) kB", status, re.MULTILINE)
+                        total += 1024 * sum(map(int, held))
+            return total
+        with contextlib.suppress(OSError):
+            listed = subprocess.run(["ps", "-A", "-o", "pgid=", "-o", "rss="], capture_output=True)
+            for line in listed.stdout.splitlines():
+                owner, kilobytes = line.split()
+                total += int(kilobytes) * 1024 if int(owner) == group else 0
+        return total
+
     class _Tree:
         def __init__(
             self, command: str | list[str], cwd: Path, env: dict[str, str], sink, memory: int
         ) -> None:
-            self.peak_memory = 0
+            self._limit = memory
+            self._peak = 0
+            self._next_look = 0.0
             self.process = subprocess.Popen(
                 command,
                 cwd=cwd,
@@ -223,6 +286,14 @@ else:
                 stderr=sink,
                 start_new_session=True,
             )
+
+        def peak_memory(self) -> int:
+            if time.monotonic() >= self._next_look:
+                used = _memory_of(self.process.pid)
+                self._peak = max(self._peak, used)
+                pause = _LOOK_AGAIN if used < self._limit / 2 else 0
+                self._next_look = time.monotonic() + pause
+            return self._peak
 
         def kill(self) -> None:
             # The lookup fails when everything in the group has already exited.

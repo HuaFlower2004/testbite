@@ -22,7 +22,7 @@ from testbite.model import Mutant, Result, Status, Teeth, UserError
 from testbite.mutate import mutate
 from testbite.process import Cancelled
 from testbite.reach import Reach, judge_tests
-from testbite.runners.base import Baseline, Runner, Selection
+from testbite.runners.base import Allowance, Baseline, Runner, Selection
 from testbite.workspace import Box, Workspace
 
 IGNORE_MARK = b"testbite: ignore"
@@ -39,6 +39,8 @@ class Options:
     python: str | None = None
     budget: float | None = None
     workers: int | None = None
+    memory: int | None = None
+    """Bytes for one run of the tests, or None for a limit that follows what they need."""
     only: frozenset[str] = frozenset()
     """Mutant ids to repeat, from an earlier report."""
     every_test: bool = False
@@ -56,6 +58,7 @@ class Options:
             "--root": self.root,
             "--cmd": self.command,
             "--python": self.python,
+            "--memory": f"{self.memory / 1e6:g}M" if self.memory else None,
         }
         for option, value in named.items():
             words += [option, value] if value else []
@@ -231,6 +234,8 @@ class Engine:
         for runner, part in parts.items():
             runner.test_files = tests
             runner.probes = self.options.probe
+            runner.workers = self.options.workers or default_workers()
+            runner.memory = Allowance(self.options.memory)
             if scope.judges_only:
                 runner.only = frozenset(part.tests)
         return parts
@@ -278,7 +283,6 @@ class Engine:
             runner,
             reach,
             report.sources,
-            workers=self.options.workers or default_workers(),
             probe=self.options.probe,
             stop=self._stop,
             out_of_time=self._out_of_time,

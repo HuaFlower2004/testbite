@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from testbite.process import Cancelled, Finished, detached_environment, run
+from testbite.process import Cancelled, Finished, detached_environment, free_memory, run
 
 # Starts a grandchild that appends to a file ten times a second, for as long as it lives.
 HEARTBEAT = """
@@ -23,9 +23,22 @@ while not __import__("os").path.exists("beat"):
 """
 
 
-def python(code: str, cwd: Path, timeout: float = 30, **options) -> Finished:
+# Takes 5 MB a hundred times a second, up to 1.5 GB in case that nobody stops it.
+HUNGRY = """
+import time
+data = []
+for _ in range(300):
+    data.append(b"x" * 5_000_000)
+    time.sleep(0.01)
+"""
+
+
+def python(
+    code: str, cwd: Path, timeout: float = 30, memory: int = 1_000_000_000, **options
+) -> Finished:
     command = [sys.executable, "-c", textwrap.dedent(code)]
-    return run(command, cwd=cwd, env=os.environ, timeout=timeout, scratch=cwd, **options)
+    limits = {"timeout": timeout, "memory": memory}
+    return run(command, cwd=cwd, env=os.environ, scratch=cwd, **limits, **options)
 
 
 def is_beating(folder: Path) -> bool:
@@ -39,7 +52,7 @@ def test_output_and_exit_code(tmp_path: Path) -> None:
     assert done.code == 3
     assert "价格" in done.output
     assert "err" in done.output
-    assert not done.timed_out
+    assert done.stopped == ""
 
 
 def test_only_the_end_of_endless_output_is_kept(tmp_path: Path) -> None:
@@ -50,7 +63,7 @@ def test_only_the_end_of_endless_output_is_kept(tmp_path: Path) -> None:
 
 def test_a_timeout_kills_the_whole_tree(tmp_path: Path) -> None:
     done = python(HEARTBEAT + "time.sleep(60)", tmp_path, timeout=3)
-    assert done.timed_out
+    assert (done.code, done.stopped) == (None, "timeout")
     assert done.seconds < 10
     assert not is_beating(tmp_path)
 
@@ -74,7 +87,7 @@ def test_the_tree_dies_with_testbite_itself(tmp_path: Path) -> None:
         from pathlib import Path
         from testbite.process import run
         run([sys.executable, "-c", {HEARTBEAT + "time.sleep(60)"!r}], cwd=Path("."),
-            env=os.environ, timeout=60, scratch=Path("."))
+            env=os.environ, timeout=60, memory=10**9, scratch=Path("."))
     """
     ours = subprocess.Popen([sys.executable, "-c", textwrap.dedent(driver)], cwd=tmp_path)
     while not (tmp_path / "beat").exists():
@@ -84,18 +97,43 @@ def test_the_tree_dies_with_testbite_itself(tmp_path: Path) -> None:
     assert not is_beating(tmp_path)
 
 
+def test_a_command_that_takes_too_much_memory_is_stopped(tmp_path: Path) -> None:
+    done = python(HUNGRY, tmp_path, memory=300_000_000)
+    assert (done.code, done.stopped) == (None, "memory")
+    assert 300_000_000 < done.peak_memory < 1_200_000_000
+
+
+def test_the_memory_of_children_counts(tmp_path: Path) -> None:
+    code = f"import subprocess, sys; subprocess.run([sys.executable, '-c', {HUNGRY!r}])"
+    assert python(code, tmp_path, memory=300_000_000).stopped == "memory"
+
+
+def test_enough_memory_is_no_problem(tmp_path: Path) -> None:
+    done = python("data = b'x' * 100_000_000; print(len(data))", tmp_path, memory=300_000_000)
+    assert (done.code, done.stopped, done.output) == (0, "", "100000000\n")
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="job objects are a Windows feature")
-def test_a_mutant_that_eats_memory_is_stopped(tmp_path: Path) -> None:
-    code = "data = []\nwhile True: data.append(bytearray(10_000_000))"
-    done = python(code, tmp_path, memory=300_000_000)
-    assert done.code not in (0, None)
+def test_a_huge_request_is_refused_before_anybody_looks(tmp_path: Path) -> None:
+    done = python("data = b'x' * 1_000_000_000", tmp_path, memory=300_000_000)
+    assert done.code == 1
     assert "MemoryError" in done.output
-    assert 100_000_000 < done.peak_memory < 330_000_000
+
+
+def test_the_free_memory_of_this_machine() -> None:
+    assert 2**24 < free_memory() < 2**46
 
 
 def test_a_missing_program_is_an_os_error(tmp_path: Path) -> None:
     with pytest.raises(OSError):
-        run(["no-such-program-xyz"], cwd=tmp_path, env=os.environ, timeout=5, scratch=tmp_path)
+        run(
+            ["no-such-program-xyz"],
+            cwd=tmp_path,
+            env=os.environ,
+            timeout=5,
+            memory=10**9,
+            scratch=tmp_path,
+        )
 
 
 def test_the_environment_does_not_lead_git_back_to_the_user(monkeypatch) -> None:

@@ -13,7 +13,15 @@ from pathlib import Path, PurePosixPath
 
 from testbite.model import Mutant, Status, TestInfo, UserError
 from testbite.process import Finished, detached_environment, run
-from testbite.runners.base import Baseline, Runner, Selection, Verdict, last_lines, never
+from testbite.runners.base import (
+    Baseline,
+    Runner,
+    Selection,
+    Verdict,
+    last_lines,
+    never,
+    unfinished,
+)
 from testbite.workspace import Box
 
 _FIRST_RUN_LIMIT = 3600.0
@@ -75,7 +83,10 @@ class GoRunner(Runner):
         done = self._test(
             box, logs, ["./..."], self._pattern(tests) if self.only else "", [], cancelled=cancelled
         )
-        found = Baseline(seconds=done.seconds, memory=done.peak_memory, output=done.output)
+        found = Baseline(seconds=done.seconds, output=done.output)
+        if done.stopped:
+            found.problem = unfinished(done)
+            return found
         ran = _read_events(done.output)
         for package in self._packages.values():
             for name, (file, line) in package.tests.items():
@@ -94,6 +105,7 @@ class GoRunner(Runner):
         for path, output in ran.broken.items():
             found.failures[path] = output[-2000:]
         self._seconds = found.seconds
+        self.memory.learn(done.peak_memory)
         if not found.failures:
             if done.code:
                 found.problem = f"go test failed:\n{last_lines(ran.log or done.output)}"
@@ -159,7 +171,7 @@ class GoRunner(Runner):
             if len(first.tests) > _MOST_SINGLE_RUNS:
                 groups = [names]
                 self.per_test = False
-            with ThreadPoolExecutor(4) as pool:
+            with ThreadPoolExecutor(self.workers) as pool:
 
                 def alone(group: list[str], binary=binary, package=package):
                     return self._run_binary(box, logs, package, binary, group, cancelled)
@@ -218,6 +230,7 @@ class GoRunner(Runner):
             cwd=box.root / package.folder,
             env=detached_environment(),
             timeout=60 + 20 * sum(self._durations[name] for name in tests),
+            memory=self.memory.limit,
             scratch=logs,
             cancelled=cancelled,
         )
@@ -248,8 +261,8 @@ class GoRunner(Runner):
             timeout=60 + 5 * self._seconds + 2 * limit,
             cancelled=cancelled,
         )
-        if done.timed_out:
-            return Verdict(Status.CAUGHT, detail="timeout")
+        if done.stopped:
+            return Verdict(Status.CAUGHT, detail=done.stopped)
         outcome = _read_events(done.output)
         if outcome.broken:
             return Verdict(Status.INVALID, detail="does not compile")
@@ -307,6 +320,7 @@ class GoRunner(Runner):
             cwd=self.directory(box),
             env=detached_environment(),
             timeout=timeout,
+            memory=self.memory.limit,
             scratch=logs,
             cancelled=cancelled,
             kept_output=_ALL_OUTPUT,

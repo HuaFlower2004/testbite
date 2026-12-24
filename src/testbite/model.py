@@ -133,7 +133,7 @@ class Result:
     failed: tuple[str, ...] = ()
     seconds: float = 0.0
     detail: str = ""
-    """How it was caught ("timeout", "crash") or why it is invalid."""
+    """How it was caught ("timeout", "memory", "crash") or why it is invalid."""
     witness: Witness | None = None
     swallowed: int = 0
     """Inputs for which the changed expression came out differently and the result was the same.

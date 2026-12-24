@@ -455,6 +455,7 @@ class _Journal:
         if call is not None and search.best is None:
             endless = f"does not return within {_CALL_SECONDS:.0f} seconds"
             entry = {"call": call, "original": original, "changed": endless, "number": number}
+            entry["unanswered"] = True
         # Only the first line counts. What an older and longer entry leaves behind comes after it.
         os.lseek(self._file, 0, os.SEEK_SET)
         os.write(self._file, json.dumps(entry).encode("utf-8") + b"\n")

@@ -44,6 +44,7 @@ class WitnessSearch:
         spec_file: Path,
         folder: Path,
         environment: Mapping[str, str],
+        memory: int,
         cancelled: Callable[[], bool],
     ) -> Result:
         """The result, with a counterexample if there is one. The box holds the original code."""
@@ -67,13 +68,13 @@ class WitnessSearch:
         }
         spec_file.write_text(json.dumps(spec), encoding="utf-8")
         try:
-            run(
+            done = run(
                 [self.interpreter, self.script, spec_file],
                 cwd=folder,
                 env=environment,
                 timeout=_TIME_LIMIT,
+                memory=memory,
                 scratch=spec_file.parent,
-                memory=2_000_000_000,
                 cancelled=cancelled,
             )
             found = _read(answer)
@@ -82,6 +83,8 @@ class WitnessSearch:
         finally:
             for leftover in spec_file.parent.glob(f"{spec_file.stem}*"):
                 leftover.unlink(missing_ok=True)
+        if found.get("unanswered") and done.stopped == "memory":
+            found["changed"] = "needs more and more memory"
         if "call" in found:
             number = found.get("number")
             test = "" if number is None else calls[number]["test"]

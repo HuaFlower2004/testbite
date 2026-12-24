@@ -19,5 +19,5 @@ It finds two changes that no test notices:
 - `weight > 2` becomes `weight >= 2`. That one makes no difference: at exactly 2 kg there is nothing
   extra to pay for. testbite marks it as "may be equivalent".
 
-When Claude Code got this report from the Stop hook (`testbite init --hook`), Haiku added
+When Claude Code got this report from the Stop hook (`testbite init --claude --hook`), Haiku added
 `shipping(4) == 9` and `shipping(5) == 11`, and explained why it left the second one alone.

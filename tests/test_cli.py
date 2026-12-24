@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from helpers import commit_all, write
 
-from testbite.cli import _seconds, main
+from testbite.cli import _bytes, _seconds, main
 from testbite.engine import Options
 
 FILES = {
@@ -112,6 +112,7 @@ def test_arguments_for_the_test_runner(project: Path) -> None:
         (["app.py", "--python", "no-such-python"], "There is no Python interpreter at no-such-py"),
         (["app.py", "--budget", "soon"], "'soon' is not a duration such as 90s, 5m or 1h30m"),
         (["app.py", "--workers", "0"], "'0' is not a positive number"),
+        (["app.py", "--memory", "4"], "'4' is not an amount of memory such as 500M or 4G"),
         (["app.py", "--root", "missing"], "testbite: --root missing is not a directory."),
         (["--base", "v9"], "testbite: git does not know v9."),
         (["--nonsense"], "unrecognized arguments: --nonsense"),
@@ -140,10 +141,18 @@ def test_durations(text: str, seconds: int) -> None:
     assert _seconds(text) == seconds
 
 
+@pytest.mark.parametrize(
+    ("text", "size"), [("500M", 5 * 10**8), ("4000MB", 4 * 10**9), ("1.5g", 15 * 10**8)]
+)
+def test_amounts_of_memory(text: str, size: int) -> None:
+    assert _bytes(text) == size
+
+
 def test_the_scope_can_be_repeated_in_a_shell() -> None:
     assert Options(start=Path()).scope_arguments == ""
     options = Options(start=Path(), paths=("my file.py",), base="v1", extra=("-k", "not slow"))
     assert options.scope_arguments == "'my file.py' --base v1 -- -k 'not slow'"
+    assert Options(start=Path(), memory=4 * 10**9).scope_arguments == "--memory 4000M"
 
 
 def test_help_is_quick_and_complete(capsys: pytest.CaptureFixture[str]) -> None:
@@ -164,7 +173,7 @@ def test_help_does_not_load_what_it_does_not_need() -> None:
 
 
 def test_startup_time() -> None:
-    """A generous limit that still notices a heavy import. The README has the measured time."""
+    """A generous limit that still notices a heavy import."""
     times = []
     for _ in range(3):
         started = time.perf_counter()

@@ -25,7 +25,7 @@ npm once.
 | `src/testbite/walker.py`, `mutate.py` | Walk the syntax tree and emit changes |
 | `src/testbite/noise.py`, `moot.py` | What is not worth changing, and what makes no difference |
 | `src/testbite/scope.py` | From a git diff or paths to files and lines |
-| `src/testbite/workspace.py`, `process.py` | Throwaway copies, process trees, time limits |
+| `src/testbite/workspace.py`, `process.py` | Throwaway copies, process trees, limits for time and memory |
 | `src/testbite/runners/` | One module per test runner |
 | `src/testbite/support/` | Code that runs inside the project's own Python or Node.js |
 | `src/testbite/engine.py` | One run from start to finish |

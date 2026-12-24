@@ -26,7 +26,7 @@ w.convert(5), w.convert(5, "EUR")
 cart = w.Cart(); cart.add(w.Line("pen", 2.0)); cart.add(w.Line("cup", 5.0, 3))
 w.Line("pen", 2.0, 3).total, w.Line("a", 1.0) + w.Line("a", 1.0, 2)
 w.Line.parse("pen=2"), w.Line.label("pencil", 3)
-w.Stock(3), w.fib(5), w.halvings(9)
+w.Stock(3), w.fib(5), w.halvings(9), w.filled(2)
 w.discount(w.Tier.BASIC, 10)
 w.drop_empty([1, 0, 2]), list(w.pairs([1, 2, 3])), w.defaults()
 w.largest([3, 1, 2]), w.shuffled([1, 2, 3])
@@ -69,7 +69,15 @@ def search(box: Box) -> WitnessSearch:
     return found
 
 
-def probe(search: WitnessSearch, box: Box, tmp_path: Path, function: str, old: str, new: str):
+def probe(
+    search: WitnessSearch,
+    box: Box,
+    tmp_path: Path,
+    function: str,
+    old: str,
+    new: str,
+    memory: int = 1_000_000_000,
+) -> Result:
     """The result for a mutant that replaces `old` by `new` inside of the given function."""
     start = SOURCE.index(old, SOURCE.index(f"def {function.rpartition('.')[2]}("))
     line = SOURCE.count("\n", 0, start) + 1
@@ -98,6 +106,7 @@ def probe(search: WitnessSearch, box: Box, tmp_path: Path, function: str, old: s
         tmp_path / "spec.json",
         box.root,
         environment,
+        memory,
         lambda: False,
     )
 
@@ -239,6 +248,13 @@ def test_prefers_a_call_that_a_test_already_makes(
 ):
     result = probe(search, box, tmp_path, function, old, new)
     assert result.witness == Witness(call, original, changed, from_tests=True, test="test_it")
+
+
+def test_a_call_that_takes_more_and_more_memory(search, box, tmp_path):
+    result = probe(search, box, tmp_path, "filled", "blocks -= 1", "blocks += 1", 300_000_000)
+    assert (result.witness.call, result.witness.original) == ("filled(2)", "returns 2")
+    # On Windows the kernel may refuse to give more before testbite takes the next look.
+    assert result.witness.changed in ("needs more and more memory", "raises MemoryError")
 
 
 @pytest.mark.parametrize(

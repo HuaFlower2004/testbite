@@ -16,7 +16,15 @@ from testbite import instrument
 from testbite.dialects import dialect_for, parse
 from testbite.model import Mutant, Status, TestInfo, UserError
 from testbite.process import Finished, detached_environment, run
-from testbite.runners.base import Baseline, Runner, Selection, Verdict, last_lines, never
+from testbite.runners.base import (
+    Baseline,
+    Runner,
+    Selection,
+    Verdict,
+    last_lines,
+    never,
+    unfinished,
+)
 from testbite.syntax import Place
 from testbite.workspace import Box
 
@@ -161,7 +169,6 @@ class NodeRunner(Runner):
         self._files: dict[str, str] = {}
         self._durations: dict[str, float] = {}
         self._seconds = 0.0
-        self._memory = 0
         self._hooked: dict[str, bytes] = {}
         """Test files with the import of the hooks, ready to be written to every box."""
         self._equipped: set[Path] = set()
@@ -203,7 +210,8 @@ class NodeRunner(Runner):
         if first is None:
             done, _, results = self._run(box, logs, sorted(self.only), cancelled=cancelled)
             found = self._read_baseline(box, done, results)
-            self._seconds, self._memory = found.seconds, max(4_000_000_000, 3 * found.memory)
+            self._seconds = found.seconds
+            self.memory.learn(done.peak_memory)
             for name, test in found.tests.items():
                 self._files[name] = test.file
                 self._durations[name] = test.duration
@@ -319,8 +327,8 @@ class NodeRunner(Runner):
             cwd=self.directory(box),
             env=self._environment(box, log),
             timeout=2 * startup + 20 * self._seconds if patience else _FIRST_RUN_LIMIT,
+            memory=self.memory.limit,
             scratch=logs,
-            memory=self._memory if patience else 0,
             cancelled=cancelled,
             stalled=_Silence(log, startup, patience) if patience and self._hooked else never,
         )
@@ -367,9 +375,9 @@ class NodeRunner(Runner):
                 yield path, f"{path}::{test['fullName']}", test
 
     def _read_baseline(self, box: Box, done: Finished, results: dict | None) -> Baseline:
-        found = Baseline(seconds=done.seconds, memory=done.peak_memory, output=done.output)
+        found = Baseline(seconds=done.seconds, output=done.output)
         if results is None:
-            found.problem = f"The test run did not finish:\n{last_lines(done.output)}"
+            found.problem = unfinished(done)
             return found
         for path, name, test in self._tests(box, results):
             if test["status"] == "passed":
@@ -446,8 +454,7 @@ class NodeRunner(Runner):
                 started += [name] if event["e"] == "start" else []
                 ended += [name] if event["e"] == "end" else []
             hung = tuple(name for name in started if name not in ended)
-            detail = "timeout" if done.timed_out else "crash"
-            return Verdict(Status.CAUGHT, (*ended, *hung), hung, detail)
+            return Verdict(Status.CAUGHT, (*ended, *hung), hung, done.stopped or "crash")
         ran, failed = {}, {}  # dictionaries, because they keep the order
         for _, name, test in self._tests(box, results):
             if test["status"] in ("passed", "failed"):

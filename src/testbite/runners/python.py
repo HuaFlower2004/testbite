@@ -14,7 +14,7 @@ from pathlib import Path
 
 from testbite.model import Result, Status, TestInfo, UserError
 from testbite.process import Finished, detached_environment, run
-from testbite.runners.base import Baseline, Runner, Selection, Verdict, last_lines, never
+from testbite.runners.base import Baseline, Runner, Selection, Verdict, never, unfinished
 from testbite.runners.witness import WitnessSearch
 from testbite.workspace import Box
 
@@ -119,7 +119,6 @@ class PythonRunner(Runner):
         self._files: dict[str, str] = {}
         self._limits: dict[str, float] = {}
         self._start = 0.0
-        self._memory = 0
         self._witnesses = WitnessSearch(interpreter.path, SUPPORT / "testbite_probe.py")
 
     def describe(self) -> str:
@@ -167,12 +166,12 @@ class PythonRunner(Runner):
         if first is None and not found.problem:
             self._learn(found)
             self._witnesses.learn(events)
+            self.memory.learn(done.peak_memory)
         return found
 
     def _learn(self, found: Baseline) -> None:
         in_tests = sum(test.duration for test in found.tests.values())
         self._start = max(0.0, found.seconds - in_tests)
-        self._memory = max(2_000_000_000, 3 * found.memory) if found.memory else 0
         for name, test in found.tests.items():
             self._limits[name] = _limit(test.duration)
             self._files[name] = test.file
@@ -201,7 +200,6 @@ class PythonRunner(Runner):
             },
             # A second line of defence. The watchdog inside the process knows which test hangs.
             timeout=2 * startup + sum(limits.values()),
-            memory=self._memory,
             cancelled=cancelled,
         )
         return _read_verdict(events, done, changed)
@@ -211,9 +209,9 @@ class PythonRunner(Runner):
     ) -> Result:
         spec = {"original": str(self.root), "box": str(box.root), "trace": {}}
         spec_file = logs / f"{uuid.uuid4().hex[:12]}.json"
-        environment = self._environment(box, spec_file)
+        environment, memory = self._environment(box, spec_file), self.memory.limit
         return self._witnesses.look(
-            result, box, spec, spec_file, self.directory(box), environment, cancelled
+            result, box, spec, spec_file, self.directory(box), environment, memory, cancelled
         )
 
     def _run(
@@ -223,7 +221,6 @@ class PythonRunner(Runner):
         spec: Mapping,
         *,
         timeout: float,
-        memory: int = 0,
         cancelled: Callable[[], bool],
     ) -> tuple[Finished, list[dict]]:
         name = uuid.uuid4().hex[:12]
@@ -248,8 +245,8 @@ class PythonRunner(Runner):
             cwd=self.directory(box),
             env=self._environment(box, spec_file),
             timeout=timeout,
+            memory=self.memory.limit,
             scratch=logs,
-            memory=memory,
             cancelled=cancelled,
         )
         found = _read_events(events)
@@ -344,13 +341,15 @@ def _read_events(path: Path) -> list[dict]:
 
 
 def _read_baseline(events: list[dict], done: Finished) -> Baseline:
-    found = Baseline(seconds=done.seconds, memory=done.peak_memory, output=done.output)
+    found = Baseline(seconds=done.seconds, output=done.output)
     contexts: dict[str, dict[str, set[int]]] = {}
     calls: dict[str, dict[str, set[int]]] = {}
     shares: dict[str, list[str]] = {}
     places: dict[str, tuple[str, int]] = {}
-    finished = False
+    running, finished = "", False
     for event in events:
+        if event["e"] in ("start", "end"):
+            running = event["t"] if event["e"] == "start" else ""
         match event["e"]:
             case "start":
                 places[event["t"]] = event["f"], event["l"]
@@ -394,7 +393,7 @@ def _read_baseline(events: list[dict], done: Finished) -> Baseline:
                 test.lines.setdefault(path, set()).update(numbers)
     if not found.problem and not found.failures:
         if not finished:
-            found.problem = f"The test run did not finish:\n{last_lines(done.output)}"
+            found.problem = unfinished(done, running)
         elif not found.tests:
             found.problem = "No tests were found."
     return found
@@ -423,11 +422,9 @@ def _read_verdict(events: list[dict], done: Finished, changed: str) -> Verdict:
         if "SyntaxError" in broken and changed.rpartition("/")[2] in broken:
             return Verdict(Status.INVALID, detail="syntax error")
         return Verdict(Status.CAUGHT, tuple(ran), tuple(failed), "the tests cannot be loaded")
-    if hung or done.timed_out:
+    if hung or not finished:
         ended = (running,) if running else ()
-        return Verdict(Status.CAUGHT, (*ran, *ended), (*failed, *ended), "timeout")
-    if not finished:
-        ended = (running,) if running else ()
-        return Verdict(Status.CAUGHT, (*ran, *ended), (*failed, *ended), "crash")
+        detail = "timeout" if hung else done.stopped or "crash"
+        return Verdict(Status.CAUGHT, (*ran, *ended), (*failed, *ended), detail)
     status = Status.CAUGHT if failed else Status.SURVIVED
     return Verdict(status, tuple(ran), tuple(failed))

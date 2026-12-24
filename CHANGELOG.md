@@ -15,6 +15,7 @@ First release.
   Any other command is judged by its exit status, with `--cmd` or for cargo, Maven and Gradle.
 - Shows for surviving mutants of Python functions a call that both versions answer differently.
 - Names tests that never failed for any change, and code that no test executes.
+- Stops a changed version that hangs or needs far more memory than the tests did before (`--memory`).
 - Reports for terminals, coding agents (`--agent`), programs (`--json`) and pull requests
   (`--markdown`, and a GitHub Action).
 - `testbite init` installs a skill and an optional Stop hook for Claude Code, and a section for

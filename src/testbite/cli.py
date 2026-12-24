@@ -77,6 +77,7 @@ def _run(options: argparse.Namespace) -> int:
             python=options.python,
             budget=options.budget,
             workers=options.workers,
+            memory=options.memory,
             only=only,
             every_test=options.tests,
             probe=options.probe,
@@ -140,6 +141,7 @@ def _parser() -> argparse.ArgumentParser:
     how = parser.add_argument_group("how to run")
     how.add_argument("--budget", type=_seconds, metavar="TIME", help="stop after e.g. 90s or 5m")
     how.add_argument("--workers", type=_positive, metavar="N", help="tests to run in parallel")
+    how.add_argument("--memory", type=_bytes, metavar="SIZE", help="limit for one run, e.g. 4G")
     how.add_argument("--cmd", metavar="COMMAND", help="any test command, judged by its exit status")
     how.add_argument("--python", metavar="PATH", help="interpreter that has the dependencies")
     how.add_argument("--root", metavar="DIR", help="folder to copy, by default the repository")
@@ -179,6 +181,13 @@ def _seconds(text: str) -> float:
         raise argparse.ArgumentTypeError(f"{text!r} is not a duration such as 90s, 5m or 1h30m")
     hours, minutes, seconds = (int(part or 0) for part in match.groups())
     return hours * 3600 + minutes * 60 + seconds
+
+
+def _bytes(text: str) -> int:
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)([MG])B?", text.upper())
+    if not match or not float(match.group(1)):
+        raise argparse.ArgumentTypeError(f"{text!r} is not an amount of memory such as 500M or 4G")
+    return round(float(match.group(1)) * {"M": 10**6, "G": 10**9}[match.group(2)])
 
 
 def _positive(text: str) -> int:

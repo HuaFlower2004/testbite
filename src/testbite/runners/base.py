@@ -9,11 +9,37 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from testbite.model import Mutant, Result, Status, TestInfo
+from testbite.process import Finished, free_memory
 from testbite.workspace import Box
+
+_NEVER_TOO_MUCH = 2_000_000_000
 
 
 def never() -> bool:
     return False
+
+
+class Allowance:
+    """How much memory one run of the tests may take, with everything that it starts.
+
+    Like the time limit it follows what the unchanged code needs. The first run may take half of
+    what is free. After that, twice as much as before is a sign that something never ends.
+    """
+
+    def __init__(self, chosen: int | None = None) -> None:
+        self._chosen = chosen
+        self._first = max(_NEVER_TOO_MUCH, free_memory() // 2)
+        self._needed = 0
+
+    def learn(self, needed: int) -> None:
+        """Bytes that a run on the unchanged code has used."""
+        self._needed = max(self._needed, needed)
+
+    @property
+    def limit(self) -> int:
+        if self._chosen:
+            return self._chosen
+        return max(_NEVER_TOO_MUCH, 2 * self._needed) if self._needed else self._first
 
 
 @dataclass
@@ -27,7 +53,6 @@ class Baseline:
     neutral: int = 0
     """Skipped tests and expected failures: they cannot judge anything."""
     seconds: float = 0.0
-    memory: int = 0
     known: dict[str, set[int]] = field(default_factory=dict)
     """Per file, everything the coverage data can speak about: lines, or spots of another kind."""
     code: dict[str, dict[int, int]] = field(default_factory=dict)
@@ -88,7 +113,10 @@ class Runner(ABC):
     """Whether tests can be run one by one, rather than as whole files."""
     reorders = False
     """Whether the second baseline run can use the opposite order."""
+    workers = 1
+    """How many processes with tests may run at the same time."""
     max_workers = 8
+    """As many mutants at the same time make sense at most."""
     only: frozenset[str] = frozenset()
     """When filled, the only test files that get to judge."""
     test_files: frozenset[str] = frozenset()
@@ -103,6 +131,7 @@ class Runner(ABC):
         """Package directory relative to the root, "." for the root itself."""
         self.extra = list(extra)
         """Arguments that the user wants to pass through to the test runner."""
+        self.memory = Allowance()
 
     @abstractmethod
     def describe(self) -> str:
@@ -151,6 +180,19 @@ class Runner(ABC):
     def owns(self, path: str) -> bool:
         """True for files that belong to this package."""
         return self.workdir == "." or path.startswith(self.workdir + "/")
+
+
+def unfinished(done: Finished, test: str = "") -> str:
+    """Why a run of the unchanged tests has no result, and what can be done about it."""
+    where = f" in {test}" if test else ""
+    if done.stopped == "memory":
+        return (
+            f"The tests used {done.peak_memory / 1e9:.1f} GB of memory and were stopped{where}. "
+            f"If they need that much, allow more with --memory."
+        )
+    if done.stopped == "timeout":
+        return f"The tests were stopped{where} after {done.seconds / 60:.0f} minutes."
+    return f"The test run did not finish:\n{last_lines(done.output)}"
 
 
 def last_lines(output: str, count: int = 12) -> str:

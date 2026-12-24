@@ -94,6 +94,16 @@ def halvings(n):
     return steps
 
 
+def filled(blocks):
+    kept = [None] * 100  # the last 500 MB, even when it never ends
+    done = 0
+    while blocks > 0:
+        kept[done % 100] = b"x" * 5_000_000
+        done += 1
+        blocks -= 1
+    return done
+
+
 def discount(tier, amount):
     if tier is Tier.GOLD:
         return amount * 0.8

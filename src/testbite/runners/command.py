@@ -15,7 +15,15 @@ from pathlib import Path
 
 from testbite.model import Status, TestInfo, UserError
 from testbite.process import Finished, detached_environment, run
-from testbite.runners.base import Baseline, Runner, Selection, Verdict, last_lines, never
+from testbite.runners.base import (
+    Baseline,
+    Runner,
+    Selection,
+    Verdict,
+    last_lines,
+    never,
+    unfinished,
+)
 from testbite.workspace import Box
 
 _FIRST_RUN_LIMIT = 3600.0
@@ -44,10 +52,13 @@ class CommandRunner(Runner):
         cancelled: Callable[[], bool] = never,
     ) -> Baseline:
         done = self._run(box, logs, self.command, _FIRST_RUN_LIMIT, cancelled)
-        found = Baseline(seconds=done.seconds, memory=done.peak_memory, output=done.output)
+        found = Baseline(seconds=done.seconds, output=done.output)
         if done.code == 0:
             found.tests[self.command] = TestInfo(self.command, "", done.seconds)
             self._limit = max(self._limit, 10 + 4 * done.seconds)
+            self.memory.learn(done.peak_memory)
+        elif done.stopped:
+            found.problem = unfinished(done)
         else:
             found.failures[self.command] = last_lines(done.output)
         return found
@@ -61,8 +72,8 @@ class CommandRunner(Runner):
         cancelled: Callable[[], bool] = never,
     ) -> Verdict:
         done = self._run(box, logs, self.command, self._limit, cancelled)
-        if done.timed_out:
-            return Verdict(Status.CAUGHT, detail="timeout")
+        if done.stopped:
+            return Verdict(Status.CAUGHT, detail=done.stopped)
         return Verdict(Status.SURVIVED if done.code == 0 else Status.CAUGHT)
 
     def _run(
@@ -77,6 +88,7 @@ class CommandRunner(Runner):
             cwd=self.directory(box),
             env=detached_environment(),
             timeout=timeout,
+            memory=self.memory.limit,
             scratch=logs,
             cancelled=cancelled,
         )
@@ -107,10 +119,14 @@ class BuildToolRunner(CommandRunner):
         cancelled: Callable[[], bool] = never,
     ) -> Baseline:
         built = self._run(box, logs, self.build, _FIRST_RUN_LIMIT, cancelled)
+        if built.stopped:
+            raise UserError(f"`{self.build}`: {unfinished(built)}")
         if built.code != 0:
             raise UserError(f"`{self.build}` fails:\n{last_lines(built.output)}")
         self._build_limit = max(self._build_limit, 60 + 4 * built.seconds)
-        return super().baseline(box, logs, traced, first=first, cancelled=cancelled)
+        found = super().baseline(box, logs, traced, first=first, cancelled=cancelled)
+        self.memory.learn(built.peak_memory)
+        return found
 
     def judge(
         self,
@@ -122,7 +138,7 @@ class BuildToolRunner(CommandRunner):
     ) -> Verdict:
         built = self._run(box, logs, self.build, self._build_limit, cancelled)
         if built.code != 0:
-            return Verdict(Status.INVALID, detail="does not compile")
+            return Verdict(Status.INVALID, detail=built.stopped or "does not compile")
         return super().judge(box, logs, changed, selection, cancelled)
 
 

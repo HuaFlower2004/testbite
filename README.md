@@ -111,7 +111,9 @@ jobs:
    time limits and other places alone where nobody would act on a survivor.
    [docs/mutations.md](docs/mutations.md) shows every kind of change.
 3. For each change it runs the tests that execute this line, four at a time, and stops at the first
-   one that fails. Endless loops and crashes count as caught.
+   one that fails. A change that makes them crash, hang or eat memory counts as caught. Nothing runs
+   without limits: a changed version may take three times the memory that the tests needed before, but
+   always 2 GB. `--memory 4G` sets a limit of your own.
 4. For survivors in Python it searches for a call that tells both versions apart. When the changed
    condition comes out differently for several inputs and the result never does, it says that the
    change may be equivalent.
@@ -161,6 +163,11 @@ its effort on evidence for the few survivors instead of on more mutants.
   `--budget` ends a run in time with the most informative results.
 - **Tests that share something outside of the project**, such as a database or a fixed port, get in
   each other's way when four copies run at once. Use `--workers 1`.
+- **Only Windows enforces the memory limit itself.** Elsewhere testbite adds up what the processes use
+  twice a second and then stops them, so a fast one can exceed the limit for a moment.
+- **A crash counts as caught, whatever the reason.** When something else kills a test process, or the
+  whole machine runs out of memory, testbite cannot tell that from a change that breaks everything.
+  The JSON report has `"detail": "crash"` for these changes.
 - **Printed and logged values are never changed**, so testbite says nothing about tests of output that
   goes through `print` or a logger.
 - **TypeScript is not type-checked.** Some survivors would not compile with `tsc`.
